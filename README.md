@@ -3,7 +3,9 @@
 Interactive, browser-based training on NVIDIA-style **co-packaged optics (CPO) switches**: architecture
 (power, data, control, optics, thermal, sensing, feedback loops, interfaces), a plain-language
 guided **AI factory course** (building → network topology → rack → GPU → transistor, tied to the CPO switches,
-plus an appendix on AI factories, topologies and GPUs), a guided **CPO switch course** for new system
+plus an appendix on AI factories, topologies and GPUs), a detailed **GPUs & inference** course (package, HBM, die, SM,
+warps, Tensor Cores, the latency/bandwidth ladder, prompt → tokens → prefill/decode → KV cache → sampling → response, and
+how inference traffic crosses the CPO fabric), a guided **CPO switch course** for new system
 engineers (network → box → package → ASIC → optical engine → laser → ring modulator → receiver, link/power budgets,
 control loops, the SE job, and an appendix), and **case studies & Pareto**: six debug cases that open the
 simulators with the fault injected, plus a plan to improve energy/bit, link interruptions and link margin by 20 %, and a **networking & protocols**
@@ -13,7 +15,7 @@ mechanics/optics background (power delivery, PDN, signal integrity, PCB, thermal
 **thermal & heat transfer**, **optics manufacturing**, **firmware & software**, **reliability statistics**,
 **requirements & V&V**, the **industry landscape**, **interview practice** and a personal **first-90-days plan**, KPIs, a real-time data-flow
 simulator, a noise & signal-integrity lab, system budgets (link, BER/FEC, power, thermal, accuracy, jitter)
-and a 650+ term glossary.
+and a 650+ term glossary. Every technical course step has a **simple analogy** and its **key equations**.
 
 **Live:** https://sashayoffe-pixel.github.io/cpo-switch-academy/
 

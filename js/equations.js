@@ -2,6 +2,129 @@
    CPO_EQUATIONS[courseId][stepId] = [[equation (html), what it means (html)], ...]
    Numbers in the notes are typical / illustrative unless stated. */
 window.CPO_EQUATIONS = {
+  'gpu-course': {
+    'gp-server': [
+      ['BW<sub>NVLink</sub> : BW<sub>C2C</sub> : BW<sub>NIC</sub> = 1.8 : 0.9 : 0.1 TB/s', 'The three roads out of a GPU'],
+      ['t = size / BW + latency', 'Time to move data on any of them'],
+      ['P<sub>tray</sub> = Σ P<sub>GPU</sub> + Σ P<sub>CPU</sub> + P<sub>NIC</sub> + P<sub>misc</sub>', 'Tray power']
+    ],
+    'gp-package': [
+      ['BW<sub>HBM</sub> = N<sub>stacks</sub> × BW<sub>stack</sub>', '8 × ~1 TB/s ≈ 8 TB/s'],
+      ['E<sub>move</sub> ∝ distance', 'Why memory sits millimetres from the dies'],
+      ['Y = e<sup>−D₀A</sup>', 'Why two reticle-size dies instead of one giant die']
+    ],
+    'gp-hbm': [
+      ['BW<sub>stack</sub> = width × rate<sub>pin</sub> / 8', '1,024 bits × ~8 Gb/s / 8 ≈ 1 TB/s'],
+      ['t<sub>access</sub> ≈ t<sub>RCD</sub> + t<sub>CL</sub> + t<sub>on-chip</sub>', 'Open row + column read + trip across the die'],
+      ['efficiency = useful bytes / bytes transferred', 'Random small reads waste bandwidth']
+    ],
+    'gp-die': [
+      ['t<sub>avg</sub> = h<sub>L1</sub>t<sub>L1</sub> + (1−h<sub>L1</sub>)[h<sub>L2</sub>t<sub>L2</sub> + (1−h<sub>L2</sub>)t<sub>HBM</sub>]', 'Average memory access time with hit rates h'],
+      ['cycles = t × f<sub>clk</sub>', '600 ns at 2 GHz = 1,200 cycles'],
+      ['FLOPS = N<sub>SM</sub> × FLOP/clk/SM × f', 'Peak compute']
+    ],
+    'gp-sm': [
+      ['issue rate = 4 instr/clk per SM', 'One per partition'],
+      ['threads<sub>max</sub> = 64 warps × 32 = 2,048', 'Resident per SM'],
+      ['occupancy = active warps / 64', 'Limited by registers and shared memory per block']
+    ],
+    'gp-warp': [
+      ['bytes in flight = latency × bandwidth', 'Little\'s law: 600 ns × 8 TB/s ≈ 4.8 MB'],
+      ['warps needed ≈ latency / work per warp between loads', 'To keep a scheduler busy'],
+      ['same law: 5 µs × 100 GB/s = 500 KB', 'In flight to fill one 800G port']
+    ],
+    'gp-tensor': [
+      ['FLOPs = 2 M N K', 'One GEMM'],
+      ['AI = 2MNK / [bytes(A) + bytes(B) + bytes(C)]', 'Arithmetic intensity'],
+      ['ridge = FLOPS<sub>peak</sub> / BW<sub>HBM</sub> ≈ 560 FLOP/B', 'Below it: memory-bound (FP8, est.)']
+    ],
+    'gp-ladder': [
+      ['t = latency + size / BW', 'Cost of a transfer at any rung'],
+      ['size<sub>½</sub> = latency × BW', 'Message size where latency and bandwidth cost the same'],
+      ['5 µs × 100 GB/s = 500 KB', 'Below ~500 KB, fabric latency dominates']
+    ],
+    'gp-journey': [
+      ['T<sub>answer</sub> = RTT + queue + T<sub>prefill</sub> + T<sub>KV</sub> + (n<sub>out</sub> − 1) × TPOT', 'End-to-end'],
+      ['TTFT = RTT + queue + T<sub>prefill</sub> + T<sub>KV</sub>', 'First token'],
+      ['T<sub>KV</sub> = bytes<sub>KV</sub> / BW<sub>link</sub>', 'Disaggregated hand-off']
+    ],
+    'gp-tokens': [
+      ['n<sub>tokens</sub> ≈ characters / 4', 'English rule of thumb'],
+      ['x = E[token_id] ∈ ℝ<sup>d</sup>', 'Embedding lookup'],
+      ['bytes<sub>embed</sub> = V × d × bytes', 'Embedding table size (vocabulary V)']
+    ],
+    'gp-layer': [
+      ['Attn(Q,K,V) = softmax(QKᵀ / √d<sub>k</sub>) V', 'Attention'],
+      ['FLOPs/token ≈ 2 × params', 'Matrix multiplies dominate'],
+      ['all-reduces per step = 2 × layers', 'With tensor parallelism']
+    ],
+    'gp-prefill': [
+      ['T<sub>prefill</sub> ≈ 2 N<sub>params</sub> n<sub>prompt</sub> / (FLOPS × MFU)', 'Compute-bound'],
+      ['T<sub>decode step</sub> ≈ (bytes<sub>weights</sub> + bytes<sub>KV</sub>) / BW<sub>HBM</sub>', 'Memory-bound'],
+      ['AI<sub>prefill</sub> ∝ n<sub>prompt</sub>,  AI<sub>decode</sub> ∝ batch', 'Why the bottlenecks differ']
+    ],
+    'gp-kv': [
+      ['KV/token = 2 × L × h<sub>kv</sub> × d<sub>head</sub> × bytes', '2 = keys and values'],
+      ['KV/seq = KV/token × context', 'Per conversation'],
+      ['users<sub>max</sub> = (HBM − weights) / KV/seq', 'Capacity limit']
+    ],
+    'gp-decode': [
+      ['TPOT = max[(W + KV) / BW<sub>eff</sub>, 2 N<sub>act</sub> B / FLOPS<sub>eff</sub>]', 'Memory vs compute'],
+      ['tokens/s per user = 1 / TPOT', 'What one user sees'],
+      ['tokens/s total = B / TPOT', 'What the GPU group delivers']
+    ],
+    'gp-sample': [
+      ['p<sub>i</sub> = e<sup>z<sub>i</sub>/T</sup> / Σ<sub>j</sub> e<sup>z<sub>j</sub>/T</sup>', 'Softmax with temperature T'],
+      ['top-p: smallest set with Σ p<sub>i</sub> ≥ p', 'Nucleus sampling'],
+      ['logits = h W<sub>out</sub> ∈ ℝ<sup>V</sup>', 'One score per vocabulary token']
+    ],
+    'gp-batch': [
+      ['throughput = B / TPOT(B)', 'Grows with batch until compute-bound'],
+      ['TPOT(B) ≈ (W + B·KV) / BW', 'Each user slows slightly as B grows'],
+      ['tokens/s/W = throughput / P<sub>GPU</sub>', 'Efficiency metric']
+    ],
+    'gp-parallel': [
+      ['T<sub>all-reduce</sub> ≈ 2(N−1)/N · S/BW + 2(N−1)α', 'Ring all-reduce'],
+      ['bytes<sub>a2a</sub> = tokens × d × top-k × bytes', 'MoE all-to-all per leg'],
+      ['bubble = (stages − 1) / (microbatches + stages − 1)', 'Pipeline idle fraction']
+    ],
+    'gp-net': [
+      ['T<sub>KV</sub> = n<sub>prompt</sub> × KV/token / (BW × η) + hops × t<sub>hop</sub>', 'KV cache transfer'],
+      ['T<sub>a2a</sub> = bytes<sub>a2a</sub> / BW + α', 'One all-to-all leg'],
+      ['800 Gb/s = 100 GB/s', 'Per GPU NIC port']
+    ],
+    'gp-budget': [
+      ['TPOT = T<sub>compute</sub> + L × n<sub>coll</sub> × (α + Δ<sub>slow</sub>)', 'Communication paid every token'],
+      ['80 layers × 2 × 6 µs ≈ 1 ms', 'Microseconds become milliseconds'],
+      ['T<sub>answer</sub> = TTFT + (n<sub>out</sub> − 1) TPOT', 'Total time']
+    ],
+    'gp-impact': [
+      ['tokens/s/MW = tokens/s ÷ (P<sub>GPU</sub> + P<sub>network</sub> + …)', 'Network watts compete with GPU watts'],
+      ['P<sub>optics</sub> = E<sub>bit</sub> × BW', 'CPO lowers E<sub>bit</sub>'],
+      ['p99 TPOT ≈ TPOT + tail of slowest message', 'Tail latency becomes user-visible']
+    ],
+    'apx-gpunum': [
+      ['cycles = ns × GHz', 'Convert latency to clock cycles'],
+      ['1 B = 8 b,  800 Gb/s = 100 GB/s', 'Bits vs bytes'],
+      ['BDP = BW × RTT', 'Bytes in flight']
+    ],
+    'apx-infmath': [
+      ['W = params × bytes', 'Weight memory'],
+      ['FLOPs<sub>prefill</sub> ≈ 2 N n<sub>prompt</sub>', 'Prefill work'],
+      ['TPOT ≈ W / (N<sub>GPU</sub> BW η) + 2L α', 'Decode step incl. TP latency']
+    ],
+    'apx-train': [
+      ['FLOPs<sub>train</sub> ≈ 6 N D', 'Parameters N, tokens D'],
+      ['T<sub>step</sub> = T<sub>comp</sub> + T<sub>comm</sub> − T<sub>overlap</sub>', 'Training step'],
+      ['bytes<sub>grad AR</sub> ≈ 2 × N × bytes per GPU', 'Ring all-reduce traffic per step']
+    ],
+    'apx-cuda': [
+      ['blocks = ⌈work / block size⌉', 'Grid size'],
+      ['T<sub>launch</sub> × kernels per step', 'Launch overhead (CUDA graphs reduce it)'],
+      ['T<sub>visible</sub> = T<sub>comm</sub> − T<sub>overlap</sub>', 'Only un-hidden communication costs time']
+    ]
+  },
+
   factory: {
     factory: [
       ['P<sub>IT</sub> = N<sub>GPU</sub> × P<sub>GPU</sub> × k<sub>overhead</sub>', 'IT power: GPUs plus CPUs, memory, network and fans (k ≈ 1.3–1.6)'],
