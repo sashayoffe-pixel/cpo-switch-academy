@@ -166,8 +166,12 @@
   // simple-analogy box (data in js/analogies.js)
   function analogyBox(courseId, stepId) {
     const a = ((window.CPO_ANALOGIES || {})[courseId] || {})[stepId];
-    if (!a) return null;
-    return h('div', { class: 'af-simple', html: '<div class="af-simple-ic">' + a[0] + '</div><div><div class="af-simple-k">Simple analogy · ' + a[1] + '</div><div>' + a[2] + '</div></div>' });
+    const eq = ((window.CPO_EQUATIONS || {})[courseId] || {})[stepId];
+    if (!a && !eq) return null;
+    const frag = document.createDocumentFragment();
+    if (a) frag.appendChild(h('div', { class: 'af-simple', html: '<div class="af-simple-ic">' + a[0] + '</div><div><div class="af-simple-k">Simple analogy · ' + a[1] + '</div><div>' + a[2] + '</div></div>' }));
+    if (eq) frag.appendChild(h('details', { class: 'af-eq', open: '', html: '<summary>📐 Key equations</summary><div class="af-eq-list">' + eq.map(e => '<div class="af-eq-row"><code>' + e[0] + '</code><span>' + e[1] + '</span></div>').join('') + '</div>' }));
+    return frag;
   }
   const fact = (v, l, tag) => '<div class="af-fact"><b>' + v + '</b><span>' + l + (tag === null ? '' : ' ' + B(tag || 'est')) + '</span></div>';
 
