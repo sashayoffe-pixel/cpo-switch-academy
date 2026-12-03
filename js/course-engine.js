@@ -163,6 +163,16 @@
     function go() { const v = {}; for (const k in inputs) { v[k] = +inputs[k][0].value; inputs[k][1].textContent = v[k] + (inputs[k][2] ? ' ' + inputs[k][2] : ''); } onUpd(v, right); C.linkify(right); }
     go(); return inputs;
   }
+  // simple-analogy box (data in js/analogies.js)
+  function analogyBox(courseId, stepId) {
+    const a = ((window.CPO_ANALOGIES || {})[courseId] || {})[stepId];
+    const eq = ((window.CPO_EQUATIONS || {})[courseId] || {})[stepId];
+    if (!a && !eq) return null;
+    const frag = document.createDocumentFragment();
+    if (a) frag.appendChild(h('div', { class: 'af-simple', html: '<div class="af-simple-ic">' + a[0] + '</div><div><div class="af-simple-k">Simple analogy · ' + a[1] + '</div><div>' + a[2] + '</div></div>' }));
+    if (eq) frag.appendChild(h('details', { class: 'af-eq', open: '', html: '<summary>📐 Key equations</summary><div class="af-eq-list">' + eq.map(e => '<div class="af-eq-row"><code>' + e[0] + '</code><span>' + e[1] + '</span></div>').join('') + '</div>' }));
+    return frag;
+  }
   const fact = (v, l, tag) => '<div class="af-fact"><b>' + v + '</b><span>' + l + (tag === null ? '' : ' ' + B(tag || 'est')) + '</span></div>';
 
   // ---------------------------------------------------------------- the course runner
@@ -213,6 +223,12 @@
       if (pg === '@levels') { LV.forEach((l, i) => STEPS.push({ id: l.id, page: '__level', lvl: i, title: l.title, ch: def.levelCh || 'Zoom in' })); continue; }
       const p = page(pg.id); curBuildId = pg.id;
       pg.build(p, ctx);
+      const an = analogyBox(def.id, pg.id);
+      if (an) { // after the page's heading block (h2 / subtitle / appendix head), else at the top
+        let after = null;
+        for (const c of Array.from(p.children).slice(0, 3)) { if (c.matches('h2, .h-sub, .af-apx-head')) after = c; else break; }
+        p.insertBefore(an, after ? after.nextSibling : p.firstChild);
+      }
       STEPS.push({ id: pg.id, page: pg.id, title: pg.title, ch: pg.ch });
     }
     curBuildId = null;
@@ -267,6 +283,7 @@
       panel.appendChild(h('h2', null, l.title));
       panel.appendChild(h('div', { class: 'af-sub' }, l.sub));
       panel.appendChild(h('div', { class: 'af-plain', html: '<b>In plain words:</b> ' + l.plain }));
+      const an = analogyBox(def.id, l.id); if (an) panel.appendChild(an);
       panel.appendChild(h('div', { html: l.body }));
       if (l.facts && l.facts.length) panel.appendChild(h('div', { class: 'af-facts', html: l.facts.map(f => '<div class="af-fact"><b>' + f[0] + '</b><span>' + f[1] + ' ' + B(f[2]) + '</span></div>').join('') }));
       panel.appendChild(h('div', { class: 'af-cpo', html: '<h4>' + (def.levelBoxTitle || '🔗 Connection to the CPO switch') + '</h4><p>' + l.cpoTxt + '</p>' }));

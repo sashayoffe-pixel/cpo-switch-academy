@@ -1,6 +1,6 @@
 /* Offline support: caches every file of the app so it works with no internet once installed
    ("Add to Home Screen"). Bump VERSION whenever files change so tablets pick up the update. */
-const VERSION = 'cpo-academy-v8';
+const VERSION = 'cpo-academy-v11';
 const FILES = [
     './',
     'index.html',
@@ -22,7 +22,7 @@ const FILES = [
     'js/arch/nodes-ptc.js',
     'js/core.js',
     'js/scenario.js',
-    'js/course-engine.js',
+    'js/analogies.js', 'js/equations.js', 'js/course-engine.js',
     'js/data/glossary.js',
     'js/sections/budgets.js',
     'js/sections/cases-course.js',
@@ -32,7 +32,7 @@ const FILES = [
     'js/sections/elec-course-appendix.js',
     'js/sections/elec-course.js',
     'js/sections/factory-appendix.js',
-    'js/sections/factory.js',
+    'js/sections/factory.js', 'js/sections/gpu-course.js',
     'js/sections/glossary.js',
     'js/sections/guide.js',
     'js/sections/home.js',
