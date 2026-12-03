@@ -117,7 +117,7 @@
       C.h('div', { class: 'card' },
         C.h('h3', { style: 'margin-top:0' }, 'Quick start'),
         C.h('ol', { class: 'gd-steps', html:
-          '<li>Use the <b>left menu</b> to switch sections. On narrow screens it shrinks to icons.</li>' +
+          '<li>The <b>left menu</b> is short: <b>Overview</b>, <b>Get started</b> (guide, 90-day plan, KPIs), <b>Courses</b>, the four simulators (Architecture, Data flow, Noise lab, Budgets) and <b>Glossary</b>. Click a group to open its panel (like a start menu); <b>Courses</b> is split into four tracks and has a filter box — type and press Enter. The page you are on is shown under its group. Esc or a click outside closes the panel. On narrow screens the menu shrinks to icons.</li>' +
           '<li>Start with <b>Your First 90 Days</b> (rate yourself), then follow the courses in menu order. Each course ends with a button to the next one: AI Factory → CPO Switch → Thermal → Optics Manufacturing → Electronics → Networking → Firmware → Reliability → Requirements & V&V → Case Studies → Industry Landscape → Interview & Practice. Just press <b>Next</b>.</li>' +
           '<li>Use <b>Next ▶</b> / the <span class="gd-kbd">→</span> key to move step by step; you never have to choose where to click.</li>' +
           '<li><b>Hover any dotted-underlined abbreviation</b> (e.g. ' + C.tip('MRM') + ') for its definition. <span class="gd-kbd">Alt</span>+click opens it in the Glossary.</li>' +

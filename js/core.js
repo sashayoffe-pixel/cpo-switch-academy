@@ -7,7 +7,7 @@
   const bus = {};
   let current = null, cleanup = null;
 
-  function build(ns, tag, attrs, children) {
+  function build(ns, tag, attrs, children = []) {
     const el = ns ? document.createElementNS(ns, tag) : document.createElement(tag);
     if (attrs) for (const k in attrs) {
       const v = attrs[k];
@@ -121,13 +121,99 @@
     const i = h.indexOf('/');
     return i < 0 ? { id: h, sub: '' } : { id: h.slice(0, i), sub: h.slice(i + 1) };
   }
+  // ---------- navigation: a short sidebar + a "start menu" panel per group ----------
+  const NAV = [
+    { id: 'home' },
+    { key: 'start', title: 'Get started', icon: '🧭', tracks: [['', ['guide', 'plan90', 'kpis']]] },
+    { key: 'courses', title: 'Courses', icon: '📚', tracks: [
+      ['Foundations', ['factory', 'comp-course', 'gpu-course']],
+      ['CPO switch & photonics', ['cpo-course', 'sipho-course', 'thermal-course', 'optics-mfg', 'elec-course']],
+      ['Networks & software', ['net-course', 'cc-course', 'firmware']],
+      ['Engineering practice', ['reliability', 'requirements', 'cases', 'landscape', 'interview']]] },
+    { id: 'architecture' }, { id: 'dataflow' }, { id: 'noise' }, { id: 'budgets' },
+    { id: 'glossary' }
+  ];
+  const DESC = {
+    guide: 'what each section does and how to use the app', plan90: 'self-assessment and checklists for days 1–90',
+    factory: 'building → network → rack → GPU → transistor', 'comp-course': 'CPU, memory, caches, operating systems',
+    'gpu-course': 'how a GPU turns a prompt into tokens', 'cpo-course': 'the switch from the network down to the ring modulator',
+    'sipho-course': 'light on a chip, fiber, link budgets', 'thermal-course': 'heat paths, cooling and ring drift',
+    'optics-mfg': 'from wafer to tested optical engine', 'elec-course': 'power delivery, signal integrity, PCB',
+    'net-course': 'Ethernet, IP, RDMA, InfiniBand, NVLink, standards', 'cc-course': 'incast, PFC, ECN, DCQCN, load balancing',
+    firmware: 'boot, control loops, telemetry, updates', reliability: 'FIT, Weibull, acceleration, fleet impact',
+    requirements: 'requirements, interfaces, V&V, FMEA', cases: 'debug cases and a 20 % improvement plan',
+    landscape: 'companies, technologies, roadmaps', interview: 'questions, STAR stories, practice',
+    architecture: 'zoom through the switch, block by block', kpis: 'the numbers that define a good switch',
+    dataflow: 'packets, queues and flow control, live', noise: 'eyes, jitter, BER and FEC', budgets: 'power, link and thermal budgets'
+  };
+  const SHORT = { architecture: 'Architecture', dataflow: 'Data flow', noise: 'Noise lab', budgets: 'Budgets' };
+  let navOpen = null;
+  const byId = id => sections.find(x => x.id === id);
+  function navGroups() {
+    const used = new Set(); NAV.forEach(n => n.id ? used.add(n.id) : n.tracks.forEach(t => t[1].forEach(i => used.add(i))));
+    const extra = sections.filter(x => !used.has(x.id)).map(x => x.id);
+    const out = NAV.slice(); out.splice(out.length - 1, 0, ...extra.map(id => ({ id }))); return out;  // unlisted sections stay visible as plain links
+  }
+  function groupOf(id) { const g = navGroups().find(n => n.tracks && n.tracks.some(t => t[1].includes(id))); return g ? g.key : null; }
   function renderNav() {
     const nav = document.getElementById('navlinks'); nav.innerHTML = '';
     sections.sort((a, b) => (a.order || 0) - (b.order || 0));
-    for (const s of sections) {
-      nav.appendChild(build(null, 'a', { href: '#' + s.id, 'data-id': s.id },
-        [build(null, 'span', { class: 'ico' }, [s.icon || '•']), build(null, 'span', { class: 'lbl' }, [s.title])]));
+    const link = (s, cls) => build(null, 'a', { href: '#' + s.id, 'data-id': s.id, class: cls || null, title: s.title },
+      [build(null, 'span', { class: 'ico' }, [s.icon || '•']), build(null, 'span', { class: 'lbl' }, [SHORT[s.id] || s.title])]);
+    for (const n of navGroups()) {
+      if (n.id) { const s = byId(n.id); if (s) nav.appendChild(link(s)); continue; }
+      const items = n.tracks.reduce((a, t) => a.concat(t[1].filter(byId)), []); if (!items.length) continue;
+      const btn = build(null, 'button', { class: 'nav-grp', 'data-grp': n.key, 'aria-haspopup': 'true', 'aria-expanded': 'false', title: n.title, onclick: () => (navOpen === n.key ? closeFly() : openFly(n)) },
+        [build(null, 'span', { class: 'ico' }, [n.icon]), build(null, 'span', { class: 'lbl' }, [n.title]), build(null, 'span', { class: 'cnt' }, [String(items.length)]), build(null, 'span', { class: 'chev' }, ['›'])]);
+      nav.appendChild(btn);
+      nav.appendChild(build(null, 'div', { class: 'nav-cur', 'data-grp': n.key }, []));
     }
+    if (!document.getElementById('navfly')) {
+      const fly = build(null, 'div', { id: 'navfly', hidden: true }, [build(null, 'div', { class: 'nf-back', onclick: closeFly }, []), build(null, 'div', { class: 'nf-panel', role: 'menu' }, [])]);
+      document.body.appendChild(fly);
+      document.addEventListener('keydown', e => { if (e.key === 'Escape' && navOpen) closeFly(); });
+      window.addEventListener('resize', () => { if (navOpen) placeFly(); });
+    }
+  }
+  function placeFly() {
+    const r = document.getElementById('nav').getBoundingClientRect(), fly = document.getElementById('navfly');
+    fly.querySelector('.nf-back').style.left = r.right + 'px';
+    const pn = fly.querySelector('.nf-panel'); pn.style.left = r.right + 'px'; pn.style.width = Math.min(n2w(), window.innerWidth - r.right) + 'px';
+  }
+  function n2w() { return navOpen === 'courses' ? 640 : 380; }
+  function openFly(n) {
+    navOpen = n.key; const fly = document.getElementById('navfly'), pn = fly.querySelector('.nf-panel'); pn.innerHTML = '';
+    const cur = current && current.id;
+    const filter = build(null, 'input', { type: 'search', class: 'nf-filter', placeholder: 'Filter…', 'aria-label': 'Filter ' + n.title });
+    pn.appendChild(build(null, 'div', { class: 'nf-head' }, [build(null, 'span', { class: 'nf-title' }, [n.icon + ' ' + n.title]), filter,
+      build(null, 'button', { class: 'nf-x', 'aria-label': 'Close menu', onclick: closeFly }, ['✕'])]));
+    const body = build(null, 'div', { class: 'nf-body' + (n.key === 'courses' ? ' wide' : '') }, []);
+    for (const [th, ids] of n.tracks) {
+      const tiles = ids.map(byId).filter(Boolean).map(s => build(null, 'a', { href: '#' + s.id, class: 'nf-item' + (s.id === cur ? ' active' : ''), 'data-id': s.id, role: 'menuitem', onclick: closeFly },
+        [build(null, 'span', { class: 'ico' }, [s.icon || '•']), build(null, 'span', { class: 'nf-txt' }, [build(null, 'b', null, [s.title]), DESC[s.id] ? build(null, 'small', null, [DESC[s.id]]) : null])]));
+      if (!tiles.length) continue;
+      body.appendChild(build(null, 'div', { class: 'nf-track' }, [th ? build(null, 'div', { class: 'nf-th' }, [th]) : null, build(null, 'div', { class: 'nf-grid' }, tiles)]));
+    }
+    pn.appendChild(body);
+    filter.addEventListener('input', () => { const q = filter.value.trim().toLowerCase();
+      body.querySelectorAll('.nf-item').forEach(a => { a.style.display = !q || a.textContent.toLowerCase().includes(q) ? '' : 'none'; });
+      body.querySelectorAll('.nf-track').forEach(t => { t.style.display = [...t.querySelectorAll('.nf-item')].some(a => a.style.display !== 'none') ? '' : 'none'; }); });
+    filter.addEventListener('keydown', e => { if (e.key === 'Enter') { const a = [...body.querySelectorAll('.nf-item')].find(x => x.style.display !== 'none'); if (a) { closeFly(); location.hash = a.getAttribute('href'); } } });
+    fly.hidden = false; placeFly();
+    document.querySelectorAll('.nav-grp').forEach(b => b.setAttribute('aria-expanded', String(b.dataset.grp === n.key)));
+    if (window.matchMedia && matchMedia('(pointer:fine)').matches && n.key === 'courses') filter.focus();
+    else { const a = body.querySelector('.nf-item.active') || body.querySelector('.nf-item'); a && a.focus({ preventScroll: true }); }
+  }
+  function closeFly() {
+    navOpen = null; const fly = document.getElementById('navfly'); if (fly) fly.hidden = true;
+    document.querySelectorAll('.nav-grp').forEach(b => b.setAttribute('aria-expanded', 'false'));
+  }
+  function updateNav(s) {
+    document.querySelectorAll('#navlinks > a').forEach(a => a.classList.toggle('active', a.dataset.id === s.id));
+    const g = groupOf(s.id);
+    document.querySelectorAll('.nav-grp').forEach(b => b.classList.toggle('has-active', b.dataset.grp === g));
+    document.querySelectorAll('.nav-cur').forEach(d => { d.innerHTML = '';
+      if (d.dataset.grp === g) d.appendChild(build(null, 'a', { href: '#' + s.id, 'data-id': s.id, class: 'active', title: s.title }, [build(null, 'span', { class: 'ico' }, [s.icon || '•']), build(null, 'span', { class: 'lbl' }, [s.title])])); });
   }
   function route() {
     const r = parseHash();
@@ -138,7 +224,7 @@
     if (current === s && !s.onSubRoute && current._sub === r.sub) return;
     if (cleanup) { try { cleanup(); } catch (e) { console.error(e); } cleanup = null; }
     current = s; s._sub = r.sub;
-    document.querySelectorAll('#navlinks a').forEach(a => a.classList.toggle('active', a.dataset.id === s.id));
+    updateNav(s); closeFly();
     const main = document.getElementById('main'); main.innerHTML = ''; main.scrollTop = 0;
     const c = build(null, 'div', { class: 'section', id: 'sec-' + s.id }, []);
     main.appendChild(c);
