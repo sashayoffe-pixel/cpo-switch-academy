@@ -3,11 +3,15 @@
 Interactive, browser-based training on NVIDIA-style **co-packaged optics (CPO) switches**: architecture
 (power, data, control, optics, thermal, sensing, feedback loops, interfaces), a plain-language
 guided **AI factory course** (building → network topology → rack → GPU → transistor, tied to the CPO switches,
-plus an appendix on AI factories, topologies and GPUs), a detailed **GPUs & inference** course (package, HBM, die, SM,
+plus an appendix on AI factories, topologies and GPUs), a **computer engineering** course for non-EEs (bits, CPU core, ISA,
+pipelines, caches, multicore, I/O, operating systems, virtual memory, the network stack, VMs/containers, power and design
+trade-offs, the switch as a computer), a detailed **GPUs & inference** course (package, HBM, die, SM,
 warps, Tensor Cores, the latency/bandwidth ladder, prompt → tokens → prefill/decode → KV cache → sampling → response, and
 how inference traffic crosses the CPO fabric), a guided **CPO switch course** for new system
 engineers (network → box → package → ASIC → optical engine → laser → ring modulator → receiver, link/power budgets,
-control loops, the SE job, and an appendix), and **case studies & Pareto**: six debug cases that open the
+control loops, the SE job, and an appendix), a **silicon photonics & fiber optics** course (waveguides, couplers,
+modulators, Ge detectors, lasers, PDK/fab, fiber types, loss and dispersion, connectors and cleaning, cabling, WDM, link
+budgets, pluggable/LPO/CPO/OCS, test), and **case studies & Pareto**: six debug cases that open the
 simulators with the fault injected, plus a plan to improve energy/bit, link interruptions and link margin by 20 %, and a **networking & protocols**
 course (Ethernet, IP, TCP/UDP, RDMA/RoCE, InfiniBand, lossless Ethernet, NVLink, PCIe, I2C/SPI/UART/JTAG/MDIO/PMBus,
 CMIS, out-of-band management, standards map), and an **electronics & board design** course for engineers from a
