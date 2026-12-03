@@ -14,7 +14,10 @@ modulators, Ge detectors, lasers, PDK/fab, fiber types, loss and dispersion, con
 budgets, pluggable/LPO/CPO/OCS, test), and **case studies & Pareto**: six debug cases that open the
 simulators with the fault injected, plus a plan to improve energy/bit, link interruptions and link margin by 20 %, and a **networking & protocols**
 course (Ethernet, IP, TCP/UDP, RDMA/RoCE, InfiniBand, lossless Ethernet, NVLink, PCIe, I2C/SPI/UART/JTAG/MDIO/PMBus,
-CMIS, out-of-band management, standards map), and an **electronics & board design** course for engineers from a
+CMIS, out-of-band management, and a networking-standards chapter: how standards are made, the IEEE 802.3 roadmap,
+802.1/IETF, InfiniBand/RoCE/Ultra Ethernet/UALink, optics and form factors, compliance), an **AI congestion control**
+course (incast, queues, PFC, ECN, DCQCN, telemetry-based control, load balancing, incast and DCQCN simulators, PFC headroom
+and ECMP calculators, InfiniBand vs Spectrum-X vs Ultra Ethernet, the CPO physical layer, debug playbook), and an **electronics & board design** course for engineers from a
 mechanics/optics background (power delivery, PDN, signal integrity, PCB, thermal/mechanics, EMC, design reviews), plus courses on
 **thermal & heat transfer**, **optics manufacturing**, **firmware & software**, **reliability statistics**,
 **requirements & V&V**, the **industry landscape**, **interview practice** and a personal **first-90-days plan**, KPIs, a real-time data-flow

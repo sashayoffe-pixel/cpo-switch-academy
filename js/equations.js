@@ -2,6 +2,115 @@
    CPO_EQUATIONS[courseId][stepId] = [[equation (html), what it means (html)], ...]
    Numbers in the notes are typical / illustrative unless stated. */
 window.CPO_EQUATIONS = {
+  'cc-course': {
+    'cc-why': [
+      ['Oversubscription = Σ R<sub>in</sub> / C<sub>out</sub>', '8 × 400G into 400G = 8:1'],
+      ['dQ/dt = Σ R<sub>in</sub> − C', 'Queue growth rate during a burst'],
+      ['T<sub>step</sub> = T<sub>compute</sub> + max<sub>i</sub>(T<sub>comm,i</sub>)', 'The slowest flow sets the step']
+    ],
+    'cc-queue': [
+      ['t<sub>queue</sub> = Q / C', '1 MB / 50 GB/s = 20 µs'],
+      ['BDP = C × RTT', '400 Gb/s × 10 µs = 500 KB'],
+      ['L = λ × W', 'Little\'s law: queue = arrival rate × wait']
+    ],
+    'cc-loss': [
+      ['T<sub>loss</sub> ≈ RTO + resend', 'A single drop can cost a full timeout'],
+      ['Go-back-N resend ≈ window = C × RTT', 'RoCE may resend everything after the lost packet'],
+      ['Throughput<sub>TCP</sub> ∝ MSS / (RTT·√p)', 'Mathis model: loss rate p cuts throughput']
+    ],
+    'cc-pfc': [
+      ['Xon < Xoff < Buffer − headroom', 'Threshold ordering'],
+      ['Pause quantum = 512 bit times', 'At 400 Gb/s ≈ 1.28 ns; max 65535 quanta'],
+      ['Victim throughput ≈ (1 − f<sub>paused</sub>) × C', 'Fraction of time paused hits everyone on the link']
+    ],
+    'cc-ecn': [
+      ['p(Q) = 0 for Q < K<sub>min</sub>', 'No marks below Kmin'],
+      ['p(Q) = P<sub>max</sub> · (Q − K<sub>min</sub>)/(K<sub>max</sub> − K<sub>min</sub>)', 'Linear ramp (WRED)'],
+      ['p(Q) = 1 for Q ≥ K<sub>max</sub>', 'Mark everything'],
+      ['K<sub>min</sub> &lt; K<sub>max</sub> ≪ X<sub>off</sub>', 'ECN must act before PFC']
+    ],
+    'cc-dcqcn': [
+      ['R<sub>T</sub> ← R<sub>C</sub>;  R<sub>C</sub> ← R<sub>C</sub>(1 − α/2)', 'Rate cut on a CNP'],
+      ['α ← (1 − g)α + g', 'α update on a CNP (decays without)'],
+      ['R<sub>C</sub> ← (R<sub>T</sub> + R<sub>C</sub>)/2', 'Fast recovery step'],
+      ['R<sub>T</sub> ← R<sub>T</sub> + R<sub>AI</sub>', 'Additive increase after 5 recovery steps']
+    ],
+    'cc-delay': [
+      ['t<sub>queue</sub> = RTT − RTT<sub>base</sub>', 'Delay-based signal'],
+      ['U = q/(C·T) + txRate/C', 'HPCC per-link utilisation from INT'],
+      ['W ← W · η / U<sub>max</sub> + W<sub>AI</sub>', 'HPCC window update (η ≈ 0.95)']
+    ],
+    'cc-lb': [
+      ['path = hash(5-tuple) mod N', 'ECMP'],
+      ['E[paths used] = N(1 − (1 − 1/N)<sup>F</sup>)', 'F flows on N paths'],
+      ['gap > ΔRTT<sub>paths</sub>', 'Flowlet: safe to switch path without reordering']
+    ],
+    'cc-incast': [
+      ['T<sub>ideal</sub> = N × S / C', 'Best possible completion'],
+      ['Q<sub>peak</sub> ≈ (N − 1) · C · t<sub>react</sub>', 'Queue built before senders react'],
+      ['t<sub>react</sub> ≈ k × T<sub>CNP</sub>', 'DCQCN needs several CNP rounds to cut N-fold']
+    ],
+    'cc-fair': [
+      ['J = (Σx<sub>i</sub>)² / (n · Σx<sub>i</sub>²)', 'Jain fairness index (1 = equal)'],
+      ['R<sub>fair</sub> = C / n', 'Target share'],
+      ['Utilisation = Σ R<sub>i</sub> / C', 'Keep near 100 % with short queues']
+    ],
+    'cc-buffer': [
+      ['H = 2·d<sub>cable</sub>·C + 2·MTU + t<sub>resp</sub>·C + 64 B', 'PFC headroom per port per priority'],
+      ['d<sub>cable</sub> ≈ 5 ns/m', 'Fiber propagation'],
+      ['H<sub>total</sub> = H × ports × lossless priorities', 'Buffer reserved for PFC']
+    ],
+    'cc-ecmp': [
+      ['P(no collision) = N! / ((N − F)! · N<sup>F</sup>)', 'Birthday problem (F ≤ N)'],
+      ['E[max load] ≈ ln N / ln ln N', 'Balls into bins, F = N'],
+      ['Efficiency = (F/N) / E[max load]', 'Collective speed vs perfect spraying']
+    ],
+    'cc-collectives': [
+      ['T<sub>ring AR</sub> = 2(N − 1)/N · S/B + 2(N − 1)·α', 'Ring all-reduce time'],
+      ['T<sub>step</sub> = T<sub>comp</sub> + max(0, k·T<sub>comm</sub> − overlap)', 'Congestion factor k'],
+      ['Waste = 1 − T<sub>ideal</sub>/T<sub>actual</sub>', 'Fraction of the cluster idle']
+    ],
+    'cc-ib': [
+      ['send only if credits ≥ packet size', 'Credit-based flow control'],
+      ['IRD ← CCT[index]', 'IB CC: inter-packet delay from the congestion control table'],
+      ['Data<sub>SHARP</sub> ≈ Data<sub>AR</sub> / 2', 'In-network reduction roughly halves all-reduce traffic']
+    ],
+    'cc-eth': [
+      ['path<sub>pkt</sub> = argmin(queue)', 'Per-packet adaptive routing'],
+      ['Reorder buffer ≈ ΔRTT × C', 'NIC must absorb path-delay differences'],
+      ['Trimmed size ≈ header (~64 B)', 'Packet trimming keeps the loss signal tiny']
+    ],
+    'cc-cpo': [
+      ['P<sub>drop</sub> ≈ FER<sub>uncorrectable</sub> × codewords per packet', 'Bit errors become packet loss'],
+      ['Rehash impact ≈ flows moved / total flows', 'Link flap disturbs a share of traffic'],
+      ['RTT = Σ(t<sub>prop</sub> + t<sub>switch</sub> + t<sub>FEC</sub>) × 2', 'Physical layer sets the loop delay']
+    ],
+    'cc-debug': [
+      ['marks ↑, pauses ≈ 0', 'Healthy control loop'],
+      ['pauses ↑, marks ≈ 0', 'Congestion control not working'],
+      ['drops on lossless + CRC ↑', 'Layer-1 problem, not congestion']
+    ],
+    'apx-knobs': [
+      ['K<sub>min</sub> ≈ fraction of BDP', 'Common starting point'],
+      ['g = 1/16 … 1/256', 'Typical α gain'],
+      ['H ∝ C × cable length', 'Headroom scales with speed and distance']
+    ],
+    'apx-algos': [
+      ['cwnd ← cwnd/2 on loss', 'TCP Reno'],
+      ['cwnd ← cwnd(1 − α/2), α = marked fraction', 'DCTCP'],
+      ['R ← R(1 − α/2)', 'DCQCN']
+    ],
+    'apx-counters': [
+      ['rate = Δcounter / Δt', 'Always sample twice'],
+      ['pause time = quanta × 512 / C', 'From pause quanta to seconds'],
+      ['mark fraction = ECN marks / packets', 'Strength of the control signal']
+    ],
+    'apx-ccstd': [
+      ['ECN codepoints: 00 Not-ECT, 01/10 ECT, 11 CE', 'RFC 3168'],
+      ['PFC: 8 priorities, per-priority pause time', '802.1Qbb'],
+      ['CNP rate ≤ 1 per T<sub>CNP</sub> per flow', 'RoCEv2 / DCQCN']
+    ]
+  },
   'comp-course': {
     'ce-blocks': [
       ['Instructions/s = N<sub>cores</sub> × f × IPC', 'Raw throughput: cores × clock × instructions per cycle'],
@@ -853,6 +962,37 @@ window.CPO_EQUATIONS = {
   },
 
   'net-course': {
+    'nw-std-how': [
+      ['CFI → SG → TF → WG ballot → SA ballot → publish', 'IEEE standards path'],
+      ['~3–5 years', 'Typical 802.3 amendment duration'],
+      ['"shall" → requirement → PICS item → test', 'From spec text to verification']
+    ],
+    'nw-std-8023': [
+      ['Port rate = lanes × lane rate', '1.6T = 8 × 200G'],
+      ['Line rate = baud × bits/symbol', '106.25 GBd × 2 = 212.5 Gb/s per lane (200G)'],
+      ['RS(544,514): overhead = 544/514 ≈ 1.058', 'KP4 FEC'],
+      ['256b/257b transcoding', 'Coding efficiency ≈ 99.6 %']
+    ],
+    'nw-std-8021': [
+      ['PCP = 3 bits → 8 priorities', '802.1Q tag'],
+      ['ETS share<sub>i</sub> = w<sub>i</sub> / Σw', 'Bandwidth guarantee per class'],
+      ['ECN: 2 bits in the IP header', 'RFC 3168']
+    ],
+    'nw-std-ai': [
+      ['IB port = 4 lanes × lane rate', 'XDR: 4 × 200G = 800G'],
+      ['RoCEv2 = Eth + IP + UDP(4791) + BTH', 'Header stack'],
+      ['UALink lane = 200G', 'Scale-up lane rate']
+    ],
+    'nw-std-optics': [
+      ['P[dBm] = 10 log<sub>10</sub>(P / 1 mW)', 'CMIS power fields'],
+      ['T = raw / 256 °C', 'CMIS temperature encoding'],
+      ['Channel IL ≤ spec (e.g. DR: 3 dB)', 'IEEE PMD budget']
+    ],
+    'nw-std-comply': [
+      ['Coverage = verified shalls / total shalls', 'Compliance completeness'],
+      ['BER ≤ target at P<sub>rx,min</sub>', 'Receiver compliance'],
+      ['TDECQ ≤ limit (dB)', 'Transmitter compliance']
+    ],
     'nw-map': [
       ['t = bits / rate', 'Transfer time on any bus'],
       ['800 Gb/s ÷ 400 kb/s = 2 × 10⁶', 'Data port vs I2C speed ratio'],
