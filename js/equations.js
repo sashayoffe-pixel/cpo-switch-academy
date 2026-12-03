@@ -2,6 +2,228 @@
    CPO_EQUATIONS[courseId][stepId] = [[equation (html), what it means (html)], ...]
    Numbers in the notes are typical / illustrative unless stated. */
 window.CPO_EQUATIONS = {
+  'comp-course': {
+    'ce-blocks': [
+      ['Instructions/s = N<sub>cores</sub> × f × IPC', 'Raw throughput: cores × clock × instructions per cycle'],
+      ['t<sub>cycle</sub> = 1 / f', '3 GHz → 0.33 ns per cycle'],
+      ['t<sub>mem</sub> / t<sub>cycle</sub> ≈ 100 ns / 0.33 ns ≈ 300', 'A memory access costs hundreds of cycles']
+    ],
+    'ce-bits': [
+      ['N<sub>values</sub> = 2<sup>n</sup>', 'n bits → 2ⁿ patterns (8 bits → 256)'],
+      ['value = Σ b<sub>i</sub> · 2<sup>i</sup>', 'Binary to decimal'],
+      ['x = (−1)<sup>s</sup> × 1.f × 2<sup>e − bias</sup>', 'Floating point (FP32 bias = 127)'],
+      ['GB/s = Gb/s ÷ 8', 'Bits vs bytes']
+    ],
+    'ce-cpu': [
+      ['t = N<sub>instr</sub> × CPI / f', 'Time to run a program'],
+      ['PC<sub>next</sub> = PC + 4', 'Sequential fetch of 4-byte instructions (unless a jump)'],
+      ['Data width = register width (32 / 64 bit)', 'How much the ALU handles per operation']
+    ],
+    'ce-isa': [
+      ['RISC-V R-type: funct7 | rs2 | rs1 | funct3 | rd | opcode', '7 + 5 + 5 + 3 + 5 + 7 = 32 bits'],
+      ['add x3,x1,x2 → 0x002081B3', 'One real encoding'],
+      ['N<sub>registers</sub> = 2<sup>field bits</sup>', '5-bit register field → 32 registers']
+    ],
+    'ce-pipeline': [
+      ['Speed-up<sub>ideal</sub> ≈ N<sub>stages</sub>', 'A k-stage pipeline finishes one instruction per cycle'],
+      ['CPI = 1 + stalls per instruction', 'Hazards and misses add cycles'],
+      ['CPI<sub>branch</sub> = f<sub>branch</sub> × miss rate × penalty', 'e.g. 0.2 × 0.05 × 18 ≈ 0.18 cycles lost per instruction']
+    ],
+    'ce-cache': [
+      ['AMAT = t<sub>hit</sub> + miss rate × t<sub>miss</sub>', 'Average memory access time'],
+      ['AMAT = t<sub>L1</sub> + m<sub>1</sub>(t<sub>L2</sub> + m<sub>2</sub>(t<sub>L3</sub> + m<sub>3</sub>·t<sub>DRAM</sub>))', 'Multi-level hierarchy'],
+      ['Hit rate (sequential) = 1 − element size / line size', '8 B elements in 64 B lines → 87.5 %']
+    ],
+    'ce-multicore': [
+      ['S(N) = 1 / ((1 − p) + p / N)', 'Amdahl\'s law: p = parallel fraction'],
+      ['S<sub>max</sub> = 1 / (1 − p)', 'p = 0.9 → at most 10×'],
+      ['Efficiency = S(N) / N', 'How well the cores are used']
+    ],
+    'ce-io': [
+      ['t<sub>transfer</sub> = latency + size / BW', 'Any I/O transfer'],
+      ['BW<sub>PCIe</sub> = lanes × rate × encoding', 'Gen5 ×16: 16 × 32 GT/s × 128/130 ≈ 63 GB/s each way'],
+      ['CPU load ∝ interrupt rate × cost per interrupt', 'Why NICs batch (interrupt moderation)']
+    ],
+    'ce-os': [
+      ['t<sub>syscall</sub> ≈ 0.1–1 µs', 'Cost of crossing into the kernel'],
+      ['Overhead = calls/s × t<sub>syscall</sub>', '1 M calls/s × 0.5 µs = half a core'],
+      ['Privilege: user mode < kernel mode', 'Enforced by the CPU itself']
+    ],
+    'ce-process': [
+      ['Turnaround = t<sub>finish</sub> − t<sub>arrival</sub>', 'Per-process completion time'],
+      ['Overhead = t<sub>cs</sub> / (q + t<sub>cs</sub>)', 'Fraction of time lost to context switches (quantum q)'],
+      ['Wait<sub>max</sub> ≈ (N − 1) × q', 'Longest time before a process gets its next turn']
+    ],
+    'ce-vm': [
+      ['EAT = h(t<sub>TLB</sub> + t<sub>m</sub>) + (1 − h)(t<sub>TLB</sub> + L·t<sub>m</sub> + t<sub>m</sub>)', 'Effective access time with an L-level page table'],
+      ['TLB reach = entries × page size', '1536 × 4 KB ≈ 6 MB; × 2 MB ≈ 3 GB'],
+      ['address = page number × page size + offset', 'Virtual → physical translation']
+    ],
+    'ce-files': [
+      ['t<sub>read</sub> = latency + size / BW', 'Storage access time'],
+      ['IOPS ≈ queue depth / latency', 'Little\'s law for storage'],
+      ['Life = endurance (TBW) / write rate', 'Flash wear-out time']
+    ],
+    'ce-netstack': [
+      ['CPU cores needed ≈ BW × cycles per byte / f', 'Why kernel networking can\'t keep up at 800 Gb/s'],
+      ['packets/s = BW / (8 × packet size)', '800 Gb/s at 1500 B ≈ 67 M packets/s'],
+      ['t<sub>budget</sub> per packet = 1 / packets/s', '≈ 15 ns per packet: too little for the kernel']
+    ],
+    'ce-virt': [
+      ['Overhead<sub>VM</sub> ≈ a few %', 'More for I/O-heavy work without SR-IOV'],
+      ['Density = host resources / per-instance resources', 'How many VMs or containers fit'],
+      ['N<sub>VF</sub> per NIC (SR-IOV)', 'Each VM gets its own hardware slice']
+    ],
+    'ce-perf': [
+      ['t = N<sub>instr</sub> × CPI / f', 'The performance equation'],
+      ['S(N) = 1 / ((1 − p) + p/N)', 'Amdahl speed-up'],
+      ['Perf ∝ 1 / t', 'Only three levers: instructions, CPI, clock']
+    ],
+    'ce-power': [
+      ['P<sub>dyn</sub> = α · C · V² · f', 'Dynamic (switching) power'],
+      ['P = P<sub>dyn</sub> + P<sub>leak</sub>', 'Total power'],
+      ['f<sub>max</sub> ∝ (V − V<sub>th</sub>)<sup>a</sup> / V', 'Higher clock needs higher voltage (a ≈ 1.3)'],
+      ['E<sub>op</sub> = P / ops/s', 'Energy per operation: the master metric']
+    ],
+    'ce-tradeoffs': [
+      ['E/op: ASIC < GPU < CPU', 'Specialisation saves energy'],
+      ['Throughput = parallelism / latency', 'Little\'s law view of a design'],
+      ['Cost/unit = NRE / volume + unit cost', 'Why ASICs need volume']
+    ],
+    'ce-switch': [
+      ['Data plane: packets/s ≈ BW<sub>total</sub> / (8 × size)', '102.4 Tb/s at 512 B ≈ 25 G packets/s, no CPU involved'],
+      ['Control plane: events/s ≪ packets/s', 'Routing updates, telemetry, management'],
+      ['CoPP rate ≤ CPU capacity', 'Control-plane policing protects the CPU']
+    ],
+    'apx-units': [
+      ['1 hex digit = 4 bits', '0xFF = 255'],
+      ['1 GiB = 2<sup>30</sup> B ≈ 1.074 GB', 'Binary vs decimal prefixes'],
+      ['signed range = −2<sup>n−1</sup> … 2<sup>n−1</sup> − 1', 'Two\'s complement']
+    ],
+    'apx-latency': [
+      ['cycles = t × f', '100 ns × 3 GHz = 300 cycles'],
+      ['t<sub>light</sub> ≈ 5 ns/m in fiber', 'Propagation delay floor'],
+      ['Each level ≈ 10× slower', 'The latency ladder']
+    ],
+    'apx-osvocab': [
+      ['Process = address space + threads', 'What the OS schedules and protects'],
+      ['Context switch ≈ µs', 'Cost of changing threads'],
+      ['Page = 4 KB (or 2 MB huge)', 'Unit of virtual memory']
+    ],
+    'apx-linux': [
+      ['Link BW = lanes × GT/s × encoding', 'Check what lspci reports (e.g. 32 GT/s ×16)'],
+      ['Error rate = Δerrors / Δt', 'From ethtool -S counters, sampled twice'],
+      ['T[°C] = raw / 256', 'Typical fixed-point sensor decode']
+    ]
+  },
+  'sipho-course': {
+    'sp-why': [
+      ['Loss<sub>Cu</sub> ∝ √f (skin) + f (dielectric)', 'Electrical loss grows with frequency'],
+      ['Loss<sub>fiber</sub> = α × L', 'α ≈ 0.33 dB/km at 1310 nm'],
+      ['dB = 10 log<sub>10</sub>(P<sub>in</sub>/P<sub>out</sub>)', '30 dB = 1000× power loss']
+    ],
+    'sp-wg': [
+      ['θ<sub>c</sub> = arcsin(n<sub>clad</sub> / n<sub>core</sub>)', 'Si/SiO₂: θc ≈ 24°: strong confinement'],
+      ['λ<sub>eff</sub> = λ / n<sub>eff</sub>', '1310 nm → ~520 nm inside the waveguide'],
+      ['Δλ<sub>res</sub> = λ · (dn/dT) · ΔT / n<sub>g</sub>', '≈ 0.07–0.1 nm/K for silicon devices']
+    ],
+    'sp-passive': [
+      ['φ = 2π · n<sub>eff</sub> · L / λ', 'Phase accumulated along a path'],
+      ['P<sub>out</sub> = P<sub>in</sub> · cos²(Δφ / 2)', 'MZI transfer function'],
+      ['m · λ = n<sub>eff</sub> · L<sub>ring</sub>', 'Ring resonance condition'],
+      ['FSR = λ² / (n<sub>g</sub> · L)', 'Spacing between ring resonances']
+    ],
+    'sp-coupling': [
+      ['η = (2w<sub>1</sub>w<sub>2</sub> / (w<sub>1</sub>² + w<sub>2</sub>²))² · exp(−2d² / (w<sub>1</sub>² + w<sub>2</sub>²))', 'Gaussian mode overlap with offset d'],
+      ['Loss = −10 log<sub>10</sub>(η)', 'In dB'],
+      ['sin θ = n<sub>eff</sub> − λ / Λ', 'Grating coupler angle (period Λ)']
+    ],
+    'sp-mod': [
+      ['Δφ = 2π · Δn · L / λ', 'Phase shift from an index change'],
+      ['V<sub>π</sub> = (V<sub>π</sub>L) / L', 'e.g. 2 V·cm / 0.3 cm ≈ 6.7 V'],
+      ['ER = 10 log<sub>10</sub>(P<sub>1</sub> / P<sub>0</sub>)', 'Extinction ratio'],
+      ['E<sub>bit</sub> ≈ C · V² / 4', 'Energy per bit for a ring (capacitive) modulator']
+    ],
+    'sp-det': [
+      ['I<sub>ph</sub> = R · P<sub>opt</sub>', 'Photocurrent'],
+      ['R = η · q · λ / (h · c) ≈ η · λ[µm] / 1.24', '≈ 1.05 A/W at 1310 nm for η = 1'],
+      ['f<sub>3dB</sub> ≈ 1 / (2π R<sub>L</sub> C)', 'RC limit of the diode + TIA'],
+      ['SNR = I<sub>sig</sub>² / (i<sub>th</sub>² + i<sub>shot</sub>² + i<sub>RIN</sub>²)', 'Noise sets sensitivity']
+    ],
+    'sp-laser': [
+      ['P<sub>out</sub> = η<sub>d</sub> · (hν/q) · (I − I<sub>th</sub>)', 'L–I curve above threshold'],
+      ['I<sub>th</sub>(T) = I<sub>0</sub> · exp(T / T<sub>0</sub>)', 'Threshold rises with temperature'],
+      ['λ<sub>B</sub> = 2 · n<sub>eff</sub> · Λ', 'DFB Bragg wavelength'],
+      ['η<sub>WPE</sub> = P<sub>opt</sub> / (I · V)', 'Wall-plug efficiency']
+    ],
+    'sp-pdk': [
+      ['Δλ ≈ (∂λ/∂w) · Δw', '~1 nm shift per nm of width'],
+      ['P<sub>tune</sub> = Δλ / (tuning efficiency)', 'e.g. 1 nm / (0.25 nm/mW) = 4 mW'],
+      ['Yield = Π yield<sub>i</sub>', 'Each step multiplies']
+    ],
+    'fo-fiber': [
+      ['NA = √(n<sub>core</sub>² − n<sub>clad</sub>²)', 'Acceptance; SMF ≈ 0.14'],
+      ['V = 2π · a · NA / λ < 2.405', 'Single-mode condition'],
+      ['λ<sub>c</sub> = 2π · a · NA / 2.405', 'Cut-off wavelength (~1260 nm for G.652)']
+    ],
+    'fo-loss': [
+      ['α<sub>R</sub> ∝ 1 / λ⁴', 'Rayleigh scattering'],
+      ['D(λ) = (S<sub>0</sub>/4)(λ − λ<sub>0</sub>⁴/λ³)', 'G.652 dispersion, S₀ ≈ 0.092 ps/(nm²·km)'],
+      ['Δτ = |D| · L · Δλ', 'Pulse spread'],
+      ['UI = 1 / baud rate', '113 GBd → 8.8 ps']
+    ],
+    'fo-connect': [
+      ['RL = −10 log<sub>10</sub>(P<sub>refl</sub> / P<sub>in</sub>)', 'Return loss (APC > 60 dB)'],
+      ['R = ((n<sub>1</sub> − n<sub>2</sub>) / (n<sub>1</sub> + n<sub>2</sub>))²', 'Fresnel reflection: glass–air ≈ 3.4 % (−14.7 dB)'],
+      ['IL<sub>total</sub> = Σ IL<sub>connector</sub>', 'Every mated pair adds loss']
+    ],
+    'fo-cabling': [
+      ['N<sub>links</sub> = N<sub>GPU</sub> × BW<sub>GPU</sub> / BW<sub>lane</sub>', 'Leaf-level links'],
+      ['N<sub>fibers</sub> = 2 × N<sub>links</sub> × (1 + tiers)', 'Tx + Rx, per tier'],
+      ['Bend radius ≥ ~10 × cable diameter', 'Typical installation rule']
+    ],
+    'fo-wdm': [
+      ['Δf = c · Δλ / λ²', '1 nm at 1310 nm ≈ 175 GHz'],
+      ['bit rate = baud × bits/symbol', 'PAM4: 113 GBd × 2 ≈ 226 Gb/s line rate'],
+      ['Capacity = N<sub>λ</sub> × rate per λ', 'WDM scaling']
+    ],
+    'sp-budget': [
+      ['Budget = P<sub>tx</sub> − S<sub>rx</sub>', 'Available dB'],
+      ['Loss = α·L + N<sub>c</sub>·L<sub>c</sub> + penalties', 'Channel loss'],
+      ['Margin = Budget − Loss ≥ 1–3 dB', 'Design target'],
+      ['P[dBm] = 10 log<sub>10</sub>(P / 1 mW)', 'Absolute power']
+    ],
+    'sp-system': [
+      ['E<sub>bit</sub> = P / data rate', 'pJ/bit: W ÷ Tb/s'],
+      ['Shoreline density = BW / edge length', 'Tb/s per mm of chip edge'],
+      ['P<sub>switch optics</sub> = E<sub>bit</sub> × total BW', 'e.g. 5 pJ/b × 102.4 Tb/s ≈ 512 W']
+    ],
+    'sp-test': [
+      ['BER = errors / bits', 'Pre-FEC and post-FEC'],
+      ['OMA = P<sub>1</sub> − P<sub>0</sub>', 'Optical modulation amplitude'],
+      ['z = c · t / (2 n<sub>g</sub>)', 'OTDR: distance from round-trip time']
+    ],
+    'apx-formulas': [
+      ['E = hc / λ', 'Photon energy'],
+      ['dBm = 10 log<sub>10</sub>(P / 1 mW)', 'Power in dBm'],
+      ['Margin = P<sub>tx</sub> − S<sub>rx</sub> − losses', 'Link budget']
+    ],
+    'apx-standards': [
+      ['IL<sub>max</sub>(DR) ≈ 3 dB, (FR) ≈ 4 dB', 'IEEE channel insertion-loss allocations'],
+      ['RL<sub>APC</sub> > 60 dB', 'Connector return loss'],
+      ['FIT = failures / 10⁹ device-hours', 'Reliability unit (GR-468)']
+    ],
+    'apx-bands': [
+      ['f = c / λ', '1310 nm ≈ 229 THz'],
+      ['CWDM spacing = 20 nm', '1271, 1291, 1311, 1331 nm'],
+      ['DWDM: f = 193.1 THz + n × 50/100 GHz', 'ITU grid anchor']
+    ],
+    'apx-materials': [
+      ['n<sub>Si</sub> ≈ 3.48, n<sub>SiO₂</sub> ≈ 1.44', 'High contrast → tight confinement'],
+      ['λ<sub>g</sub> = 1.24 / E<sub>g</sub>[eV] µm', 'Absorption edge: Si 1.1 µm, Ge ~1.6 µm'],
+      ['Δn = (dn/dT) · ΔT', 'Thermo-optic shift']
+    ]
+  },
   'gpu-course': {
     'gp-server': [
       ['BW<sub>NVLink</sub> : BW<sub>C2C</sub> : BW<sub>NIC</sub> = 1.8 : 0.9 : 0.1 TB/s', 'The three roads out of a GPU'],

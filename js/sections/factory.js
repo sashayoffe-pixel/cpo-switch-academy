@@ -748,7 +748,7 @@
   C.course.register({
     id: 'factory', title: 'AI Factory Course', icon: '🏭', order: 8, storeKey: 'af-last-step',
     levels: LV, levelCh: 'Zoom in', levelBoxTitle: '🔗 Connection to the CPO switch',
-    finish: { go: 'gpu-course', label: 'Continue: GPUs & Inference →' },
+    finish: { go: 'comp-course', label: 'Continue: Computer Engineering →' },
     pages: [
       { id: 'start', title: 'Welcome', ch: 'Start', build(p, ctx) {
         p.appendChild(h('div', { class: 'af-hero' },
