@@ -124,13 +124,13 @@
   // ---------- navigation: a short sidebar + a "start menu" panel per group ----------
   const NAV = [
     { id: 'home' },
-    { key: 'start', title: 'Get started', icon: '🧭', tracks: [['', ['guide', 'plan90', 'kpis']]] },
+    { key: 'start', title: 'Get started', icon: '🧭', tracks: [['', ['guide', 'plan90']]] },
     { key: 'courses', title: 'Courses', icon: '📚', tracks: [
       ['Foundations', ['factory', 'comp-course', 'gpu-course']],
       ['CPO switch & photonics', ['cpo-course', 'sipho-course', 'thermal-course', 'optics-mfg', 'elec-course']],
       ['Networks & software', ['net-course', 'cc-course', 'firmware']],
       ['Engineering practice', ['reliability', 'requirements', 'cases', 'landscape', 'interview']]] },
-    { id: 'architecture' }, { id: 'dataflow' }, { id: 'noise' }, { id: 'budgets' },
+    { id: 'architecture' }, { id: 'kpis' }, { id: 'dataflow' }, { id: 'noise' }, { id: 'budgets' },
     { id: 'glossary' }
   ];
   const DESC = {
@@ -146,7 +146,7 @@
     architecture: 'zoom through the switch, block by block', kpis: 'the numbers that define a good switch',
     dataflow: 'packets, queues and flow control, live', noise: 'eyes, jitter, BER and FEC', budgets: 'power, link and thermal budgets'
   };
-  const SHORT = { architecture: 'Architecture', dataflow: 'Data flow', noise: 'Noise lab', budgets: 'Budgets' };
+  const SHORT = { architecture: 'Architecture', dataflow: 'Data flow', noise: 'Noise lab', budgets: 'Budgets', kpis: 'KPIs' };
   let navOpen = null;
   const byId = id => sections.find(x => x.id === id);
   function navGroups() {
