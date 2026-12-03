@@ -639,7 +639,7 @@
     id: 'net-course', title: 'Networking & Protocols', icon: '🌐', order: 9.4, storeKey: 'nw-last-step',
     levels: LV, levelCh: 'The stack', levelBoxTitle: '🛠 What this means for you as system engineer',
     levelHint: 'Press <b>Next</b> to move on; the dashed green region shows where the next step zooms in.',
-    finish: { go: 'firmware', label: 'Continue: Firmware & Software →' },
+    finish: { go: 'cc-course', label: 'Continue: AI Congestion Control →' },
     pages: [
       { id: 'start', title: 'Welcome', ch: 'Start', build(p, ctx) {
         p.appendChild(h('div', { class: 'af-hero' },
@@ -656,7 +656,8 @@
             ctx.resumeId && ctx.resumeId !== 'start' && ctx.resumeId !== 'done' ? h('button', { class: 'btn', onclick: () => ctx.goId(ctx.resumeId) }, 'Resume where you left off') : null)));
         p.appendChild(h('div', { class: 'card', html: '<h3 style="margin-top:0">The route</h3><ol class="af-route">' +
           '<li><b>The stack, 15 steps:</b> map → layers → physical layer → cables → Ethernet → IP & routing → TCP & UDP → RDMA & RoCE → InfiniBand → lossless Ethernet → NVLink → PCIe → management buses → CMIS → out-of-band.</li>' +
-          '<li><b>Put it together, 5 steps:</b> one AI message through every layer, a port-name decoder, a protocol-efficiency calculator, the standards map, and a layer-by-layer debug checklist.</li>' +
+          '<li><b>Put it together, 4 steps:</b> one AI message through every layer, a port-name decoder, a protocol-efficiency calculator, and a layer-by-layer debug checklist.</li>' +
+          '<li><b>Networking standards, 7 steps:</b> the standards map, how standards are made, the IEEE 802.3 Ethernet roadmap, 802.1 & IETF, AI-fabric standards (InfiniBand, RoCE, Ultra Ethernet, UALink), optics & form factors, and compliance with a "where do I look?" finder.</li>' +
           '<li><b>Appendix, 4 chapters:</b> networking numbers, Ethernet & IP details, InfiniBand / RDMA / NVLink details, and a reference table of every bus.</li></ol>' }));
       } },
       '@levels',
@@ -685,7 +686,20 @@
         p.appendChild(h('p', { class: 'h-sub' }, 'Every packet carries headers. Move the payload size and compare RoCEv2, InfiniBand and TCP/IP.'));
         efficiency(p);
       } },
-      { id: 'nw-standards', title: 'The standards map', ch: 'Put it together', build(p) {
+      { id: 'nw-debug', title: 'Debug checklist by layer', ch: 'Put it together', build(p) {
+        p.appendChild(h('h2', { class: 'af-ph' }, 'Where does the problem live? A layer-by-layer checklist'));
+        p.appendChild(h('p', { class: 'h-sub' }, 'Start at the bottom: if layer 1 is clean, the optics are innocent and you can hand the issue to the right team with evidence.'));
+        p.appendChild(h('table', { class: 'table', html: '<tr><th>Layer</th><th>Look at</th><th>Healthy</th><th>Typical tools / commands</th></tr>' +
+          '<tr><td><b>1 · Physical</b></td><td>link up/down events, pre-FEC BER, FEC histogram, uncorrectables, optical Tx/Rx power, laser bias</td><td>stable link, BER ≪ 2.4e-4, uncorrectables ≈ 0, power near baseline</td><td>transceiver/CMIS readout, PHY counters, eye/BER scans</td></tr>' +
+          '<tr><td><b>2 · Link</b></td><td>CRC/FCS errors, symbol errors (IB), pause frames, link-level retries</td><td>CRC ≈ 0</td><td>interface counters, IB port counters</td></tr>' +
+          '<tr><td><b>3 · Network</b></td><td>drops, ECN marks, queue depths, routing / ECMP balance, unreachable routes</td><td>balanced paths, few marks, no drops</td><td>routing table, queue telemetry, traceroute-style probes</td></tr>' +
+          '<tr><td><b>4 · Transport</b></td><td>retransmits, RDMA NAKs / timeouts, out-of-order packets</td><td>near zero</td><td>NIC counters, perftest-style bandwidth/latency tests</td></tr>' +
+          '<tr><td><b>7 · Application</b></td><td>NCCL bus bandwidth, all-reduce time, job step time</td><td>matches the expected bandwidth</td><td>NCCL tests, job logs</td></tr>' +
+          '<tr><td><b>In the box</b></td><td>I2C/PMBus errors, "module not present", BMC sensor alarms, PCIe link width/speed</td><td>all devices answer, PCIe at full width</td><td>BMC logs / Redfish, OS device lists</td></tr>' }));
+        p.appendChild(h('div', { class: 'af-plain', html: '<b>Golden rule:</b> correlate in time. Synchronized clocks (PTP) and streaming telemetry let you line up "BER rose" with "job started", "laser current rose" or "firmware changed". Most root causes show up as a <b>coincidence in the timeline</b>.' }));
+        p.appendChild(h('div', { class: 'callout', html: 'Practise this in the <a href="#cases">Case Studies & Pareto</a> course: every case is a layer-by-layer investigation.' }));
+      } },
+      { id: 'nw-standards', title: 'The standards map', ch: 'Networking standards', build(p) {
         p.appendChild(h('h2', { class: 'af-ph' }, 'Who defines what: the standards map'));
         p.appendChild(h('p', { class: 'h-sub' }, 'You don\'t need to read these documents cover to cover, but you should know which body owns which part, so you know where to look.'));
         p.appendChild(h('table', { class: 'table', html: '<tr><th>Area</th><th>Body</th><th>Key documents (examples)</th><th>Why you care</th></tr>' +
@@ -703,21 +717,8 @@
           '<tr><td><b>Platform management</b></td><td>DMTF</td><td>Redfish, MCTP, PLDM, SPDM</td><td>BMC APIs, firmware update, security</td></tr>' +
           '<tr><td><b>Time sync</b></td><td>IEEE</td><td>IEEE 1588 (PTP)</td><td>timestamps that line up across the fleet</td></tr>' +
           '<tr><td><b>Open hardware</b></td><td>OCP</td><td>rack / power / management specs (e.g. ORv3)</td><td>rack power and mechanical integration</td></tr>' }));
-      } },
-      { id: 'nw-debug', title: 'Debug checklist by layer', ch: 'Put it together', build(p) {
-        p.appendChild(h('h2', { class: 'af-ph' }, 'Where does the problem live? A layer-by-layer checklist'));
-        p.appendChild(h('p', { class: 'h-sub' }, 'Start at the bottom: if layer 1 is clean, the optics are innocent and you can hand the issue to the right team with evidence.'));
-        p.appendChild(h('table', { class: 'table', html: '<tr><th>Layer</th><th>Look at</th><th>Healthy</th><th>Typical tools / commands</th></tr>' +
-          '<tr><td><b>1 · Physical</b></td><td>link up/down events, pre-FEC BER, FEC histogram, uncorrectables, optical Tx/Rx power, laser bias</td><td>stable link, BER ≪ 2.4e-4, uncorrectables ≈ 0, power near baseline</td><td>transceiver/CMIS readout, PHY counters, eye/BER scans</td></tr>' +
-          '<tr><td><b>2 · Link</b></td><td>CRC/FCS errors, symbol errors (IB), pause frames, link-level retries</td><td>CRC ≈ 0</td><td>interface counters, IB port counters</td></tr>' +
-          '<tr><td><b>3 · Network</b></td><td>drops, ECN marks, queue depths, routing / ECMP balance, unreachable routes</td><td>balanced paths, few marks, no drops</td><td>routing table, queue telemetry, traceroute-style probes</td></tr>' +
-          '<tr><td><b>4 · Transport</b></td><td>retransmits, RDMA NAKs / timeouts, out-of-order packets</td><td>near zero</td><td>NIC counters, perftest-style bandwidth/latency tests</td></tr>' +
-          '<tr><td><b>7 · Application</b></td><td>NCCL bus bandwidth, all-reduce time, job step time</td><td>matches the expected bandwidth</td><td>NCCL tests, job logs</td></tr>' +
-          '<tr><td><b>In the box</b></td><td>I2C/PMBus errors, "module not present", BMC sensor alarms, PCIe link width/speed</td><td>all devices answer, PCIe at full width</td><td>BMC logs / Redfish, OS device lists</td></tr>' }));
-        p.appendChild(h('div', { class: 'af-plain', html: '<b>Golden rule:</b> correlate in time. Synchronized clocks (PTP) and streaming telemetry let you line up "BER rose" with "job started", "laser current rose" or "firmware changed". Most root causes show up as a <b>coincidence in the timeline</b>.' }));
-        p.appendChild(h('div', { class: 'callout', html: 'Practise this in the <a href="#cases">Case Studies & Pareto</a> course: every case is a layer-by-layer investigation.' }));
       } }
-    ].concat(C.course.appendixPages(C.netAppendix)).concat([
+    ].concat(C.netStandardsPages || []).concat(C.course.appendixPages(C.netAppendix)).concat([
       { id: 'done', title: 'Course complete', ch: 'Finish', build(p, ctx) {
         p.appendChild(h('div', { class: 'af-hero' },
           h('div', { class: 'af-eyebrow' }, 'Course complete'),
