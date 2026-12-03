@@ -124,13 +124,13 @@
   // ---------- navigation: a short sidebar + a "start menu" panel per group ----------
   const NAV = [
     { id: 'home' },
-    { key: 'start', title: 'Get started', icon: '🧭', tracks: [['', ['guide', 'plan90']]] },
+    { key: 'start', title: 'Get started', icon: '🧭', tracks: [['', ['guide', 'plan90', 'kpis']]] },
     { key: 'courses', title: 'Courses', icon: '📚', tracks: [
       ['Foundations', ['factory', 'comp-course', 'gpu-course']],
       ['CPO switch & photonics', ['cpo-course', 'sipho-course', 'thermal-course', 'optics-mfg', 'elec-course']],
       ['Networks & software', ['net-course', 'cc-course', 'firmware']],
       ['Engineering practice', ['reliability', 'requirements', 'cases', 'landscape', 'interview']]] },
-    { key: 'tools', title: 'Simulators & tools', icon: '🛠️', tracks: [['', ['architecture', 'kpis', 'dataflow', 'noise', 'budgets']]] },
+    { id: 'architecture' }, { id: 'dataflow' }, { id: 'noise' }, { id: 'budgets' },
     { id: 'glossary' }
   ];
   const DESC = {
@@ -146,19 +146,20 @@
     architecture: 'zoom through the switch, block by block', kpis: 'the numbers that define a good switch',
     dataflow: 'packets, queues and flow control, live', noise: 'eyes, jitter, BER and FEC', budgets: 'power, link and thermal budgets'
   };
+  const SHORT = { architecture: 'Architecture', dataflow: 'Data flow', noise: 'Noise lab', budgets: 'Budgets' };
   let navOpen = null;
   const byId = id => sections.find(x => x.id === id);
   function navGroups() {
     const used = new Set(); NAV.forEach(n => n.id ? used.add(n.id) : n.tracks.forEach(t => t[1].forEach(i => used.add(i))));
     const extra = sections.filter(x => !used.has(x.id)).map(x => x.id);
-    return NAV.map(n => n.key === 'tools' && extra.length ? Object.assign({}, n, { tracks: n.tracks.concat([['More', extra]]) }) : n);
+    const out = NAV.slice(); out.splice(out.length - 1, 0, ...extra.map(id => ({ id }))); return out;  // unlisted sections stay visible as plain links
   }
   function groupOf(id) { const g = navGroups().find(n => n.tracks && n.tracks.some(t => t[1].includes(id))); return g ? g.key : null; }
   function renderNav() {
     const nav = document.getElementById('navlinks'); nav.innerHTML = '';
     sections.sort((a, b) => (a.order || 0) - (b.order || 0));
     const link = (s, cls) => build(null, 'a', { href: '#' + s.id, 'data-id': s.id, class: cls || null, title: s.title },
-      [build(null, 'span', { class: 'ico' }, [s.icon || '•']), build(null, 'span', { class: 'lbl' }, [s.title])]);
+      [build(null, 'span', { class: 'ico' }, [s.icon || '•']), build(null, 'span', { class: 'lbl' }, [SHORT[s.id] || s.title])]);
     for (const n of navGroups()) {
       if (n.id) { const s = byId(n.id); if (s) nav.appendChild(link(s)); continue; }
       const items = n.tracks.reduce((a, t) => a.concat(t[1].filter(byId)), []); if (!items.length) continue;
