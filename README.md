@@ -1,5 +1,7 @@
 # CPO Switch Academy
 
+**New: Systems learning studio.** A focused dashboard and six guided, animated labs connect the signal path, ring tuning, receive margin, power, thermal coupling and fault isolation. Change operating conditions, answer knowledge checks and save engineering notes locally. The full courses and narrated lectures remain available. See [the model boundaries and validation guide](docs/systems-lab.md).
+
 Interactive, browser-based training on NVIDIA-style **co-packaged optics (CPO) switches**: architecture
 (power, data, control, optics, thermal, sensing, feedback loops, interfaces), a plain-language
 guided **AI factory course** (building → network topology → rack → GPU → transistor, tied to the CPO switches,
@@ -23,6 +25,8 @@ mechanics/optics background (power delivery, PDN, signal integrity, PCB, thermal
 **requirements & V&V**, the **industry landscape**, **interview practice** and a personal **first-90-days plan**, KPIs, a real-time data-flow
 simulator, a noise & signal-integrity lab, system budgets (link, BER/FEC, power, thermal, accuracy, jitter)
 and a 650+ term glossary. Every technical course step has a **simple analogy** and its **key equations**.
+Every course can also play as a **lecture**: an animated presenter reads each step aloud (the browser's built-in
+text-to-speech, which works offline), highlights what it is explaining, shows captions and moves through the steps.
 
 **Live:** https://sashayoffe-pixel.github.io/cpo-switch-academy/
 

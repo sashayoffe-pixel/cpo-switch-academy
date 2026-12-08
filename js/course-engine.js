@@ -186,8 +186,11 @@
     const barTitle = h('div', { class: 'af-bar-title' });
     const barTrack = h('div', { class: 'af-track' });
     const toc = h('div', { class: 'af-toc' });
-    const tocBtn = h('button', { class: 'btn af-tocbtn', title: 'All steps', onclick: () => toc.classList.toggle('open') }, '☰ Contents');
-    el.appendChild(h('div', { class: 'af-bar' }, btnPrev, h('div', { class: 'af-bar-mid' }, barTitle, barTrack), tocBtn, btnNext, toc));
+    const tocBtn = h('button', { class: 'btn af-tocbtn', title: 'All steps', onclick: () => toc.classList.toggle('open') }, '☰', h('span', { class: 'lbl' }, ' Contents'));
+    // lecture mode: an animated presenter reads the steps aloud (js/lecture.js)
+    let cur = -1;
+    const lec = C.lecture ? C.lecture.attach({ def, next: () => step(1), isLast: () => cur === STEPS.length - 1 }) : null;
+    el.appendChild(h('div', { class: 'af-bar' }, btnPrev, h('div', { class: 'af-bar-mid' }, barTitle, barTrack), lec ? lec.button() : null, tocBtn, btnNext, toc));
     const pagesEl = h('div', { class: 'af-pages' });
     el.appendChild(pagesEl);
     const bottomPrev = h('button', { class: 'btn', onclick: () => step(-1) }, '← Back');
@@ -214,7 +217,7 @@
     const STEPS = [];
     let curBuildId = null;
     const ctx = {
-      goId: id => goId(id), next: () => step(1),
+      goId: id => goId(id), next: () => step(1), lecture: lec ? () => lec.start() : null,
       onFrame(fn) { (frameFns[curBuildId] = frameFns[curBuildId] || []).push(fn); },
       onCleanup(fn) { cleanups.push(fn); },
       resumeId: (() => { try { return localStorage.getItem(def.storeKey); } catch (e) { return null; } })()
@@ -232,6 +235,13 @@
       STEPS.push({ id: pg.id, page: pg.id, title: pg.title, ch: pg.ch });
     }
     curBuildId = null;
+    if (lec && pages.start) { // every welcome page gets a "watch as a lecture" button next to its start button
+      const b = h('button', { class: 'btn af-lecstart', title: 'A presenter reads the course aloud and moves through the steps', onclick: () => lec.start() }, '🎓 Watch as a lecture');
+      const cta = pages.start.querySelector('.af-cta, .af-hero .btn.primary');
+      if (cta && cta.classList.contains('af-cta')) cta.appendChild(b);
+      else if (cta) cta.after(b);
+      else pages.start.insertBefore(h('div', { class: 'af-cta' }, b), pages.start.children[1] || null);
+    }
     const SIDX = {}; STEPS.forEach((s2, i) => { SIDX[s2.id] = i; });
 
     const dots = STEPS.map((s2, i) => {
@@ -246,7 +256,7 @@
     });
 
     // level scene engine
-    let cur = -1, lvlCur = -1, scene = null, sceneG = null, anim = null, t0 = performance.now() / 1000;
+    let lvlCur = -1, scene = null, sceneG = null, anim = null, t0 = performance.now() / 1000;
     function camT(rect, e) {
       if (!rect || e <= 0) return '';
       const s2 = Math.pow(Math.min(1000 / rect.w, 600 / rect.h), e);
@@ -284,7 +294,7 @@
       panel.appendChild(h('div', { class: 'af-sub' }, l.sub));
       panel.appendChild(h('div', { class: 'af-plain', html: '<b>In plain words:</b> ' + l.plain }));
       const an = analogyBox(def.id, l.id); if (an) panel.appendChild(an);
-      panel.appendChild(h('div', { html: l.body }));
+      panel.appendChild(h('div', { class: 'af-body', html: l.body }));
       if (l.facts && l.facts.length) panel.appendChild(h('div', { class: 'af-facts', html: l.facts.map(f => '<div class="af-fact"><b>' + f[0] + '</b><span>' + f[1] + ' ' + B(f[2]) + '</span></div>').join('') }));
       panel.appendChild(h('div', { class: 'af-cpo', html: '<h4>' + (def.levelBoxTitle || '🔗 Connection to the CPO switch') + '</h4><p>' + l.cpoTxt + '</p>' }));
       if (l.more) panel.appendChild(h('div', { class: 'af-more', html: '<h4>A little deeper</h4><div>' + l.more + '</div>' }));
@@ -338,6 +348,7 @@
       if (main && prev !== -1) main.scrollTo({ top: 0, behavior: REDUCED ? 'auto' : 'smooth' });
       const hash = def.id + '/' + st.id;
       if (location.hash.replace(/^#\/?/, '') !== hash) C.go(hash);
+      if (lec) lec.onStep(st, st.page === '__level' ? panel : pages[st.page], { index: k, last: k === STEPS.length - 1, level: st.page === '__level', courseTitle: def.title });
     }
     function goId(id) { if (SIDX[id] != null) goStep(SIDX[id]); }
     function step(d) {
@@ -372,7 +383,7 @@
 
     return {
       onSub,
-      cleanup() { stop(); document.removeEventListener('keydown', onKey); cleanups.forEach(f => { try { f(); } catch (e) { /* ignore */ } }); }
+      cleanup() { stop(); if (lec) lec.detach(); document.removeEventListener('keydown', onKey); cleanups.forEach(f => { try { f(); } catch (e) { /* ignore */ } }); }
     };
   }
 
