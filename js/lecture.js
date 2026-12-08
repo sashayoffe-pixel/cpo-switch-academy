@@ -14,26 +14,35 @@
   const MAX_WORDS = 380;
   // presenter styles: 'keynote' = energetic stage presenter, 'teacher' = calm classroom lecturer (both original characters)
   const STYLES = {
-    keynote: { name: '🎤 Keynote', words: 260, rate: 1.08, pitch: 1.05,
-      hello: c => 'Welcome, everyone! Today we are going deep into ' + c + '. This is going to be fun. Let\'s go!',
-      openers: ['Okay. Here is the big idea.', 'Now, this is where it gets exciting.', 'Let me show you something.', 'Look at this.',
-        'This next part matters. A lot.', 'Here is the thing.', 'Now, think about this.', 'Alright, let\'s keep going.'],
-      recap: 'So remember: ', more: 'There is a lot more on this page. Dig in when you have time.',
-      yourTurn: 'Now it is your turn. Go ahead, try it!', bye: 'And that is the lecture. Thank you, everyone!',
+    keynote: { name: '🎤 Keynote', words: 260, rate: 1.06, pitch: 1.03,
+      hello: c => 'Welcome, everyone! Today we\'re going deep into ' + c + '. This is going to be fun. Let\'s go!',
+      openers: ['Okay. Here\'s the big idea.', 'Now, this is where it gets exciting.', 'Let me show you something.', 'Look at this.',
+        'This next part matters. A lot.', 'Here\'s the thing.', 'Now, think about this.', 'Alright, let\'s keep going.'],
+      topic: t => 'Let\'s talk about ' + t + '.',
+      recap: 'So remember: ', seRecap: 'So, the system-engineering takeaway: ',
+      seIntro: 'Now, here\'s why this matters to you as a system engineer.', seFlag: 'And as a system engineer, pay attention to this one. ',
+      more: 'There\'s a lot more on this page. Dig in when you have time.',
+      yourTurn: 'Now it\'s your turn. Go ahead, try it!', bye: 'And that\'s the lecture. Thank you, everyone!',
       zoom: n => 'Now, let\'s zoom into the ' + lc(n) + '.',
       apx: 'This appendix is your reference: tables and formulas to come back to whenever you need them. Let\'s keep moving.',
-      upNext: t => 'And that is this lecture. Thank you! Up next: ' + t + '. Let\'s go!' },
+      upNext: t => 'And that\'s this lecture. Thank you! Up next: ' + t + '. Let\'s go!' },
     teacher: { name: '🎓 Teacher', words: 380, rate: 1, pitch: 1,
-      hello: c => 'Hello, and welcome to ' + c + '. I will walk you through it step by step. You can pause me, or jump ahead, at any time.',
-      openers: null, recap: null, more: 'There is more detail on this page. Read it at your own pace.',
-      yourTurn: null, bye: 'That is the end of this lecture. Well done.',
+      hello: c => 'Hello, and welcome to ' + c + '. I\'ll walk you through it step by step. You can pause me, or jump ahead, at any time.',
+      openers: null, topic: t => 'This step is about ' + t + '.',
+      recap: null, seRecap: 'The point to keep, as a system engineer: ',
+      seIntro: 'Here\'s why this matters for you as a system engineer.', seFlag: 'This is an important point for a system engineer. ',
+      more: 'There\'s more detail on this page. Read it at your own pace.',
+      yourTurn: 'Take a moment to try the controls on this page.', bye: 'That\'s the end of this lecture. Well done.',
       zoom: n => 'Next, we zoom into the ' + lc(n) + '.',
       apx: 'This appendix is reference material. Read it when you need the details; the lecture moves on.',
-      upNext: t => 'That is the end of this lecture. Well done. Next up is ' + t + '.' }
+      upNext: t => 'That\'s the end of this lecture. Well done. Next up is ' + t + '.' }
   };
   const lc = n => n.replace(/^the /i, '').replace(/^([A-Z])([a-z])/, (m, a, b) => a.toLowerCase() + b); // "Package" → "package", keep "ASIC"
+  const lc1 = t => /^[A-Z][a-z]/.test(t) ? t.charAt(0).toLowerCase() + t.slice(1) : t; // lower-case a leading word, never an acronym
   const sty = () => STYLES[cfg.style] || STYLES.keynote;
   const BIG = /\d[\d,.]*\s*(×|x\b|%|percent|[TGM]b\/s|GW|MW|kW|pJ|times|billion|million|thousand|trillion)|\b(\d+)×|\bten times\b/i;
+  // what a system engineer should prick up their ears for
+  const SE_RE = /\b(requirements?|budgets?|margins?|trade-?offs?|interfaces?|failures?|fail|reliab\w*|specs?|specifications?|verif\w*|validat\w*|KPIs?|telemetry|debug\w*|root cause|redundan\w*|serviceab\w*|field-replaceable|yield|qualif\w*|FIT|MTBF|derat\w*|worst[- ]case|tolerance|bring-up|integration|system[- ]level)\b/i;
 
   // ---------------------------------------------------------------- settings
   const cfg = Object.assign({ on: false, style: 'keynote', rate: 1, voice: '', auto: true, cc: true, mini: false }, (() => { try { return JSON.parse(localStorage.getItem(LS)) || {}; } catch (e) { return {}; } })());
@@ -46,24 +55,27 @@
     [/\bNVLink\b/g, 'N V link'], [/\bCMIS\b/g, 'see-miss'], [/\bSRAM\b/g, 'ess-ram'], [/\bDRAM\b/g, 'dee-ram'], [/\bPAM4\b/g, 'pam four'],
     [/\bQSFP-DD\b/g, 'Q S F P double density'], [/\bFEC\b/g, 'feck'], [/\bTj\b/g, 'junction temperature'], [/\bGPUs\b/g, 'G P Us'],
     [/\bCPUs\b/g, 'C P Us'], [/\bNICs\b/g, 'nicks'], [/\bNIC\b/g, 'nick'], [/\bDCQCN\b/g, 'D C Q C N'], [/\bUALink\b/g, 'U A link'],
-    [/\bInfiniBand\b/g, 'Infini-band'], [/\bEthernet\b/g, 'Ethernet'], [/-X\b/g, ' X'], [/\bIEEE\b/g, 'I triple E'], [/\bSoC\b/g, 'S O C'],
-    [/(\d)\s*Tb\/s/g, '$1 terabits per second'], [/(\d)\s*Gb\/s/g, '$1 gigabits per second'], [/(\d)\s*Mb\/s/g, '$1 megabits per second'],
-    [/(\d)\s*GB\/s/g, '$1 gigabytes per second'], [/(\d)\s*TB\/s/g, '$1 terabytes per second'],
+    [/\bInfiniBand\b/g, 'Infini-band'], [/-X\b/g, ' X'], [/\bIEEE\b/g, 'I triple E'], [/\bSoC\b/g, 'S O C'], [/\bLiDAR\b/g, 'lie-dar'],
+    [/(\d)\s*[–-]\s*(\d)/g, '$1 to $2'], [/(\d)\s*Tb\/s/g, '$1 terabits per second'], [/(\d)\s*Gb\/s/g, '$1 gigabits per second'], [/(\d)\s*Mb\/s/g, '$1 megabits per second'],
+    [/(\d)\s*GB\/s/g, '$1 gigabytes per second'], [/(\d)\s*TB\/s/g, '$1 terabytes per second'], [/(\d)\s*cm\b/g, '$1 centimetres'],
     [/(\d)\s*GBd\b/g, '$1 gigabaud'], [/(\d)\s*nm\b/g, '$1 nanometres'], [/(\d)\s*µm\b/g, '$1 microns'], [/(\d)\s*mm\b/g, '$1 millimetres'],
     [/(\d)\s*pJ\/bit\b/g, '$1 picojoules per bit'], [/(\d)\s*pJ\b/g, '$1 picojoules'], [/(\d)\s*ns\b/g, '$1 nanoseconds'], [/(\d)\s*µs\b/g, '$1 microseconds'],
     [/(\d)\s*ps\b/g, '$1 picoseconds'], [/(\d)\s*ms\b/g, '$1 milliseconds'], [/(\d)\s*mW\b/g, '$1 milliwatts'], [/(\d)\s*kW\b/g, '$1 kilowatts'],
-    [/(\d)\s*MW\b/g, '$1 megawatts'], [/(\d)\s*W\b/g, '$1 watts'], [/(\d)\s*GHz\b/g, '$1 gigahertz'], [/(\d)\s*MHz\b/g, '$1 megahertz'],
-    [/(\d)\s*dBm\b/g, '$1 d B m'], [/(\d)\s*dB\b/g, '$1 d B'], [/(\d)\s*°C\b/g, '$1 degrees C'], [/(\d)\s*K\b/g, '$1 kelvin'],
+    [/(\d)\s*MW\b/g, '$1 megawatts'], [/(\d)\s*GW\b/g, '$1 gigawatts'], [/(\d)\s*W\b/g, '$1 watts'], [/(\d)\s*GHz\b/g, '$1 gigahertz'], [/(\d)\s*MHz\b/g, '$1 megahertz'],
+    [/(\d)\s*dBm\b/g, '$1 d B m'], [/(\d)\s*dB\b/g, '$1 d B'], [/(\d)\s*°C\b/g, '$1 degrees'], [/(\d)\s*K\b/g, '$1 kelvin'],
     [/(\d)\s*%/g, '$1 percent'], [/≈|~/g, ' about '], [/→|⇒/g, ' to '], [/←/g, ' from '], [/×/g, ' times '], [/≤/g, ' at most '], [/≥/g, ' at least '],
-    [/±/g, ' plus or minus '], [/\be\.g\./gi, 'for example'], [/\bi\.e\./gi, 'that is'], [/\bvs\.?\b/g, 'versus'], [/\betc\./g, 'etcetera'],
-    [/\bλ\b/g, 'lambda'], [/\bΔ/g, 'delta '], [/\bσ\b/g, 'sigma'], [/\//g, ' / '], [/[·•|]/g, ', ']
+    [/±/g, ' plus or minus '], [/\be\.g\.,?/gi, 'for example,'], [/\bi\.e\.,?/gi, 'that is,'], [/\bvs\.?\b/g, 'versus'], [/\betc\./g, 'and so on.'],
+    [/\bVπ·L\b/g, 'V pi L'], [/V·cm\b/g, 'volt-centimetres'], [/(^|\s)µs\b/g, '$1microsecond'], [/\bns\b/g, 'nanosecond'], [/\bλ\b/g, 'lambda'], [/\bΔ/g, 'delta '], [/\bσ\b/g, 'sigma'], [/\s\+\s/g, ' plus '], [/\s&\s/g, ' and '],
+    [/(\w)\/(\w)/g, '$1 or $2'], [/\s*\(\s*/g, ', '], [/\s*\)\s*([,.;:!?])/g, '$1'], [/\s*\)\s*/g, ', '], // brackets → spoken asides
+    [/["“”]/g, ''], [/[·•|]/g, ', '], [/;\s/g, '. '], [/,\s*,/g, ','], [/,\s*([:.;!?])/g, '$1'], [/,\s*'/g, '\'']
   ];
-  const sayable = s => SAY.reduce((t, [re, r]) => t.replace(re, r), s).replace(/\s+/g, ' ');
+  const sayable = s => SAY.reduce((t, [re, r]) => t.replace(re, r), s).replace(/\s+/g, ' ').replace(/\s([,.!?])/g, '$1');
   const EMOJI = /[\p{Extended_Pictographic}\u{FE0F}\u{200D}\u{1F1E6}-\u{1F1FF}]/gu;
   const clean = s => s.replace(EMOJI, '').replace(/\s+/g, ' ').replace(/\s([,.;:!?])/g, '$1').trim();
   function sentences(text) {
     const out = [];
-    text.split(/(?<=[.!?])\s+(?=["'(]?[A-Z0-9])/).forEach(s => {
+    text = text.replace(/\b(e\.g|i\.e|vs|etc|approx|incl|cf|Fig|No)\.(?=\s)/g, '$1\u2024'); // no sentence break after "e.g." etc.
+    text.split(/(?<=[.!?])\s+(?=["'(]?[A-Z0-9])/).map(x => x.replace(/\u2024/g, '.')).forEach(s => {
       let w = s.split(' ');
       while (w.length > 34) { // keep chunks short: long utterances get cut off on some browsers
         let cut = w.slice(0, 34).findLastIndex((x, i) => i > 12 && /[,;:]$/.test(x));
@@ -75,57 +87,107 @@
     return out;
   }
 
-  // ---------------------------------------------------------------- what to read on a step
+  // ---------------------------------------------------------------- abbreviations: explain the first time they come up
+  const COMMON = new Set(['GPU', 'GPUs', 'CPU', 'CPUs', 'AI', 'IT', 'PC', 'USB', 'OK', 'US', 'UK', 'EU', 'ID', 'TV', 'SM', 'KV', 'IP', 'API', 'OS', 'RAM', 'LED', 'NVIDIA', 'CEO', 'PDF', 'HTML',
+    'GHz', 'MHz', 'kHz', 'THz', 'dB', 'dBm', 'nm', 'mW', 'kW', 'MW', 'GW', 'pJ', 'Gb', 'Tb', 'GB', 'TB', 'mA', 'mV', 'PCB']);
+  const PHRASE = ['short for', 'that\'s', 'which stands for', 'meaning'];
+  let explained = new Set(), explainedCourse = null, nPhrase = 0;
+  function explainAbbr(it) {
+    const g = C.glossary || {};
+    let s = it.s, say = it.say || it.s, n = 0;
+    const seen = new Set();
+    s.replace(/\b[A-Za-z0-9]*[A-Z][A-Za-z0-9]*[A-Z0-9][A-Za-z0-9-]*\b/g, tok => {
+      if (n >= 2 || seen.has(tok)) return tok; seen.add(tok);
+      const base = g[tok] ? tok : (/s$/.test(tok) && g[tok.slice(0, -1)] ? tok.slice(0, -1) : null);
+      if (!base || COMMON.has(base) || explained.has(base)) return tok;
+      let full = (g[base].full || '').trim();
+      if (!full || full.length > 60 || full.toLowerCase() === base.toLowerCase() || !/^[A-Za-z]/.test(full)) return tok;
+      explained.add(base);
+      if (base !== tok && !/s$/.test(full)) full += 's'; // "NICs" → "Network Interface Cards"
+      if (new RegExp(full.split(/\W+/)[0], 'i').test(s.replace(tok, ''))) return tok; // the text already spells it out
+      const re = new RegExp('\\b' + tok.replace(/[-]/g, '\\-') + '\\b');
+      s = s.replace(re, tok + ' (' + full + ')');
+      say = say.replace(re, tok + ', ' + PHRASE[nPhrase++ % PHRASE.length] + ' ' + full + ',');
+      n++; return tok;
+    });
+    if (n) { it.s = s; it.say = say; }
+  }
+
+  // ---------------------------------------------------------------- what to read on a step, in a speaking voice
   const READ = 'h1, h2, h3, h4, .af-body, .h-sub, .af-sub, .af-plain, .af-simple, .af-analogy > div, p, .callout, li, .af-apx > div:not([class])';
   const SKIP = '.af-more, .af-cta, table, svg, button, select, label, output, .af-calc, .af-eq, .af-toc, .af-steps, .slider-row, .af-links, .af-facts, .af-bottom, .lec-skip, details:not([open]) > :not(summary), .muted[style*="mono"]';
+  const ANALOGY = ['Here\'s a simple analogy:', 'Think of it like this:', 'A simple way to picture it:', 'Here\'s an everyday comparison:'];
+  const LINK = ['Now, ', 'And ', 'So, ', 'Also, '];
   function textOf(el) { // visible words only: no source badges, buttons or drawings
     const c = el.cloneNode(true);
     c.querySelectorAll('.badge, button, svg, select, input, output, table, .lec-skip').forEach(x => x.remove());
     c.querySelectorAll('br, p, li, div').forEach(x => x.insertAdjacentText('beforebegin', ' '));
     return clean(c.textContent || '');
   }
-  function blocks(container) {
+  function blocks(container, S0, salt) {
     const all = [...container.querySelectorAll(READ)].filter(el => !el.closest(SKIP) && el.offsetParent !== null);
     const set = new Set(all);
     const top = all.filter(el => { for (let p = el.parentElement; p && p !== container; p = p.parentElement) if (set.has(p)) return false; return true; });
-    return top.map(el => {
-      let t = textOf(el);
+    let paras = 0;
+    return top.map((el, bi) => {
+      let t = textOf(el), se = !!el.closest('.af-cpo');
       if (!/[.!?:;]$/.test(t)) t += '.'; // a pause after headings, subtitles and list items
-      if (el.matches('.af-analogy > div')) { const b = el.querySelector('b'); if (b) t = textOf(b) + ': ' + clean(t.slice(textOf(b).length)) + '.'; }
-      if (el.matches('.af-simple')) {
+      const words = t.split(' ').length;
+      if (/^H[23]$/.test(el.tagName) && bi === 0 && words <= 7 && !/[:?!]/.test(t) && !el.closest('.af-cpo')) t = S0.topic(lc(t.replace(/\.$/, '')));
+      else if (el.matches('.h-sub, .af-sub') && (t.match(/,/g) || []).length >= 2 && !/[.!?].+[.!?]$/.test(t.slice(0, -1)) && words <= 22) t = 'We\'ll look at ' + lc1(t);
+      else if (el.matches('.af-plain')) t = t.replace(/^In plain words:\s*/i, 'Put simply: ');
+      else if (el.matches('.af-analogy > div')) { const b = el.querySelector('b'); if (b) t = textOf(b) + ': ' + clean(t.slice(textOf(b).length)) + '.'; }
+      else if (el.matches('.af-simple')) {
         const k = el.querySelector('.af-simple-k'), body = k && k.nextElementSibling;
-        if (k && body) t = 'Here is a simple analogy: ' + textOf(k).replace(/^Simple analogy\s*·\s*/i, '').replace(/[.:]?$/, '.') + ' ' + textOf(body);
+        if (k && body) t = ANALOGY[(salt + bi) % ANALOGY.length] + ' ' + textOf(k).replace(/^Simple analogy\s*·\s*/i, '').replace(/[.:]?$/, '.') + ' ' + textOf(body);
+      } else if (el.matches('.af-cpo h4')) t = S0.seIntro;
+      else if (el.matches('p, .af-body') && !se) { // a light spoken connector now and then
+        if (paras++ > 0 && (salt + paras) % 3 === 0 && /^(The|This|These|Each|It|A|An|In|At|On|For|When|Every|Most)\b/.test(t)) t = LINK[(salt + paras) % LINK.length] + lc1(t);
       }
-      if (el.matches('.af-cpo h4')) t = 'How this connects to the CPO switch.';
-      return { el, t };
-    }).filter(b => b.t.split(' ').length >= 2 || /^H\d$/.test(b.el.tagName));
+      return { el, t, se, head: /^H\d$/.test(el.tagName) };
+    }).filter(b => b.t.split(' ').length >= 2 || b.head);
   }
   function buildScript(step, container, info) {
     const q = [];
     const S0 = sty();
-    const push = (el, text) => sentences(text).forEach(s => q.push({ el, s, big: BIG.test(s) }));
+    if (explainedCourse !== info.courseTitle) { explained = new Set(); explainedCourse = info.courseTitle; } // explain once per course
+    const push = (el, text, o) => { const ss = sentences(text); ss.forEach((s, k) => q.push(Object.assign({ el, s, big: BIG.test(s), pause: k === ss.length - 1 ? 420 : 140 }, o || {}))); };
     if (info.index === 0) push(null, S0.hello(clean(info.courseTitle)));
     else if (S0.openers) push(null, S0.openers[(info.index * 5 + 3) % S0.openers.length]);
-    let words = 0, cut = false;
-    const bl = blocks(container);
+    let words = 0, cut = false, flagged = false, flaggedS = null, flaggedEl = null;
+    const bl = blocks(container, S0, info.index || 0);
     const limit = info.appendix ? 70 : S0.words; // appendix pages are reference material: introduce them, don't read the tables
     for (const b of bl) {
       const n = b.t.split(' ').length;
       if (words + n > limit && words > (info.appendix ? 8 : 60)) { cut = true; break; }
-      words += n; push(b.el, b.t);
+      words += n;
+      let t = b.t, se = b.se;
+      if (!se && !flagged && !b.head && !info.appendix && n >= 8 && SE_RE.test(t)) { // call out the first system-engineering point of the step
+        const ss = sentences(t), k = ss.findIndex(x => SE_RE.test(x) && x.split(' ').length >= 7);
+        if (k >= 0) { flaggedS = ss[k].replace(/\btherefore\s/, ''); ss[k] = S0.seFlag + ss[k]; t = ss.join(' '); flagged = true; }
+      }
+      const start = q.length;
+      push(b.el, t, Object.assign(se ? { se: true } : {}, b.head ? { head: true } : {}));
+      if (flaggedS && !flaggedEl) { // mark the call-out and the sentence it introduces
+        const k = q.findIndex((x, j) => j >= start && x.s === S0.seFlag.trim());
+        if (k >= 0) { q[k].se = true; if (q[k + 1]) q[k + 1].se = true; flaggedEl = b.el; }
+      }
     }
     if (info.appendix) push(null, S0.apx);
     else if (cut) push(null, S0.more);
     const interactive = !!container.querySelector('input[type=range], .af-calc, select, .btn-group, .cc-modes, [data-sim]');
-    if (S0.recap && info.index > 0 && !info.last && !info.appendix) { // keynote: end each step on its one-line message
-      const rank = b => b.el.matches('.af-plain') ? 0 : b.el.matches('.af-cpo p') ? 1 : 2; // prefer the plain-words message
-      const cand = bl.filter(b => b.el.matches('.af-plain, .h-sub, .af-sub, .af-cpo p')).sort((x, y) => rank(x) - rank(y)).map(b => [b.el, sentences(b.t.replace(/^In plain words:\s*/i, ''))[0] || '']);
-      const pick = cand.find(([, f]) => { const n = f.split(' ').length; return n >= 6 && n <= 26 && /[.!]$/.test(f); });
-      if (pick) push(pick[0], S0.recap + pick[1].charAt(0).toLowerCase() + pick[1].slice(1));
+    if (info.index > 0 && !info.last && !info.appendix) { // end each step on its one-line message, the system-engineering one first
+      const rank = b => b.se ? 0 : b.el.matches('.af-plain') ? 1 : 2;
+      const cand = bl.filter(b => b.se && b.el.matches('p') || b.el.matches('.af-plain, .h-sub, .af-sub')).sort((x, y) => rank(x) - rank(y))
+        .map(b => [b, sentences(b.t.replace(/^(Put simply|In plain words):\s*/i, '').replace(/^We'll look at /, ''))[0] || '']);
+      if (flaggedS && flaggedEl && !bl.some(b => b.se)) cand.unshift([{ el: flaggedEl, se: true }, flaggedS]);
+      const pick = cand.find(([b, f]) => { const n = f.split(' ').length; return n >= 6 && n <= 26 && /[.!]$/.test(f) && (b.se || S0.recap); });
+      if (pick) push(pick[0].el, (pick[0].se ? S0.seRecap : S0.recap) + lc1(pick[1]), { se: !!pick[0].se, recap: true });
     }
     if (info.zoomEl && info.zoomName) push(info.zoomEl, S0.zoom(info.zoomName));
     if (interactive && S0.yourTurn && !info.last) push(null, S0.yourTurn);
     if (info.last) push(null, info.nextCourse && cfg.auto ? S0.upNext(clean(info.nextCourse.title)) : S0.bye);
+    q.forEach(it => { if (!it.recap && !it.head) explainAbbr(it); });
     return { q, interactive: interactive && !info.appendix, info };
   }
 
@@ -297,13 +359,17 @@
     ui.nameEl.textContent = (STYLES[cfg.style] || STYLES.keynote).name;
   }
   function voices() { return TTS ? speechSynthesis.getVoices() : []; }
+  const ROBOTIC = /espeak|compact|fred|albert|zarvox|trinoids|bad news|bells|boing|bubbles|cellos|whisper|wobble|jester|organ|superstar|ralph|junior|kathy|grandpa|grandma|rocko|shelley|flo|eddy|reed|sandy/i;
   function pickVoice() {
     const vs = voices(); if (!vs.length) return null;
     const chosen = vs.find(v => v.voiceURI === cfg.voice); if (chosen) return chosen;
     const en = vs.filter(v => /^en/i.test(v.lang));
-    const pref = [/natural|neural|online/i, /google us english/i, /samantha|aria|jenny|guy|daniel|serena|karen/i, /en-us/i];
-    for (const re of pref) { const v = en.find(x => re.test(x.name) || re.test(x.lang)); if (v) return v; }
-    return en[0] || vs[0];
+    // most human-sounding first: neural/online voices (Edge, Chrome), Apple enhanced/premium voices, then decent defaults
+    const pref = [/natural|neural/i, /online/i, /premium|enhanced|siri/i, /google us english|google uk english/i,
+      /ava|zoe|evan|nathan|samantha|aria|jenny|guy|daniel|serena|karen|moira|tessa/i, /en-us/i];
+    const ok = en.filter(x => !ROBOTIC.test(x.name));
+    for (const re of pref) { const v = ok.find(x => re.test(x.name) || re.test(x.lang)); if (v) return v; }
+    return ok[0] || en[0] || vs[0];
   }
   function fillVoices() {
     if (!ui) return;
@@ -314,6 +380,9 @@
     const cur0 = pickVoice();
     vs.forEach(v => ui.voice.appendChild(h('option', { value: v.voiceURI }, v.name.replace(/^(Microsoft|Google)\s*/, '').slice(0, 28) + ' (' + v.lang + ')')));
     if (cur0) ui.voice.value = cur0.voiceURI;
+    // nudge towards a human-sounding voice when only basic ones are installed
+    const good = vs.some(v => /natural|neural|online|premium|enhanced|google/i.test(v.name));
+    if (!good && !ui.note.textContent) ui.note.textContent = 'Tip: for a more natural voice use Edge ("Natural" voices), Chrome, or on a Mac/iPhone download an "Enhanced" voice (Settings → Accessibility → Spoken Content).';
   }
 
   // ---------------------------------------------------------------- playback
@@ -347,9 +416,10 @@
   function showCaption(i, wordAt) {
     const it = script.q[i];
     ui.prog.textContent = (script.info ? 'step ' + (script.info.index + 1) + '/' + script.info.steps + ' · ' : '') + (i + 1) + '/' + script.q.length;
+    ui.cap.classList.toggle('se', !!it.se);
     if (wordAt == null) { ui.cap.textContent = it.s; return; }
     const words = it.s.split(' ');
-    ui.cap.innerHTML = words.map((w, k) => k === wordAt ? '<mark>' + C.esc(w) + '</mark>' : C.esc(w)).join(' ');
+    ui.cap.innerHTML = (it.se ? '<span class="lec-se">SE focus</span> ' : '') + words.map((w, k) => k === wordAt ? '<mark>' + C.esc(w) + '</mark>' : C.esc(w)).join(' ');
   }
   function speakFrom(i) {
     const my = ++token;
@@ -360,12 +430,14 @@
     idx = i;
     const it = script.q[i];
     focus(it.el); av.st.q = /\?$/.test(it.s) || (av.key && it.big);
+    if (focusEl) focusEl.classList.toggle('lec-se-focus', !!it.se);
+    if (it.se) { av.st.q = true; av.st.pose = av.key ? 'open' : 'explain'; av.st.gestT = 2; }
     if (av.key && it.big) { av.st.pose = 'big'; setTimeout(() => { if (av.st.pose === 'big') av.st.pose = 'open'; }, 1800); }
     showCaption(i, 0);
     setState('speaking');
     const words = it.s.split(' ');
     const est = Math.max(1.2, words.length / (2.6 * cfg.rate * sty().rate)) + 0.25;
-    const gap = av.key && (it.big || /!$/.test(it.s)) ? 520 : 180; // keynote: a beat after the big lines
+    const gap = (it.pause || 180) + (av.key && (it.big || /!$/.test(it.s)) ? 250 : 0) + (it.se ? 150 : 0); // breathe between paragraphs, a beat after big lines
     if (silent) { // captions-only: move a word marker at reading speed
       const t0 = performance.now();
       const tick = () => {
@@ -376,12 +448,15 @@
       };
       tick(); return;
     }
-    const u = new SpeechSynthesisUtterance(sayable(it.s));
+    const spoken = sayable(it.say || it.s);
+    const u = new SpeechSynthesisUtterance(spoken);
     const v = pickVoice(); if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'en-US';
-    u.rate = Math.min(2, cfg.rate * sty().rate); u.pitch = sty().pitch;
+    // small natural variation in pace and pitch from sentence to sentence; a touch slower and lower for key points, higher for questions
+    const wob = Math.sin(i * 2.17) * 0.035;
+    u.rate = Math.min(2, cfg.rate * sty().rate * (1 + wob) * (it.se || it.big ? 0.94 : 1) * (it.s.split(' ').length <= 5 ? 0.96 : 1));
+    u.pitch = Math.max(0.5, Math.min(1.5, sty().pitch + wob * 1.2 + (/\?$/.test(it.s) ? 0.08 : 0) - (it.se ? 0.04 : 0)));
     let started = false, gotBoundary = false;
     const map = []; { let acc = 0; words.forEach(w => { map.push(acc); acc += w.length + 1; }); }
-    const spoken = sayable(it.s);
     u.onstart = () => { started = true; };
     u.onboundary = ev => {
       if (my !== token || ev.name === 'sentence') return; gotBoundary = true;
