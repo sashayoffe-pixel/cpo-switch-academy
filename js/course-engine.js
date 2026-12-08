@@ -272,7 +272,7 @@
       scene = LV[i].scene(content) || {};
       t0 = performance.now() / 1000;
       (scene.hot || []).forEach(hs => {
-        const hg = S('g', { class: 'af-hot' + (hs.go ? ' go' : ''), tabindex: 0, role: 'button', 'aria-label': hs.label });
+        const hg = S('g', { class: 'af-hot' + (hs.go ? ' go' : ''), tabindex: 0, role: 'button', 'aria-label': hs.label, 'data-target': hs.target || null });
         hg.appendChild(S('rect', { class: 'hz', x: hs.x, y: hs.y, width: hs.w, height: hs.h, rx: 6 }));
         const ty = hs.inside ? hs.y + 24 : hs.below || hs.y <= 40 ? hs.y + hs.h + 20 : hs.y - 8;
         const label = hs.go ? hs.label : 'Next: ' + (IDX[hs.target] != null ? LV[IDX[hs.target]].name : hs.label);
@@ -348,7 +348,14 @@
       if (main && prev !== -1) main.scrollTo({ top: 0, behavior: REDUCED ? 'auto' : 'smooth' });
       const hash = def.id + '/' + st.id;
       if (location.hash.replace(/^#\/?/, '') !== hash) C.go(hash);
-      if (lec) lec.onStep(st, st.page === '__level' ? panel : pages[st.page], { index: k, last: k === STEPS.length - 1, level: st.page === '__level', courseTitle: def.title });
+      if (lec) {
+        const lvl = st.page === '__level', zt = lvl && nx && nx.page === '__level' ? nx : null;
+        const fg = def.finish && def.finish.go, nextCourse = fg && COURSES[fg] ? { id: fg, title: COURSES[fg] } : null;
+        lec.onStep(st, lvl ? panel : pages[st.page], {
+          index: k, steps: STEPS.length, last: k === STEPS.length - 1, level: lvl, appendix: st.ch === 'Appendix', courseTitle: def.title,
+          zoomEl: zt ? svg.querySelector('.af-hot[data-target="' + zt.id + '"]') : null, zoomName: zt ? LV[IDX[zt.id]].name : null,
+          nextCourse, goNextCourse: nextCourse ? () => C.go(fg) : null });
+      }
     }
     function goId(id) { if (SIDX[id] != null) goStep(SIDX[id]); }
     function step(d) {
@@ -387,8 +394,10 @@
     };
   }
 
+  const COURSES = {}; // id → title of every registered course (lecture mode uses it to continue into the next course)
   function register(def) {
     let live = null;
+    COURSES[def.id] = def.title;
     C.registerSection({
       id: def.id, title: def.title, icon: def.icon, order: def.order,
       render(el, sub) { const r = run(el, sub, def); live = r; return () => { r.cleanup(); if (live === r) live = null; }; },

@@ -54,3 +54,6 @@ body.lec-on #offline-status{bottom:auto;top:12px}
 .lec-dock.keynote .lec-avbox{background:radial-gradient(ellipse at 50% 0%,#2a2a22 0%,#0d0f12 55%,#050607 100%)}
 .lec-dock.keynote .lec-cap{font-weight:500}
 .lec-style{max-width:118px}
+/* zoom target the presenter is talking about */
+.af-svg .af-hot.lec-focus{outline:none}
+.af-svg .af-hot.lec-focus rect.hz{fill:rgba(118,185,0,.22);stroke:#d9ff8a;stroke-width:4;filter:drop-shadow(0 0 10px rgba(118,185,0,.8))}

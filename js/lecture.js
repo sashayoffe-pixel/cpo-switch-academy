@@ -19,12 +19,19 @@
       openers: ['Okay. Here is the big idea.', 'Now, this is where it gets exciting.', 'Let me show you something.', 'Look at this.',
         'This next part matters. A lot.', 'Here is the thing.', 'Now, think about this.', 'Alright, let\'s keep going.'],
       recap: 'So remember: ', more: 'There is a lot more on this page. Dig in when you have time.',
-      yourTurn: 'Now it is your turn. Go ahead, try it!', bye: 'And that is the lecture. Thank you, everyone!' },
+      yourTurn: 'Now it is your turn. Go ahead, try it!', bye: 'And that is the lecture. Thank you, everyone!',
+      zoom: n => 'Now, let\'s zoom into the ' + lc(n) + '.',
+      apx: 'This appendix is your reference: tables and formulas to come back to whenever you need them. Let\'s keep moving.',
+      upNext: t => 'And that is this lecture. Thank you! Up next: ' + t + '. Let\'s go!' },
     teacher: { name: '🎓 Teacher', words: 380, rate: 1, pitch: 1,
       hello: c => 'Hello, and welcome to ' + c + '. I will walk you through it step by step. You can pause me, or jump ahead, at any time.',
       openers: null, recap: null, more: 'There is more detail on this page. Read it at your own pace.',
-      yourTurn: null, bye: 'That is the end of this lecture. Well done.' }
+      yourTurn: null, bye: 'That is the end of this lecture. Well done.',
+      zoom: n => 'Next, we zoom into the ' + lc(n) + '.',
+      apx: 'This appendix is reference material. Read it when you need the details; the lecture moves on.',
+      upNext: t => 'That is the end of this lecture. Well done. Next up is ' + t + '.' }
   };
+  const lc = n => n.replace(/^the /i, '').replace(/^([A-Z])([a-z])/, (m, a, b) => a.toLowerCase() + b); // "Package" → "package", keep "ASIC"
   const sty = () => STYLES[cfg.style] || STYLES.keynote;
   const BIG = /\d[\d,.]*\s*(×|x\b|%|percent|[TGM]b\/s|GW|MW|kW|pJ|times|billion|million|thousand|trillion)|\b(\d+)×|\bten times\b/i;
 
@@ -35,6 +42,11 @@
 
   // ---------------------------------------------------------------- text → speech-friendly text
   const SAY = [
+    [/\bRoCEv2\b/g, 'rocky v 2'], [/\bRoCE\b/g, 'rocky'], [/\bSerDes\b/gi, 'sir-deez'], [/\bASICs\b/g, 'ay-sicks'], [/\bASIC\b/g, 'ay-sick'],
+    [/\bNVLink\b/g, 'N V link'], [/\bCMIS\b/g, 'see-miss'], [/\bSRAM\b/g, 'ess-ram'], [/\bDRAM\b/g, 'dee-ram'], [/\bPAM4\b/g, 'pam four'],
+    [/\bQSFP-DD\b/g, 'Q S F P double density'], [/\bFEC\b/g, 'feck'], [/\bTj\b/g, 'junction temperature'], [/\bGPUs\b/g, 'G P Us'],
+    [/\bCPUs\b/g, 'C P Us'], [/\bNICs\b/g, 'nicks'], [/\bNIC\b/g, 'nick'], [/\bDCQCN\b/g, 'D C Q C N'], [/\bUALink\b/g, 'U A link'],
+    [/\bInfiniBand\b/g, 'Infini-band'], [/\bEthernet\b/g, 'Ethernet'], [/-X\b/g, ' X'], [/\bIEEE\b/g, 'I triple E'], [/\bSoC\b/g, 'S O C'],
     [/(\d)\s*Tb\/s/g, '$1 terabits per second'], [/(\d)\s*Gb\/s/g, '$1 gigabits per second'], [/(\d)\s*Mb\/s/g, '$1 megabits per second'],
     [/(\d)\s*GB\/s/g, '$1 gigabytes per second'], [/(\d)\s*TB\/s/g, '$1 terabytes per second'],
     [/(\d)\s*GBd\b/g, '$1 gigabaud'], [/(\d)\s*nm\b/g, '$1 nanometres'], [/(\d)\s*µm\b/g, '$1 microns'], [/(\d)\s*mm\b/g, '$1 millimetres'],
@@ -96,22 +108,25 @@
     else if (S0.openers) push(null, S0.openers[(info.index * 5 + 3) % S0.openers.length]);
     let words = 0, cut = false;
     const bl = blocks(container);
+    const limit = info.appendix ? 70 : S0.words; // appendix pages are reference material: introduce them, don't read the tables
     for (const b of bl) {
       const n = b.t.split(' ').length;
-      if (words + n > S0.words && words > 60) { cut = true; break; }
+      if (words + n > limit && words > (info.appendix ? 8 : 60)) { cut = true; break; }
       words += n; push(b.el, b.t);
     }
-    if (cut) push(null, S0.more);
+    if (info.appendix) push(null, S0.apx);
+    else if (cut) push(null, S0.more);
     const interactive = !!container.querySelector('input[type=range], .af-calc, select, .btn-group, .cc-modes, [data-sim]');
-    if (S0.recap && info.index > 0 && !info.last) { // keynote: end each step on its one-line message
+    if (S0.recap && info.index > 0 && !info.last && !info.appendix) { // keynote: end each step on its one-line message
       const rank = b => b.el.matches('.af-plain') ? 0 : b.el.matches('.af-cpo p') ? 1 : 2; // prefer the plain-words message
       const cand = bl.filter(b => b.el.matches('.af-plain, .h-sub, .af-sub, .af-cpo p')).sort((x, y) => rank(x) - rank(y)).map(b => [b.el, sentences(b.t.replace(/^In plain words:\s*/i, ''))[0] || '']);
       const pick = cand.find(([, f]) => { const n = f.split(' ').length; return n >= 6 && n <= 26 && /[.!]$/.test(f); });
       if (pick) push(pick[0], S0.recap + pick[1].charAt(0).toLowerCase() + pick[1].slice(1));
     }
+    if (info.zoomEl && info.zoomName) push(info.zoomEl, S0.zoom(info.zoomName));
     if (interactive && S0.yourTurn && !info.last) push(null, S0.yourTurn);
-    if (info.last) push(null, S0.bye);
-    return { q, interactive };
+    if (info.last) push(null, info.nextCourse && cfg.auto ? S0.upNext(clean(info.nextCourse.title)) : S0.bye);
+    return { q, interactive: interactive && !info.appendix, info };
   }
 
   // ---------------------------------------------------------------- the presenter (original SVG character)
@@ -331,7 +346,7 @@
   }
   function showCaption(i, wordAt) {
     const it = script.q[i];
-    ui.prog.textContent = (i + 1) + ' / ' + script.q.length;
+    ui.prog.textContent = (script.info ? 'step ' + (script.info.index + 1) + '/' + script.info.steps + ' · ' : '') + (i + 1) + '/' + script.q.length;
     if (wordAt == null) { ui.cap.textContent = it.s; return; }
     const words = it.s.split(' ');
     ui.cap.innerHTML = words.map((w, k) => k === wordAt ? '<mark>' + C.esc(w) + '</mark>' : C.esc(w)).join(' ');
@@ -391,7 +406,11 @@
     if (my !== token) return;
     unfocus(); setState('done');
     if (!cur) return;
-    if (cur.isLast()) { ui.cap.textContent = 'Lecture complete. Use the buttons below the course to continue.'; return; }
+    if (cur.isLast()) {
+      const nc = script.info && script.info.goNextCourse;
+      if (nc && cfg.auto) { ui.cap.innerHTML = '<b>Up next:</b> ' + C.esc(script.info.nextCourse.title) + '…'; timer = setTimeout(() => { if (my === token) nc(); }, 1600); return; }
+      ui.cap.textContent = 'Lecture complete. Use the buttons below the course to continue.'; return;
+    }
     if (script.interactive) { ui.cap.innerHTML = '<b>Your turn:</b> try the controls on this page. Press ▶ or ⏩ when you are ready to continue.'; av.st.pose = 'wave'; setTimeout(() => { if (av.st.pose === 'wave') av.st.pose = 'rest'; }, 1600); return; }
     if (!cfg.auto) { ui.cap.textContent = 'Press ⏩ for the next step.'; return; }
     ui.cap.textContent = 'Next step…';
