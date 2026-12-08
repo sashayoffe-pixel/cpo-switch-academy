@@ -236,7 +236,7 @@
     }
     curBuildId = null;
     if (lec && pages.start) { // every welcome page gets a "watch as a lecture" button next to its start button
-      const b = h('button', { class: 'btn af-lecstart', title: 'A presenter reads the course aloud and moves through the steps', onclick: () => lec.start() }, '🎓 Watch as a lecture');
+      const b = h('button', { class: 'btn af-lecstart', title: 'A presenter reads the course aloud and moves through the steps', onclick: () => lec.start() }, '🎤 Watch as a lecture');
       const cta = pages.start.querySelector('.af-cta, .af-hero .btn.primary');
       if (cta && cta.classList.contains('af-cta')) cta.appendChild(b);
       else if (cta) cta.after(b);

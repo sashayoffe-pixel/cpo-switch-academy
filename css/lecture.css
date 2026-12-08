@@ -50,3 +50,7 @@ body.lec-on #main{padding-bottom:230px}
 @media print{.lec-dock{display:none}}
 body.lec-on #offline-status{bottom:auto;top:12px}
 @media (max-width:800px){.af-lecbtn .lbl,.af-tocbtn .lbl{display:none}}
+/* keynote style: stage look */
+.lec-dock.keynote .lec-avbox{background:radial-gradient(ellipse at 50% 0%,#2a2a22 0%,#0d0f12 55%,#050607 100%)}
+.lec-dock.keynote .lec-cap{font-weight:500}
+.lec-style{max-width:118px}

@@ -12,9 +12,24 @@
   const REDUCED = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   const TTS = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
   const MAX_WORDS = 380;
+  // presenter styles: 'keynote' = energetic stage presenter, 'teacher' = calm classroom lecturer (both original characters)
+  const STYLES = {
+    keynote: { name: '🎤 Keynote', words: 260, rate: 1.08, pitch: 1.05,
+      hello: c => 'Welcome, everyone! Today we are going deep into ' + c + '. This is going to be fun. Let\'s go!',
+      openers: ['Okay. Here is the big idea.', 'Now, this is where it gets exciting.', 'Let me show you something.', 'Look at this.',
+        'This next part matters. A lot.', 'Here is the thing.', 'Now, think about this.', 'Alright, let\'s keep going.'],
+      recap: 'So remember: ', more: 'There is a lot more on this page. Dig in when you have time.',
+      yourTurn: 'Now it is your turn. Go ahead, try it!', bye: 'And that is the lecture. Thank you, everyone!' },
+    teacher: { name: '🎓 Teacher', words: 380, rate: 1, pitch: 1,
+      hello: c => 'Hello, and welcome to ' + c + '. I will walk you through it step by step. You can pause me, or jump ahead, at any time.',
+      openers: null, recap: null, more: 'There is more detail on this page. Read it at your own pace.',
+      yourTurn: null, bye: 'That is the end of this lecture. Well done.' }
+  };
+  const sty = () => STYLES[cfg.style] || STYLES.keynote;
+  const BIG = /\d[\d,.]*\s*(×|x\b|%|percent|[TGM]b\/s|GW|MW|kW|pJ|times|billion|million|thousand|trillion)|\b(\d+)×|\bten times\b/i;
 
   // ---------------------------------------------------------------- settings
-  const cfg = Object.assign({ on: false, rate: 1, voice: '', auto: true, cc: true, mini: false }, (() => { try { return JSON.parse(localStorage.getItem(LS)) || {}; } catch (e) { return {}; } })());
+  const cfg = Object.assign({ on: false, style: 'keynote', rate: 1, voice: '', auto: true, cc: true, mini: false }, (() => { try { return JSON.parse(localStorage.getItem(LS)) || {}; } catch (e) { return {}; } })());
   function save() { try { localStorage.setItem(LS, JSON.stringify(cfg)); } catch (e) { /* private mode */ } }
   let gestured = false; // speech may only start after the user pressed something in this visit
 
@@ -75,32 +90,56 @@
   }
   function buildScript(step, container, info) {
     const q = [];
-    const push = (el, text) => sentences(text).forEach(s => q.push({ el, s }));
-    if (info.index === 0) push(null, 'Hello, and welcome to ' + clean(info.courseTitle) + '. I will walk you through it step by step. You can pause me, or jump ahead, at any time.');
+    const S0 = sty();
+    const push = (el, text) => sentences(text).forEach(s => q.push({ el, s, big: BIG.test(s) }));
+    if (info.index === 0) push(null, S0.hello(clean(info.courseTitle)));
+    else if (S0.openers) push(null, S0.openers[(info.index * 5 + 3) % S0.openers.length]);
     let words = 0, cut = false;
-    for (const b of blocks(container)) {
+    const bl = blocks(container);
+    for (const b of bl) {
       const n = b.t.split(' ').length;
-      if (words + n > MAX_WORDS && words > 60) { cut = true; break; }
+      if (words + n > S0.words && words > 60) { cut = true; break; }
       words += n; push(b.el, b.t);
     }
-    if (cut) push(null, 'There is more detail on this page. Read it at your own pace.');
+    if (cut) push(null, S0.more);
     const interactive = !!container.querySelector('input[type=range], .af-calc, select, .btn-group, .cc-modes, [data-sim]');
-    if (info.last) push(null, 'That is the end of this lecture. Well done.');
+    if (S0.recap && info.index > 0 && !info.last) { // keynote: end each step on its one-line message
+      const rank = b => b.el.matches('.af-plain') ? 0 : b.el.matches('.af-cpo p') ? 1 : 2; // prefer the plain-words message
+      const cand = bl.filter(b => b.el.matches('.af-plain, .h-sub, .af-sub, .af-cpo p')).sort((x, y) => rank(x) - rank(y)).map(b => [b.el, sentences(b.t.replace(/^In plain words:\s*/i, ''))[0] || '']);
+      const pick = cand.find(([, f]) => { const n = f.split(' ').length; return n >= 6 && n <= 26 && /[.!]$/.test(f); });
+      if (pick) push(pick[0], S0.recap + pick[1].charAt(0).toLowerCase() + pick[1].slice(1));
+    }
+    if (interactive && S0.yourTurn && !info.last) push(null, S0.yourTurn);
+    if (info.last) push(null, S0.bye);
     return { q, interactive };
   }
 
   // ---------------------------------------------------------------- the presenter (original SVG character)
-  function presenter() {
+  function presenter(style) {
+    const key = style === 'keynote';
     const svg = S('svg', { viewBox: '0 0 160 170', class: 'lec-av', 'aria-hidden': 'true' });
-    const skin = '#e9b98f', hair = '#3a2a22', shirt = '#1d2735', acc = '#76b900';
+    const skin = key ? '#c98d66' : '#e9b98f', hair = key ? '#17130f' : '#3a2a22', shirt = key ? '#2b313b' : '#1d2735', acc = '#76b900';
     const g = (o, kids) => { const e = S('g', o || {}); (kids || []).forEach(k => e.appendChild(k)); return e; };
-    svg.appendChild(S('circle', { cx: 80, cy: 78, r: 74, fill: 'url(#lecGlow)' }));
-    const defs = S('defs', {}); defs.innerHTML = '<radialGradient id="lecGlow"><stop offset="0" stop-color="#76b900" stop-opacity=".22"/><stop offset="1" stop-color="#76b900" stop-opacity="0"/></radialGradient>';
+    const defs = S('defs', {});
+    defs.innerHTML = '<radialGradient id="lecGlow"><stop offset="0" stop-color="#76b900" stop-opacity=".22"/><stop offset="1" stop-color="#76b900" stop-opacity="0"/></radialGradient>' +
+      '<linearGradient id="lecBeam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6d8" stop-opacity=".42"/><stop offset="1" stop-color="#fff6d8" stop-opacity="0"/></linearGradient>' +
+      '<radialGradient id="lecFloor"><stop offset="0" stop-color="#76b900" stop-opacity=".45"/><stop offset="1" stop-color="#76b900" stop-opacity="0"/></radialGradient>';
     svg.appendChild(defs);
+    let beam = null;
+    if (key) { // stage: spotlight cone, floor glow, a few "audience" bokeh lights
+      beam = S('path', { d: 'M62 -4 L98 -4 L150 170 L10 170 Z', fill: 'url(#lecBeam)' }); svg.appendChild(beam);
+      svg.appendChild(S('ellipse', { cx: 80, cy: 166, rx: 70, ry: 12, fill: 'url(#lecFloor)' }));
+      [[14, 30, 3, '#22d3ee'], [146, 22, 2.5, '#76b900'], [140, 90, 2, '#a78bfa'], [20, 100, 2, '#76b900']].forEach(([x, y, r, c]) => svg.appendChild(S('circle', { cx: x, cy: y, r, fill: c, opacity: .5 })));
+    } else svg.appendChild(S('circle', { cx: 80, cy: 78, r: 74, fill: 'url(#lecGlow)' }));
     const body = g({}); svg.appendChild(body);
     const armR = g({}, [S('line', { x1: 0, y1: 0, x2: 0, y2: 44, stroke: shirt, 'stroke-width': 15, 'stroke-linecap': 'round' }), S('circle', { cx: 0, cy: 50, r: 7, fill: skin })]);
     body.appendChild(armR);
-    const torso = g({}, [
+    const torso = key ? g({}, [
+      S('path', { d: 'M28 172 C28 130 48 110 80 108 C112 110 132 130 132 172 Z', fill: shirt, stroke: '#3a4352', 'stroke-width': 1.5 }),
+      S('path', { d: 'M66 109 L80 108 L94 109 L90 172 L70 172 Z', fill: '#5f9800' }),
+      S('path', { d: 'M66 109 L80 118 L94 109', fill: 'none', stroke: '#4a7a00', 'stroke-width': 2 }),
+      S('path', { d: 'M64 109 L72 140 L66 172 M96 109 L88 140 L94 172', fill: 'none', stroke: '#1c2129', 'stroke-width': 3 }),
+      S('path', { d: 'M64 109 L57 125 L72 140 Z M96 109 L103 125 L88 140 Z', fill: '#363e4a' })]) : g({}, [
       S('path', { d: 'M28 172 C28 130 48 110 80 108 C112 110 132 130 132 172 Z', fill: shirt, stroke: '#2c3a4e', 'stroke-width': 1.5 }),
       S('path', { d: 'M67 108 L80 124 L93 108', fill: 'none', stroke: acc, 'stroke-width': 4, 'stroke-linejoin': 'round' }),
       S('rect', { x: 96, y: 132, width: 20, height: 11, rx: 2, fill: '#0b1220', stroke: acc, 'stroke-width': 1 })]);
@@ -113,11 +152,16 @@
     head.appendChild(S('ellipse', { cx: 50, cy: 66, rx: 5, ry: 7.5, fill: skin }));
     head.appendChild(S('ellipse', { cx: 110, cy: 66, rx: 5, ry: 7.5, fill: skin }));
     head.appendChild(S('ellipse', { cx: 80, cy: 62, rx: 30, ry: 34, fill: skin }));
-    head.appendChild(S('path', { d: 'M49 64 C45 30 66 21 82 22 C102 22 116 34 111 64 C109 50 101 41 92 39 C84 46 63 45 55 50 C52 54 50 59 49 64 Z', fill: hair }));
+    if (key) { // short textured crop + trimmed beard
+      head.appendChild(S('path', { d: 'M50 58 C48 34 62 24 80 24 C99 24 112 34 110 58 C108 46 104 40 98 38 C92 42 86 36 80 39 C73 35 67 42 61 38 C56 41 52 48 50 58 Z', fill: hair }));
+      head.appendChild(S('path', { d: 'M51 66 C52 86 64 97 80 97 C96 97 108 86 109 66 C106 78 101 84 96 86 C90 80 70 80 64 86 C59 84 54 78 51 66 Z', fill: hair, opacity: .88 }));
+    } else head.appendChild(S('path', { d: 'M49 64 C45 30 66 21 82 22 C102 22 116 34 111 64 C109 50 101 41 92 39 C84 46 63 45 55 50 C52 54 50 59 49 64 Z', fill: hair }));
     const eyes = g({}, [S('ellipse', { cx: 67.5, cy: 62.5, rx: 2.7, ry: 3.1, fill: '#1a1410' }), S('ellipse', { cx: 92.5, cy: 62.5, rx: 2.7, ry: 3.1, fill: '#1a1410' })]);
     head.appendChild(eyes);
-    head.appendChild(g({ fill: 'rgba(160,220,255,.08)', stroke: '#1e1e1e', 'stroke-width': 2 }, [S('rect', { x: 57, y: 55, width: 21, height: 15, rx: 5 }), S('rect', { x: 82, y: 55, width: 21, height: 15, rx: 5 })]));
-    head.appendChild(S('line', { x1: 78, y1: 60, x2: 82, y2: 60, stroke: '#1e1e1e', 'stroke-width': 2 }));
+    if (!key) {
+      head.appendChild(g({ fill: 'rgba(160,220,255,.08)', stroke: '#1e1e1e', 'stroke-width': 2 }, [S('rect', { x: 57, y: 55, width: 21, height: 15, rx: 5 }), S('rect', { x: 82, y: 55, width: 21, height: 15, rx: 5 })]));
+      head.appendChild(S('line', { x1: 78, y1: 60, x2: 82, y2: 60, stroke: '#1e1e1e', 'stroke-width': 2 }));
+    }
     const brows = g({ stroke: hair, 'stroke-width': 2.6, 'stroke-linecap': 'round', fill: 'none' }, [S('path', { d: 'M59 50 Q67 46 75 49' }), S('path', { d: 'M85 49 Q93 46 101 50' })]);
     head.appendChild(brows);
     head.appendChild(S('path', { d: 'M80 66 Q77 75 81.5 76', fill: 'none', stroke: '#b98660', 'stroke-width': 1.6, 'stroke-linecap': 'round' }));
@@ -125,10 +169,15 @@
     const teeth = S('rect', { x: 75, y: 82, width: 10, height: 2.2, rx: 1, fill: '#f3efe9' });
     const lip = S('path', { d: 'M71 84 Q80 88 89 84', fill: 'none', stroke: '#9c4c42', 'stroke-width': 2, 'stroke-linecap': 'round' });
     head.appendChild(mouthIn); head.appendChild(teeth); head.appendChild(lip);
+    if (key) { // headset microphone
+      head.appendChild(S('path', { d: 'M109 64 C112 80 104 88 90 88', fill: 'none', stroke: '#d9dde3', 'stroke-width': 1.6, 'stroke-linecap': 'round' }));
+      head.appendChild(S('rect', { x: 86, y: 85.5, width: 6, height: 5, rx: 2.5, fill: '#2a2f36', stroke: '#d9dde3', 'stroke-width': .8 }));
+    }
 
     // animation state
     const st = { t: 0, talk: 0, open: 0, openT: 0, nextMouth: 0, blink: 2.5, blinkT: 0, pose: 'rest', armA: 12, gestT: 0, brow: 0, q: false };
-    const POSE = { rest: 12, explain: 52, point: 128, wave: 150 };
+    const POSE = key ? { rest: 16, explain: 70, open: 88, big: 150, point: 128, wave: 150 } : { rest: 12, explain: 52, open: 52, big: 70, point: 128, wave: 150 };
+    let armRA = -12;
     function update(dt) {
       st.t += dt;
       const speaking = st.talk > 0;
@@ -157,24 +206,32 @@
       head.setAttribute('transform', 'translate(0 ' + (br * 0.6).toFixed(2) + ') rotate(' + nod.toFixed(2) + ' 80 92)');
       // arms: gestures
       st.gestT -= dt;
-      if (speaking && st.pose !== 'point' && st.gestT <= 0) { st.pose = Math.random() < 0.55 ? 'explain' : 'rest'; st.gestT = 1.4 + Math.random() * 2.2; }
-      if (!speaking && st.pose === 'explain') st.pose = 'rest';
+      if (speaking && st.pose !== 'point' && st.pose !== 'big' && st.gestT <= 0) {
+        const r = Math.random();
+        st.pose = key ? (r < 0.4 ? 'explain' : r < 0.75 ? 'open' : 'rest') : (r < 0.55 ? 'explain' : 'rest');
+        st.gestT = (key ? 0.9 : 1.4) + Math.random() * (key ? 1.4 : 2.2);
+      }
+      if (!speaking && (st.pose === 'explain' || st.pose === 'open' || st.pose === 'big')) st.pose = 'rest';
       let target = POSE[st.pose];
-      if (st.pose === 'explain') target += Math.sin(st.t * 4) * 9;
+      if (st.pose === 'explain' || st.pose === 'open') target += Math.sin(st.t * (key ? 5 : 4)) * (key ? 13 : 9);
       if (st.pose === 'wave') target += Math.sin(st.t * 9) * 14;
       st.armA += (target - st.armA) * Math.min(1, dt * 6);
       armL.setAttribute('transform', 'translate(44 ' + (128 + br).toFixed(2) + ') rotate(' + st.armA.toFixed(1) + ')');
-      armR.setAttribute('transform', 'translate(116 ' + (128 + br).toFixed(2) + ') rotate(' + (-12 - (speaking ? 6 + Math.sin(st.t * 2.2) * 6 : 0)).toFixed(1) + ')');
+      let rT = -12 - (speaking ? 6 + Math.sin(st.t * 2.2) * 6 : 0);
+      if (key && (st.pose === 'open' || st.pose === 'big')) rT = -POSE[st.pose] - Math.sin(st.t * 5 + 1) * 12; // both hands: "open palms", "this is huge"
+      armRA += (rT - armRA) * Math.min(1, dt * 6);
+      armR.setAttribute('transform', 'translate(116 ' + (128 + br).toFixed(2) + ') rotate(' + armRA.toFixed(1) + ')');
+      if (beam) beam.setAttribute('opacity', (0.85 + Math.sin(st.t * 0.7) * 0.15).toFixed(2));
     }
     update(0);
-    return { svg, st, update };
+    return { svg, st, update, key };
   }
 
   // ---------------------------------------------------------------- the dock (one per page)
   let dock = null, ui = null, av = null, stopLoop = null;
   function ensureDock() {
     if (dock) return;
-    av = presenter();
+    av = presenter(cfg.style);
     const cap = h('div', { class: 'lec-cap', 'aria-live': 'polite' });
     const prog = h('div', { class: 'lec-prog' });
     const bPrev = h('button', { class: 'lec-b', title: 'Previous sentence', 'aria-label': 'Previous sentence', onclick: () => jump(-1) }, '⏮');
@@ -193,17 +250,22 @@
     const bMin = h('button', { class: 'lec-x', title: 'Minimise', 'aria-label': 'Minimise presenter', onclick: () => { cfg.mini = !cfg.mini; save(); dock.classList.toggle('mini', cfg.mini); } }, '▾');
     const bClose = h('button', { class: 'lec-x', title: 'Turn lecture mode off', 'aria-label': 'Close lecture', onclick: () => setOn(false) }, '✕');
     const note = h('div', { class: 'lec-note' });
+    const style = h('select', { class: 'lec-sel lec-style', title: 'Presenter style', 'aria-label': 'Presenter style' }, Object.keys(STYLES).map(k => h('option', { value: k }, STYLES[k].name)));
+    style.value = STYLES[cfg.style] ? cfg.style : 'keynote';
+    style.addEventListener('change', () => { cfg.style = style.value; save(); setStyle(); if (cur && cur.last) { gestured = true; cur.onStep.apply(null, cur.last); } });
+    const nameEl = h('span', { class: 'lec-name' });
     const avBox = h('div', { class: 'lec-avbox', title: 'Play / pause', onclick: () => cfg.mini ? (cfg.mini = false, save(), dock.classList.remove('mini')) : toggle() }, av.svg);
     dock = h('div', { class: 'lec-dock', role: 'region', 'aria-label': 'Lecture presenter', hidden: true },
       h('div', { class: 'lec-top' }, avBox, h('div', { class: 'lec-right' },
-        h('div', { class: 'lec-head' }, h('span', { class: 'lec-name' }, '🎓 Lecture'), prog, h('span', { style: 'flex:1' }), bMin, bClose),
+        h('div', { class: 'lec-head' }, nameEl, prog, h('span', { style: 'flex:1' }), bMin, bClose),
         cap, note)),
-      h('div', { class: 'lec-ctl' }, bPrev, bPlay, bNext, bStep, rate, voice,
+      h('div', { class: 'lec-ctl' }, bPrev, bPlay, bNext, bStep, style, rate, voice,
         h('label', { class: 'lec-chk', title: 'Go to the next step when the narration ends' }, auto, 'auto-next'),
         h('label', { class: 'lec-chk', title: 'Show captions' }, cc, 'CC')));
     dock.classList.toggle('mini', cfg.mini); dock.classList.toggle('nocc', !cfg.cc);
     document.body.appendChild(dock);
-    ui = { cap, prog, bPlay, voice, note };
+    ui = { cap, prog, bPlay, voice, note, avBox, nameEl };
+    setStyle(true);
     fillVoices();
     if (TTS) speechSynthesis.addEventListener && speechSynthesis.addEventListener('voiceschanged', fillVoices);
     if (!TTS) note.textContent = 'This browser has no speech voice — captions only.';
@@ -213,6 +275,11 @@
       if (e.key === ' ' && !e.ctrlKey && !e.metaKey) { e.preventDefault(); toggle(); }
     });
     stopLoop = C.loop(dt => { av.st.talk = state === 'speaking' ? 1 : 0; av.update(REDUCED ? dt * 0.4 : dt); });
+  }
+  function setStyle(first) {
+    if (!first) { const nv = presenter(cfg.style); ui.avBox.replaceChild(nv.svg, av.svg); av = nv; }
+    dock.classList.toggle('keynote', !!av.key);
+    ui.nameEl.textContent = (STYLES[cfg.style] || STYLES.keynote).name;
   }
   function voices() { return TTS ? speechSynthesis.getVoices() : []; }
   function pickVoice() {
@@ -277,24 +344,26 @@
     if (i >= script.q.length) return finished(my);
     idx = i;
     const it = script.q[i];
-    focus(it.el); av.st.q = /\?$/.test(it.s);
+    focus(it.el); av.st.q = /\?$/.test(it.s) || (av.key && it.big);
+    if (av.key && it.big) { av.st.pose = 'big'; setTimeout(() => { if (av.st.pose === 'big') av.st.pose = 'open'; }, 1800); }
     showCaption(i, 0);
     setState('speaking');
     const words = it.s.split(' ');
-    const est = Math.max(1.2, words.length / (2.6 * cfg.rate)) + 0.25;
+    const est = Math.max(1.2, words.length / (2.6 * cfg.rate * sty().rate)) + 0.25;
+    const gap = av.key && (it.big || /!$/.test(it.s)) ? 520 : 180; // keynote: a beat after the big lines
     if (silent) { // captions-only: move a word marker at reading speed
       const t0 = performance.now();
       const tick = () => {
         if (my !== token) return;
         const k = Math.floor((performance.now() - t0) / 1000 / est * words.length);
-        if (k >= words.length) { timer = setTimeout(() => my === token && speakFrom(i + 1), 250); return; }
+        if (k >= words.length) { timer = setTimeout(() => my === token && speakFrom(i + 1), gap + 70); return; }
         showCaption(i, k); timer = setTimeout(tick, 120);
       };
       tick(); return;
     }
     const u = new SpeechSynthesisUtterance(sayable(it.s));
     const v = pickVoice(); if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'en-US';
-    u.rate = cfg.rate; u.pitch = 1;
+    u.rate = Math.min(2, cfg.rate * sty().rate); u.pitch = sty().pitch;
     let started = false, gotBoundary = false;
     const map = []; { let acc = 0; words.forEach(w => { map.push(acc); acc += w.length + 1; }); }
     const spoken = sayable(it.s);
@@ -304,7 +373,7 @@
       const frac = ev.charIndex / Math.max(1, spoken.length);
       showCaption(i, Math.min(words.length - 1, Math.floor(frac * words.length)));
     };
-    u.onend = () => { if (my === token) { clearTimeout(timer); timer = setTimeout(() => my === token && speakFrom(i + 1), 180); } };
+    u.onend = () => { if (my === token) { clearTimeout(timer); timer = setTimeout(() => my === token && speakFrom(i + 1), gap); } };
     u.onerror = ev => { if (my !== token || ev.error === 'interrupted' || ev.error === 'canceled') return; silent = true; ui.note.textContent = 'Speech is not available here — showing captions only.'; speakFrom(i); };
     utt = u;
     setTimeout(() => { if (my === token) speechSynthesis.speak(u); }, 60); // Chrome can drop a speak() issued right after cancel()
@@ -349,7 +418,7 @@
       def: o.def, next: o.next, isLast: o.isLast, btn: null,
       syncBtn() { if (handle.btn) { handle.btn.classList.toggle('on', cfg.on); handle.btn.setAttribute('aria-pressed', String(cfg.on)); } },
       button() {
-        const b = h('button', { class: 'btn af-lecbtn', title: 'Lecture mode: a presenter reads the course to you', onclick: () => { gestured = true; if (cfg.on) setOn(false); else { setOn(true); if (handle.last) handle.onStep.apply(null, handle.last); } } }, '🎓', h('span', { class: 'lbl' }, ' Lecture'));
+        const b = h('button', { class: 'btn af-lecbtn', title: 'Lecture mode: a presenter reads the course to you', onclick: () => { gestured = true; if (cfg.on) setOn(false); else { setOn(true); if (handle.last) handle.onStep.apply(null, handle.last); } } }, '🎤', h('span', { class: 'lbl' }, ' Lecture'));
         handle.btn = b; handle.syncBtn(); return b;
       },
       start() { gestured = true; setOn(true); if (handle.last) handle.onStep.apply(null, handle.last); },
