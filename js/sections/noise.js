@@ -644,6 +644,7 @@
       st.kpi[k[0]] = { v, s };
     });
     main.appendChild(kp);
+    main.appendChild(C.h('div', { class: 'callout warn', html: 'The displayed BER and KP4 comparison are model estimates, not a FEC-decoder result. The analytic eye-Q calculation approximates level errors as Gaussian; real post-FEC performance also depends on codeword error distribution, interleaving and burst errors.' }));
 
     const eyeCard = C.h('div', { class: 'card nz-eyecard' });
     eyeCard.appendChild(C.h('div', { class: 'nz-head' }, C.h('h3', {}, 'Live eye diagram — persistence heat-map'),

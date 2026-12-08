@@ -1,5 +1,7 @@
 # CPO Switch Academy
 
+**New: Systems learning studio.** A focused dashboard and six guided, animated labs connect the signal path, ring tuning, receive margin, power, thermal coupling and fault isolation. Change operating conditions, answer knowledge checks and save engineering notes locally. The full courses and narrated lectures remain available. See [the model boundaries and validation guide](docs/systems-lab.md).
+
 Interactive, browser-based training on NVIDIA-style **co-packaged optics (CPO) switches**: architecture
 (power, data, control, optics, thermal, sensing, feedback loops, interfaces), a plain-language
 guided **AI factory course** (building → network topology → rack → GPU → transistor, tied to the CPO switches,

@@ -217,3 +217,308 @@
     }
   });
 })();
+
+/* CPO systems learning lab content and model */
+(function () {
+  'use strict';
+
+  const defaults = Object.freeze({
+    laserDbm: 10,
+    lossDb: 8,
+    tempC: 45,
+    heaterMw: 10,
+    loadPct: 60,
+    coolantC: 25,
+    fault: 'none',
+    autoLock: true
+  });
+
+  const limits = Object.freeze({ heaterMinMw: 0, heaterMaxMw: 20 });
+
+  const model = Object.freeze({
+    ringTargetC: 45,
+    ringBiasMw: 10,
+    thermalDriftNmPerK: 0.08,
+    heaterTuningNmPerMw: 0.10,
+    responseScaleNm: 0.12,
+    responsivityAPerW: 0.90,
+    sensitivityDbm: -8,
+    capacityTbps: 51.2,
+    opticsEnergyPj: 5,
+    opticsFixedW: 100,
+    asicLoadW: 800,
+    junctionToCoolantKPerW: 0.045,
+    ringLoadKPerPct: 0.08,
+    ringCoolantCoupling: 0.25
+  });
+
+  const faults = [
+    { id: 'none', label: 'Nominal', effect: 'No injected impairment.' },
+    { id: 'connector', label: 'Connector loss', lossDb: 6, effect: 'The source monitor stays steady while power falls across the path.' },
+    { id: 'laser', label: 'Laser output drop', laserDb: -5, effect: 'The source monitor falls. Lanes sharing that feed can fade together.' },
+    { id: 'cooling', label: 'Cooling degradation', tempC: 15, effect: 'Die temperatures rise. If the heater runs out of tuning range, modulation swing falls.' },
+    { id: 'receiver', label: 'Receiver degradation', sensitivityDb: 6, effect: 'Received power is steady while the receiver needs more optical signal.' }
+  ];
+
+  function calculate(inputs = {}) {
+    const settings = { ...defaults, ...inputs };
+    const fault = faults.find(item => item.id === settings.fault) || faults[0];
+    const loadPct = Math.min(100, Math.max(0, settings.loadPct));
+    const load = loadPct / 100;
+
+    const laserDbm = settings.laserDbm + (fault.laserDb || 0);
+    const lossDb = settings.lossDb + (fault.lossDb || 0);
+    const rxDbm = laserDbm - lossDb;
+    const rxMw = 10 ** (rxDbm / 10);
+    const photocurrentMa = model.responsivityAPerW * rxMw;
+    const sensitivityDbm = model.sensitivityDbm + (fault.sensitivityDb || 0);
+
+    const thermalFaultC = fault.tempC || 0;
+    const ringTempC = settings.tempC
+      + (loadPct - defaults.loadPct) * model.ringLoadKPerPct
+      + (settings.coolantC - defaults.coolantC) * model.ringCoolantCoupling
+      + thermalFaultC;
+    const driftNm = model.thermalDriftNmPerK * (ringTempC - model.ringTargetC);
+    const requiredHeaterMw = model.ringBiasMw - driftNm / model.heaterTuningNmPerMw;
+    const requestedHeaterMw = settings.autoLock ? requiredHeaterMw : settings.heaterMw;
+    const heaterMw = Math.min(limits.heaterMaxMw, Math.max(limits.heaterMinMw, requestedHeaterMw));
+    const heaterLimited = requiredHeaterMw < limits.heaterMinMw || requiredHeaterMw > limits.heaterMaxMw;
+    let heaterAtLimit = null;
+    if (heaterMw === limits.heaterMinMw) heaterAtLimit = 'minimum';
+    else if (heaterMw === limits.heaterMaxMw) heaterAtLimit = 'maximum';
+    const residualNm = driftNm + model.heaterTuningNmPerMw * (heaterMw - model.ringBiasMw);
+
+    // Treat swing degradation as an equivalent link penalty at fixed mean receive power.
+    const penaltyDb = 10 * Math.log10(1 + (residualNm / model.responseScaleNm) ** 2);
+    const effectiveSensitivityDbm = sensitivityDbm + penaltyDb;
+    const marginDb = rxDbm - effectiveSensitivityDbm;
+
+    // Tb/s × pJ/bit = W.
+    const trafficTbps = model.capacityTbps * load;
+    const optDynamicW = trafficTbps * model.opticsEnergyPj;
+    const opticsW = model.opticsFixedW + optDynamicW;
+    const asicW = model.asicLoadW * load;
+    const powerW = opticsW + asicW;
+    const heatW = powerW;
+    const junctionC = settings.coolantC + heatW * model.junctionToCoolantKPerW + thermalFaultC;
+
+    return {
+      laserDbm, lossDb, rxDbm, rxMw, photocurrentMa, sensitivityDbm, effectiveSensitivityDbm, marginDb,
+      ringTempC, tempC: ringTempC, driftNm, requiredHeaterMw, heaterMw, residualNm, penaltyDb,
+      heaterLimited, heaterAtLimit, trafficTbps, optDynamicW, opticsW, asicW, powerW, heatW, junctionC
+    };
+  }
+
+  const sourceRefs = [
+    {
+      id: 'nvidia-cpo',
+      label: 'NVIDIA — How Industry Collaboration Fosters NVIDIA Co-Packaged Optics',
+      url: 'https://developer.nvidia.com/blog/how-industry-collaboration-fosters-nvidia-co-packaged-optics/'
+    },
+    {
+      id: 'ring-paper',
+      label: 'Dong et al., Optics Express — Wavelength-tunable silicon microring modulator',
+      url: 'https://doi.org/10.1364/OE.18.010941'
+    },
+    {
+      id: 'detectors',
+      label: 'Hamamatsu Photonics — Guide to detector selection',
+      url: 'https://hub.hamamatsu.com/us/en/technical-notes/detector-selection/guide-to-detector-selection.html'
+    },
+    {
+      id: 'ieee-rx',
+      label: 'IEEE 802.3 working material — PAM4 receiver characteristics and test conditions',
+      url: 'https://www.ieee802.org/3/db/public/adhoc/presentations/murty_3db_adhoc_01a_121720.pdf#page=9'
+    },
+    {
+      id: 'thermal-resistance',
+      label: 'Analog Devices — Junction temperature calculation with thermal resistance',
+      url: 'https://www.analog.com/media/en/technical-documentation/data-sheets/ADP5030.pdf#page=18'
+    }
+  ];
+
+  const lessons = [
+    {
+      id: 'journey',
+      title: 'Follow a packet',
+      kicker: 'Electrical data, optical carrier',
+      intuition: 'The switch selects an output port. The optical engine carries the outgoing bits across its fiber by varying the intensity of a steady supply of light.',
+      mechanism: 'The switch ASIC selects an egress port. The PHY frames and adds forward error correction (FEC), then the serializer/deserializer (SerDes) emits high-speed electrical symbols. The driver biases and swings a microring modulator (MRM) fed by a separate continuous-wave (CW) external laser. The modulated light crosses the fiber. A photodiode and transimpedance amplifier convert it back to voltage. Clock and data recovery (CDR), symbol decisions and FEC decoding reconstruct the receive stream.',
+      interfaces: [
+        'ASIC to driver · Short electrical channel carrying serialized symbols',
+        'External laser to ring · Separate fiber carrying an unmodulated optical carrier',
+        'Fiber to receiver · Modulated optical signal entering the photodiode'
+      ],
+      watch: [
+        'During bring-up, correlate source monitor power, ring lock, CDR lock and FEC counters.',
+        'Short electrical reach reduces channel loss. The driver still needs a usable symbol eye and stable bias.'
+      ],
+      experiment: 'Lower the laser setting and compare receive power and margin. The path still represents the same sequence of electrical symbols, with less optical carrier power to deliver them.',
+      equations: ['PAM4 bits per symbol = log₂(4) = 2 before coding overhead'],
+      assumptions: ['The diagram represents one logical lane. Implementations can multiplex wavelengths and partition PHY functions across chips.'],
+      question: {
+        prompt: 'Where are the electrical symbols transferred onto the optical carrier?',
+        options: ['At the external laser source', 'At the microring modulator driven by the lane', 'At the receiver photodiode'],
+        correct: 1,
+        explanation: 'The external laser supplies CW light. The electrically driven microring changes how much light passes through the waveguide.'
+      },
+      course: { href: '#cpo-course/cs-lane', label: 'One bit across a CPO link' },
+      sources: ['nvidia-cpo']
+    },
+    {
+      id: 'ring',
+      title: 'Tune the microring',
+      kicker: 'Resonance and heater headroom',
+      intuition: 'A microring has a steep transmission slope near its resonance. Small voltage changes move that slope relative to the laser and convert electrical symbols into changes in optical power.',
+      mechanism: 'A junction driven by the high-speed lane changes the ring’s effective index. Temperature also changes the index and shifts resonance toward longer wavelengths. The slower heater loop holds the laser at the intended point on the transmission slope. Starting at a nonzero heater bias gives the loop room to reduce heater power as the package warms.',
+      interfaces: [
+        'Driver · Electrical bias and symbol-rate swing',
+        'Laser and bus waveguide · Optical wavelength and power',
+        'Heater controller · Monitor signal, heater command and thermal tuning'
+      ],
+      watch: [
+        'Track heater drive, residual wavelength offset and available headroom together.',
+        'A warm ring can require less than zero heater power. A cold ring can run out of maximum heater power.'
+      ],
+      experiment: 'With auto-lock on, warm the base ring temperature from 45 °C toward 65 °C. The heater backs off, reaches zero and leaves a residual offset. Turn off auto-lock to try compensating manually.',
+      equations: [
+        'Thermal shift (nm) = 0.08 × (ring temperature − 45 °C)',
+        'Residual (nm) = thermal shift + 0.10 × (heater mW − 10)',
+        'Swing penalty (dB) = 10 log₁₀[1 + (residual / 0.12 nm)²]'
+      ],
+      assumptions: ['Illustrative coefficients, one calibrated operating slope and a 0–20 mW heater. Zero residual marks the intended slope position. The swing penalty is an equivalent margin debit at fixed average power.'],
+      question: {
+        prompt: 'A warming ring needs less heater power. What happens after the heater reaches zero?',
+        options: ['The heater starts cooling the ring', 'Excess drift remains and modulation swing degrades', 'The modulator shifts the laser wavelength back'],
+        correct: 1,
+        explanation: 'Removing heater power can cancel only part of the temperature rise. Once the heater reaches zero, further warming moves the ring away from its operating point.'
+      },
+      course: { href: '#cpo-course/cs-ringlock', label: 'Ring lock and telemetry' },
+      sources: ['nvidia-cpo', 'ring-paper']
+    },
+    {
+      id: 'receiver',
+      title: 'Close the optical budget',
+      kicker: 'From received power to usable signal',
+      intuition: 'Power arrives at the photodiode after paying every loss along the path. The receiver needs enough separation between symbol levels to distinguish them through noise.',
+      mechanism: 'Photodiode responsivity maps incident optical power to current. The transimpedance amplifier (TIA) converts current to voltage and sets a noise and bandwidth trade-off. The receiver samples the equalized levels with recovered timing. Higher noise, compression or intersymbol interference can close the eye at the same average receive power.',
+      interfaces: [
+        'Fiber and coupler · Optical loss into the receive waveguide',
+        'Photodiode and TIA · Signal current, detector capacitance, transimpedance and noise',
+        'Slicer and FEC · Symbol decisions, corrected errors and uncorrectable blocks'
+      ],
+      watch: [
+        'Compare power readings at matching reference planes and distinguish average optical power from optical modulation amplitude (OMA).',
+        'Use an eye or stressed sensitivity test and receiver error counters to check signal quality and FEC behavior.'
+      ],
+      experiment: 'Raise path loss by 3 dB from the baseline. Receive power and margin both fall by 3 dB, while average photocurrent is roughly halved. Apply the receiver fault and compare what changes.',
+      equations: [
+        'Average RX (dBm) = source (dBm) − path loss (dB)',
+        'Photocurrent (mA) = responsivity (A/W) × RX power (mW)',
+        'Margin (dB) = average RX − nominal or faulted sensitivity − ring penalty'
+      ],
+      assumptions: ['The example uses 0.90 A/W responsivity and −8 dBm average-power sensitivity for a reference waveform and receiver. Real PAM4 specifications can use OMA and defined stressed-eye conditions. Predicting bit error rate requires a waveform and noise model or measured data.'],
+      question: {
+        prompt: 'How does adding 3 dB of path loss affect this model when ring lock and the receiver stay healthy?',
+        options: ['It halves the average received power and removes 3 dB of margin', 'It doubles photocurrent while keeping margin constant', 'It raises the receiver sensitivity requirement by 3 dB'],
+        correct: 0,
+        explanation: 'The additional loss subtracts 3 dB from receive power and leaves the receiver requirement fixed. A 3 dB power change is approximately a factor of two.'
+      },
+      course: { href: '#cpo-course/cs-budget', label: 'The optical link budget' },
+      sources: ['detectors', 'ieee-rx']
+    },
+    {
+      id: 'power',
+      title: 'Account for every watt',
+      kicker: 'Energy per bit and fixed overhead',
+      intuition: 'The faster a system processes bits, the more watts it takes to spend the same energy on each bit. Lasers, bias circuits and controls can also draw power while traffic is low.',
+      mechanism: 'The example multiplies modeled traffic by a dynamic optics energy per bit, then adds a fixed optics term and a separate load-dependent ASIC term. When comparing real links, specify the direction, define the bit rate being counted and state where power is measured. Laser wall-plug efficiency is useful optical output divided by electrical input. A source delivering 10 W of light at 25% efficiency takes 40 W electrical and releases 30 W of heat locally in this example.',
+      interfaces: [
+        'Power delivery · Rail telemetry separates electrical loads and conversion losses.',
+        'Traffic telemetry · Rate and measurement boundary define the energy-per-bit denominator.',
+        'Cooling · Electrical losses become heat at their component locations.'
+      ],
+      watch: [
+        'Measure idle and busy power separately. Dividing total power by traffic at light load makes fixed overhead especially visible.',
+        'A real link may transmit idle symbols at full line rate. Profile incremental watts across traffic and link states.'
+      ],
+      experiment: 'Sweep load from 0% to 100%. Watch dynamic optics watts and the fixed optics floor separately, then compare the total electrical power and the temperature estimate.',
+      equations: [
+        'Dynamic optics (W) = traffic (Tb/s) × energy (pJ/bit)',
+        'At 60% load, 51.2 × 0.60 × 5 = 153.6 W dynamic optics',
+        'Total (W) = 100 W fixed optics + dynamic optics + 800 W × load fraction'
+      ],
+      assumptions: ['The 51.2 Tb/s reference capacity, 5 pJ/bit coefficient and wattage terms are illustrative. The load model has a linear dynamic term and excludes ASIC idle power, supply losses and pump power.'],
+      question: {
+        prompt: 'With a 5 pJ/bit coefficient, how much additional dynamic optics power does 10 Tb/s of extra traffic use?',
+        options: ['2 W', '50 W', '500 W'],
+        correct: 1,
+        explanation: 'The tera and pico factors cancel. Multiplying 10 Tb/s by 5 pJ/bit gives 50 J/s, or 50 W.'
+      },
+      course: { href: '#cpo-course/cs-power', label: 'The power budget' },
+      sources: ['nvidia-cpo']
+    },
+    {
+      id: 'thermal',
+      title: 'Trace heat into the optics',
+      kicker: 'Coolant, junction and ring temperature',
+      intuition: 'Heat flows down a temperature gradient. The harder it is for heat to reach the coolant, the hotter the die has to get to shed the same watts. Some of the ASIC’s heat reaches nearby rings.',
+      mechanism: 'A lumped thermal resistance estimates steady-state junction rise above coolant. The ring has a separate temperature response because it couples to nearby dies, the package and the cooling boundary. The lab approximates this response with load and coolant coefficients. Real transients depend on thermal masses and coupling, so heater margin during a workload step can differ from the steady-state value.',
+      interfaces: [
+        'Die to cold plate · Package spreading, thermal interface and coolant film contributions',
+        'ASIC to optical engine · Lateral thermal coupling through the package',
+        'Sensors to controller · Coolant inlet temperature, flow, junction readings and heater commands'
+      ],
+      watch: [
+        'Compare ring and junction readings during a traffic step. Track whether the heater approaches a rail before errors rise.',
+        'Measure coolant temperature and flow together. Either can change junction conditions.'
+      ],
+      experiment: 'Hold load constant and raise coolant by 10 °C. The model’s junction rises 10 °C and its ring rises 2.5 °C. Raise load or inject the cooling fault to explore remaining heater headroom.',
+      equations: [
+        'Junction temperature = coolant temperature + heat (W) × 0.045 K/W + fault offset',
+        'Ring temperature = base ring temperature + 0.08 × (load % − 60) + 0.25 × (coolant °C − 25) + fault offset'
+      ],
+      assumptions: ['All modeled electrical power is counted as heat for the lumped estimate. Coefficients are illustrative. The cooling fault adds a 15 °C offset and the model resolves steady state only.'],
+      question: {
+        prompt: 'At fixed power and thermal resistance, how much does junction temperature rise when the coolant warms by 8 °C?',
+        options: ['2 °C', '8 °C', 'It stays constant because power is fixed'],
+        correct: 1,
+        explanation: 'The junction-to-coolant rise remains fixed when power and resistance are fixed. The entire junction estimate moves with the coolant temperature.'
+      },
+      course: { href: '#thermal-course/th-crosstalk', label: 'Thermal crosstalk into the optics' },
+      sources: ['ring-paper', 'thermal-resistance']
+    },
+    {
+      id: 'debug',
+      title: 'Localize a link fault',
+      kicker: 'Correlate independent measurements',
+      intuition: 'A drop in margin tells you the link got worse. Measurements before and after each interface help you identify which stage changed.',
+      mechanism: 'Compare affected lanes with a healthy peer and a baseline at the same load and temperature. A source drop can affect several lanes fed by one laser. Connector loss shows up between optical checkpoints. A ring at a heater rail can lose modulation swing with steady average RX in the lab. A receiver fault can worsen sensitivity while the source, average RX and ring lock stay steady.',
+      interfaces: [
+        'Source monitor and receive meter · Bracket changes in optical power.',
+        'Heater command and temperature · Show whether the ring can stay on its operating slope.',
+        'Eye, CDR and error counters · Test whether good optical power translates into good decisions.'
+      ],
+      watch: [
+        'Record timestamps around load and maintenance events. Compare lanes that share the same source, connector or cooling path.',
+        'Verify the suspected stage with an independent measurement. Check insertion loss for a suspect path or test the receiver with a known signal.'
+      ],
+      experiment: 'Reset to baseline, then inject each fault on its own. Compare source power, average RX, heater headroom and sensitivity. Identify the first measurement that changes in the implicated stage.',
+      equations: [
+        'Measured path loss (dB) = source (dBm) − average RX (dBm)',
+        'Baseline margin change (dB) = change in average RX − change in sensitivity − change in ring penalty'
+      ],
+      assumptions: ['Faults are isolated examples. Connector loss adds 6 dB, laser output loses 5 dB, the cooling fault adds 15 °C, and receiver degradation raises the sensitivity requirement by 6 dB. Real faults can overlap.'],
+      question: {
+        prompt: 'Source power, average RX and ring lock match baseline. A calibrated receiver test now needs more optical power. Which stage should you investigate first?',
+        options: ['External laser', 'Fiber connector', 'Receiver'],
+        correct: 2,
+        explanation: 'The calibrated test isolates a higher receiver power requirement even with normal source, path and ring observations. Check the receive analog front end and decision path.'
+      },
+      course: { href: '#cases/case-connector', label: 'Case study · One bad port after maintenance' },
+      sources: ['nvidia-cpo', 'ieee-rx']
+    }
+  ];
+
+  CPO.systemsLab = { defaults, limits, model, faults, calculate, lessons, sourceRefs };
+})();

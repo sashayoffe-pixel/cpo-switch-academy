@@ -590,8 +590,8 @@
     { id: 'cs-rx', name: 'Receiver', size: '~100 µm', scene: sRx,
       title: 'The receiver', sub: 'Photodetector + TIA + SerDes = bits again',
       plain: 'At the far end, a ring <b>drops</b> one colour onto a <b>germanium photodetector</b>, which turns light into a tiny current (microamps). The <b>TIA</b> amplifies it into a voltage, and the SerDes decides which level each symbol was. <b>Forward error correction (FEC)</b> fixes the rare mistakes.',
-      body: '<p><b>Sensitivity</b> = the weakest light the receiver can read at the target error rate. Every dB of loss along the link eats into the margin above it.</p><p>Noise from the TIA, the laser (relative intensity noise) and crosstalk all add up. The SerDes reports <b>pre-FEC BER</b>, and if it stays below the FEC threshold (~2.4×10⁻⁴ for KP4), the link runs error-free after correction.</p>',
-      facts: [['0.8–1.0 A/W', 'Ge photodetector responsivity', 'typ'], ['~2.4e-4', 'KP4 FEC pre-FEC BER limit', 'typ'], ['≤1e-13…1e-15', 'post-FEC BER target', 'typ'], ['nA', 'photodetector dark current', 'typ']],
+      body: '<p><b>Sensitivity</b> = the weakest light the receiver can read at the target error rate. Every dB of loss along the link eats into the margin above it.</p><p>Noise from the TIA, the laser (relative intensity noise) and crosstalk all add up. The SerDes reports <b>pre-FEC BER</b>. About 2.4×10⁻⁴ is a commonly cited KP4 operating reference, not a hard pass/fail boundary: actual post-FEC performance depends on the error distribution, codeword errors and burst behavior, and this lesson does not model a decoder.</p>',
+      facts: [['0.8–1.0 A/W', 'Ge photodetector responsivity', 'typ'], ['~2.4e-4', 'KP4 pre-FEC BER reference', 'typ'], ['≤1e-13…1e-15', 'post-FEC BER target', 'typ'], ['nA', 'photodetector dark current', 'typ']],
       cpoTxt: 'You have now followed one bit from the switch chip, through a ring on a laser beam, along a fiber and back into bits. The next steps put it together: <b>the whole lane, the link budget, the power budget, the control loops</b>, and <b>what your job looks like</b>.',
       more: 'FEC is a trade: it adds a little latency and overhead (~5–6 % for RS(544,514)) and lets the optics run with a raw error rate around 1 in 4,000, which would otherwise be unusable. That relaxation is what makes 200G-per-lane optics practical.',
       links: [['architecture/photodetector', 'Photodetector'], ['architecture/tia', 'TIA'], ['budgets', 'Budgets section']] }
@@ -612,7 +612,7 @@
     { r: [4, 6], t: 'Off the chip and out the front', d: 'A <b>coupler</b> moves the light from silicon into fiber (~1–3 dB). Internal fiber runs to a <b>detachable front-panel connector</b>.' },
     { r: [6, 7], t: 'Across the data hall', d: 'Metres to hundreds of metres of single-mode fiber. Light loses only ~0.33 dB per km, so connectors matter far more than distance.' },
     { r: [7, 9], t: 'Light → current', d: 'At the far end (another CPO switch or a NIC transceiver) a ring drops this colour onto a <b>photodetector</b>: microamps of current.' },
-    { r: [9, 11], t: 'Current → bits, errors fixed', d: 'The <b>TIA</b> amplifies, the SerDes decides each level, and <b>FEC</b> corrects the rare mistakes. If pre-FEC BER < ~2.4e-4, the output is effectively error-free.' }
+    { r: [9, 11], t: 'Current → bits, errors corrected', d: 'The <b>TIA</b> amplifies, the SerDes decides each level, and <b>FEC</b> corrects some symbol errors. About 2.4e-4 pre-FEC BER is a KP4 reference point, not a guarantee of post-FEC performance; codeword error distribution and bursts matter.' }
   ];
 
   // ================================================================ interactive pages
@@ -680,14 +680,14 @@
       ['plug', 'Pluggable 800G module (for comparison)', 8, 25, 0.5, 12, 'W', 'typ']
     ];
     const inputs = {};
-    const left = h('div', { class: 'card' }, h('h3', { style: 'margin-top:0' }, 'Optics power for the whole switch'));
+    const left = h('div', { class: 'card' }, h('h3', { style: 'margin-top:0' }, 'Electrical I/O + optics power estimate'));
     rows.forEach(([k, lbl, mn, mx, stp, v, u, tag]) => {
       const inp = h('input', { type: 'range', min: mn, max: mx, step: stp, value: v }), out = h('output');
       inputs[k] = [inp, out, u];
       left.appendChild(h('div', { class: 'slider-row' }, h('label', { html: lbl + ' ' + B(tag) }), inp, out));
       inp.addEventListener('input', upd);
     });
-    left.appendChild(h('p', { class: 'muted', style: 'font-size:12.5px', html: 'Model: 4 lanes × 200 Gb/s per port; 2 rings per lane (transmit + receive). Pluggable side includes the host SerDes driving a long board trace (~3 pJ/b ' + B('est') + ').' }));
+    left.appendChild(h('p', { class: 'muted', style: 'font-size:12.5px', html: 'Scope: estimated electrical I/O + optics only (4 lanes × 200 Gb/s per port; 2 rings per lane, transmit + receive). Excludes switch-core power, board power-conversion losses, and cooling. Pluggable side includes host SerDes driving a long board trace (~3 pJ/b ' + B('est') + '). This is not a whole-switch power comparison.' }));
     const out = h('div', { class: 'af-out' }), bars = h('div', { class: 'af-bars' }), note = h('div', { class: 'callout' });
     p.appendChild(h('div', { class: 'af-calc' }, left, h('div', { class: 'card' }, out, bars, note)));
     function upd() {
