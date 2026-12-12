@@ -22,7 +22,7 @@ mechanics/optics background (power delivery, PDN, signal integrity, PCB, thermal
 **thermal & heat transfer**, **optics manufacturing**, **firmware & software**, **reliability statistics**,
 **requirements & V&V**, the **industry landscape**, **interview practice** and a personal **first-90-days plan**, KPIs, a real-time data-flow
 simulator, a noise & signal-integrity lab, system budgets (link, BER/FEC, power, thermal, accuracy, jitter)
-and a 650+ term glossary. Every technical course step has a **simple analogy** and its **key equations**.
+and a 650+ term glossary. Every technical course step has a **simple analogy** and its **key equations** — each equation lists every parameter with its meaning and units, and the ones that matter most to a system engineer are marked **★ SE key**.
 Every course can also play as a **lecture**: an animated presenter (keynote or teacher style, both original characters) reads each step aloud (the browser's built-in
 text-to-speech, which works offline), highlights what it is explaining, shows captions and moves through the steps.
 
