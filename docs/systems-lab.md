@@ -39,3 +39,18 @@ node --test tests/systems-model.test.cjs
 The tests cover loss accounting, both heater rails, separation of average power and modulation margin, thermal coupling, distinguishable fault signatures and power units. Browser checks should cover all six experiment routes, slider/reset behavior, answer gating, progress and note persistence, and existing course navigation.
 
 The development baseline is Claude's `61d3949` (2026-12-08), including the lecture feature. The changes are prepared on a separate branch for comparison before merging into the existing GitHub Pages site.
+
+## Equation parameter keys
+
+Every shared **Key equations** course section and every systems-lab equation section has a local symbol table with meanings and units. A green **★ CPO SE priority** label identifies selected equations and parameters especially relevant to system budgets, interfaces, verification or debugging. This is an educational prioritization, not an NVIDIA requirements classification.
+
+The editable source is split by domain in `docs/equation-keys-*.json`. Each entry is keyed by course and step; it defines parameter tuples `[symbol, meaning, units, important]`, zero-based `important` equation indices, a short relevance explanation and any model/unit caveats. Symbols are local to the equation section, rather than inferred from a universal letter-to-unit dictionary.
+
+After editing the metadata, run:
+
+```
+node scripts/build-equation-keys.cjs
+node --test tests/equation-keys.test.cjs tests/systems-model.test.cjs
+```
+
+The builder embeds the keys in the existing `js/equations.js` bundle, keeping direct-from-disk use and offline caching intact. The shared course renderer and systems-lab equation panel use the same escaped table renderer.

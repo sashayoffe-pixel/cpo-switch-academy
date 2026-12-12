@@ -1,0 +1,4560 @@
+{
+  "thermal-course": {
+    "th-map": {
+      "params": [
+        [
+          "q″",
+          "Heat flowing per unit area",
+          "W/cm² or W/m²",
+          true
+        ],
+        [
+          "P",
+          "Power delivered electrically or dissipated as heat, depending on the balance",
+          "W",
+          true
+        ],
+        [
+          "A",
+          "Area over which heat is deposited",
+          "cm² or m²",
+          true
+        ],
+        [
+          "P_total",
+          "Total power for the chosen switch boundary",
+          "W",
+          false
+        ],
+        [
+          "P_i",
+          "Power contribution from subsystem i",
+          "W",
+          false
+        ],
+        [
+          "i",
+          "Subsystem index",
+          "dimensionless",
+          false
+        ],
+        [
+          "V",
+          "Supply voltage",
+          "V",
+          false
+        ],
+        [
+          "I",
+          "Supply current",
+          "A",
+          false
+        ]
+      ],
+      "important": [
+        0
+      ],
+      "why": "Local heat flux sets hot-spot and cold-plate requirements.",
+      "notes": [
+        "Count only dissipation inside the chosen thermal boundary. Optical power leaving that boundary is exported energy."
+      ]
+    },
+    "th-modes": {
+      "params": [
+        [
+          "q",
+          "Heat transfer rate",
+          "W",
+          true
+        ],
+        [
+          "k",
+          "Thermal conductivity of the solid",
+          "W/(m·K)",
+          true
+        ],
+        [
+          "A",
+          "Area normal to conduction or exposed to convection or radiation",
+          "m²",
+          true
+        ],
+        [
+          "ΔT",
+          "Temperature difference across the solid or from surface to fluid",
+          "K",
+          true
+        ],
+        [
+          "L",
+          "Conduction path thickness",
+          "m",
+          false
+        ],
+        [
+          "h",
+          "Convective heat-transfer coefficient",
+          "W/(m²·K)",
+          true
+        ],
+        [
+          "ε",
+          "Surface emissivity",
+          "dimensionless",
+          false
+        ],
+        [
+          "σ",
+          "Stefan–Boltzmann constant, approximately 5.67×10⁻⁸",
+          "W/(m²·K⁴)",
+          false
+        ],
+        [
+          "T₁, T₂",
+          "Absolute temperatures of radiating surface and surroundings",
+          "K",
+          false
+        ]
+      ],
+      "important": [
+        0,
+        1
+      ],
+      "why": "Conduction and convection dominate the junction-to-coolant path.",
+      "notes": [
+        "The radiation form assumes a grey surface exchanging with large isothermal surroundings."
+      ]
+    },
+    "th-network": {
+      "params": [
+        [
+          "ΔT",
+          "Temperature rise across the thermal resistance",
+          "K",
+          true
+        ],
+        [
+          "P",
+          "Dissipated power traversing the modeled path",
+          "W",
+          true
+        ],
+        [
+          "θ",
+          "Thermal resistance across the path",
+          "K/W",
+          true
+        ],
+        [
+          "θ_cond",
+          "Through-thickness conduction resistance",
+          "K/W",
+          false
+        ],
+        [
+          "L",
+          "Layer thickness",
+          "m",
+          false
+        ],
+        [
+          "k",
+          "Layer thermal conductivity",
+          "W/(m·K)",
+          false
+        ],
+        [
+          "A",
+          "Conduction cross section",
+          "m²",
+          false
+        ],
+        [
+          "T_j",
+          "Device junction temperature",
+          "°C",
+          true
+        ],
+        [
+          "T_coolant",
+          "Coolant reference temperature",
+          "°C",
+          true
+        ],
+        [
+          "θ_i",
+          "Thermal resistance of layer or branch i",
+          "K/W",
+          true
+        ],
+        [
+          "θ_tot",
+          "Equivalent resistance of the parallel paths",
+          "K/W",
+          true
+        ],
+        [
+          "i",
+          "Layer or branch index",
+          "dimensionless",
+          false
+        ]
+      ],
+      "important": [
+        0,
+        2,
+        3
+      ],
+      "why": "Junction limits follow the sum of series resistances and any parallel heat paths.",
+      "notes": [
+        "The series formula assumes the same heat flow in every layer. Parallel paths must share both temperature endpoints."
+      ]
+    },
+    "th-tim": {
+      "params": [
+        [
+          "R″_TIM",
+          "Total area-normalized thermal resistance of the thermal interface material (TIM)",
+          "K·m²/W or K·cm²/W",
+          true
+        ],
+        [
+          "BLT",
+          "TIM bond-line thickness",
+          "m or cm",
+          true
+        ],
+        [
+          "k",
+          "Bulk TIM thermal conductivity, with length unit matched to BLT",
+          "W/(m·K) or W/(cm·K)",
+          false
+        ],
+        [
+          "R″_c1, R″_c2",
+          "Area-normalized thermal contact resistance on the two sides of the TIM",
+          "K·m²/W or K·cm²/W",
+          true
+        ],
+        [
+          "θ_TIM",
+          "Thermal resistance of the TIM joint",
+          "K/W",
+          false
+        ],
+        [
+          "A",
+          "Effective heat-transfer area",
+          "m² or cm²",
+          false
+        ],
+        [
+          "ΔT_TIM",
+          "Temperature drop across the TIM joint",
+          "K",
+          true
+        ],
+        [
+          "q″",
+          "Local heat flux through the joint",
+          "W/m² or W/cm²",
+          true
+        ]
+      ],
+      "important": [
+        0,
+        2
+      ],
+      "why": "Bond-line and contact resistance consume junction margin and can grow in service.",
+      "notes": [
+        "Use a consistent area basis throughout. 1 K·m²/W = 10⁴ K·cm²/W."
+      ]
+    },
+    "th-spread": {
+      "params": [
+        [
+          "θ_sp",
+          "Thermal spreading resistance",
+          "K/W",
+          true
+        ],
+        [
+          "k",
+          "Thermal conductivity of the receiving block",
+          "W/(m·K)",
+          false
+        ],
+        [
+          "a",
+          "Radius of the circular heat source",
+          "m",
+          false
+        ],
+        [
+          "ΔT_hot spot",
+          "Temperature rise at the local hot spot",
+          "K",
+          true
+        ],
+        [
+          "q″_local",
+          "Local heat flux density",
+          "W/m²",
+          true
+        ],
+        [
+          "R″",
+          "Local area-normalized thermal resistance",
+          "K·m²/W",
+          true
+        ],
+        [
+          "k_eff,VC",
+          "Effective lateral thermal conductivity of the vapor chamber at the operating point",
+          "W/(m·K)",
+          false
+        ],
+        [
+          "k_Cu",
+          "Thermal conductivity of solid copper",
+          "W/(m·K)",
+          false
+        ]
+      ],
+      "important": [
+        0,
+        1
+      ],
+      "why": "Local spreading resistance creates hot spots missed by average flux.",
+      "notes": [
+        "The disk estimate assumes a nearly isothermal source on a semi-infinite solid. Effective vapor-chamber conductivity depends on geometry and operating conditions."
+      ]
+    },
+    "th-coldplate": {
+      "params": [
+        [
+          "θ_conv",
+          "Wall-to-bulk-coolant convection resistance",
+          "K/W",
+          true
+        ],
+        [
+          "h",
+          "Convective heat-transfer coefficient",
+          "W/(m²·K)",
+          true
+        ],
+        [
+          "A_eff",
+          "Effective wetted area including fin efficiency",
+          "m²",
+          true
+        ],
+        [
+          "A_base",
+          "Exposed unfinned base area",
+          "m²",
+          false
+        ],
+        [
+          "η_fin",
+          "Actual fin heat transfer divided by the isothermal-fin limit",
+          "dimensionless",
+          false
+        ],
+        [
+          "A_fins",
+          "Total wetted surface area of the fins",
+          "m²",
+          false
+        ],
+        [
+          "m",
+          "Fin parameter, the inverse conduction length scale",
+          "m⁻¹",
+          false
+        ],
+        [
+          "L",
+          "Effective fin length",
+          "m",
+          false
+        ],
+        [
+          "P",
+          "Wetted perimeter of a fin cross section",
+          "m",
+          false
+        ],
+        [
+          "k",
+          "Thermal conductivity of fin material in m, and of coolant in the Nusselt relation",
+          "W/(m·K)",
+          false
+        ],
+        [
+          "A_c",
+          "Fin conduction cross section",
+          "m²",
+          false
+        ],
+        [
+          "Nu",
+          "Nusselt number for the chosen flow and thermal boundary conditions",
+          "dimensionless",
+          true
+        ],
+        [
+          "D_h",
+          "Hydraulic diameter of the coolant passage",
+          "m",
+          true
+        ]
+      ],
+      "important": [
+        0,
+        3
+      ],
+      "why": "Coolant-side resistance ties junction temperature to plate geometry and flow.",
+      "notes": [
+        "The fin formula assumes a uniform straight fin and an adiabatic tip, or a length corrected for tip heat transfer."
+      ]
+    },
+    "th-loop": {
+      "params": [
+        [
+          "Q",
+          "Heat rate added to or removed from the coolant",
+          "W",
+          true
+        ],
+        [
+          "ṁ",
+          "Coolant mass flow rate",
+          "kg/s",
+          true
+        ],
+        [
+          "c_p",
+          "Coolant specific heat capacity at constant pressure",
+          "J/(kg·K)",
+          false
+        ],
+        [
+          "ΔT",
+          "Coolant temperature rise for heat addition",
+          "K",
+          true
+        ],
+        [
+          "ρ",
+          "Coolant density",
+          "kg/m³",
+          false
+        ],
+        [
+          "V̇",
+          "Coolant volumetric flow rate",
+          "m³/s",
+          true
+        ],
+        [
+          "P_pump",
+          "Pump input power",
+          "W",
+          true
+        ],
+        [
+          "ΔP",
+          "Pressure rise provided by the pump to overcome loop losses",
+          "Pa",
+          true
+        ],
+        [
+          "η",
+          "Pump efficiency from input to fluid power",
+          "dimensionless",
+          false
+        ]
+      ],
+      "important": [
+        0,
+        2
+      ],
+      "why": "Flow controls coolant temperature rise and pumping power.",
+      "notes": []
+    },
+    "th-crosstalk": {
+      "params": [
+        [
+          "ΔT_ring",
+          "Ring temperature change from ASIC load change",
+          "K",
+          true
+        ],
+        [
+          "θ_c",
+          "Steady-state ASIC-to-ring transfer thermal resistance",
+          "K/W",
+          true
+        ],
+        [
+          "ΔP_ASIC",
+          "Change in ASIC dissipated power",
+          "W",
+          true
+        ],
+        [
+          "Δλ",
+          "Ring resonance wavelength shift",
+          "nm",
+          true
+        ],
+        [
+          "dλ/dT",
+          "Ring thermo-optic wavelength sensitivity, illustrated by 0.08 nm/K",
+          "nm/K",
+          true
+        ],
+        [
+          "ΔT",
+          "Ring temperature change used for wavelength drift",
+          "K",
+          false
+        ],
+        [
+          "P_heater,max",
+          "Maximum electrical heater power available",
+          "mW",
+          true
+        ],
+        [
+          "Δλ_worst",
+          "Worst-case wavelength shift to be covered in the heater's available tuning direction",
+          "nm",
+          true
+        ],
+        [
+          "η_tune",
+          "Heater tuning efficiency, wavelength shift per unit heater power",
+          "nm/mW",
+          true
+        ]
+      ],
+      "important": [
+        0,
+        1,
+        2
+      ],
+      "why": "ASIC load changes can detune rings beyond the heater range.",
+      "notes": [
+        "A resistive heater normally tunes in one direction. Count fabrication offset and control bias in the usable bidirectional correction range."
+      ]
+    },
+    "th-transient": {
+      "params": [
+        [
+          "τ",
+          "Thermal time constant of the modeled node",
+          "s",
+          true
+        ],
+        [
+          "R_th, R",
+          "Thermal resistance of the modeled path",
+          "K/W",
+          true
+        ],
+        [
+          "C_th",
+          "Thermal capacitance of the heated mass",
+          "J/K",
+          true
+        ],
+        [
+          "m",
+          "Mass of the thermal node or layer",
+          "kg",
+          false
+        ],
+        [
+          "c_p",
+          "Material specific heat capacity",
+          "J/(kg·K)",
+          false
+        ],
+        [
+          "T(t)",
+          "Temperature at elapsed time t",
+          "°C",
+          false
+        ],
+        [
+          "T₀",
+          "Temperature immediately before the step",
+          "°C",
+          false
+        ],
+        [
+          "P",
+          "Magnitude of the dissipated-power step",
+          "W",
+          true
+        ],
+        [
+          "t",
+          "Elapsed time after the power step",
+          "s",
+          false
+        ]
+      ],
+      "important": [
+        0,
+        2
+      ],
+      "why": "The thermal time constant determines how quickly the controller sees a load disturbance.",
+      "notes": [
+        "The response assumes a single lumped thermal pole and fixed boundary conditions."
+      ]
+    },
+    "th-laser": {
+      "params": [
+        [
+          "I_th(T)",
+          "Lasing threshold current at temperature T",
+          "A",
+          true
+        ],
+        [
+          "I₀",
+          "Threshold-current coefficient for the chosen temperature origin",
+          "A",
+          false
+        ],
+        [
+          "T",
+          "Laser junction temperature referenced to the origin used when fitting I₀",
+          "K",
+          true
+        ],
+        [
+          "T₀",
+          "Characteristic temperature that sets threshold sensitivity",
+          "K",
+          false
+        ],
+        [
+          "Δλ",
+          "Change in DFB emission wavelength",
+          "nm",
+          false
+        ],
+        [
+          "dλ/dT",
+          "Approximate DFB wavelength sensitivity represented by 0.1 nm/K",
+          "nm/K",
+          false
+        ],
+        [
+          "AF",
+          "Aging rate at operation temperature divided by rate at use reference",
+          "dimensionless",
+          true
+        ],
+        [
+          "E_a",
+          "Activation energy for the assumed laser aging mechanism",
+          "eV",
+          true
+        ],
+        [
+          "k",
+          "Boltzmann constant, approximately 8.617×10⁻⁵",
+          "eV/K",
+          false
+        ],
+        [
+          "T_use, T_op",
+          "Absolute reference-use and operating laser temperatures",
+          "K",
+          true
+        ]
+      ],
+      "important": [
+        0,
+        2
+      ],
+      "why": "Laser temperature drives threshold current, cooling requirements and lifetime.",
+      "notes": [
+        "The drift line gives a slope. The wavelength change is Δλ ≈ (0.1 nm/K)·ΔT.",
+        "Arrhenius scaling assumes the same dominant mechanism at both temperatures."
+      ]
+    },
+    "th-mech": {
+      "params": [
+        [
+          "δ",
+          "Free length change from thermal expansion",
+          "m",
+          false
+        ],
+        [
+          "α",
+          "Linear coefficient of thermal expansion",
+          "K⁻¹",
+          false
+        ],
+        [
+          "L",
+          "Initial length",
+          "m",
+          false
+        ],
+        [
+          "ΔT",
+          "Temperature change for the expansion or mismatch calculation",
+          "K",
+          true
+        ],
+        [
+          "ε",
+          "Differential free strain between the two materials",
+          "dimensionless",
+          true
+        ],
+        [
+          "Δα",
+          "Difference in linear expansion coefficients",
+          "K⁻¹",
+          true
+        ],
+        [
+          "η",
+          "Optical power coupling fraction for lateral offset",
+          "dimensionless",
+          true
+        ],
+        [
+          "d",
+          "Lateral offset between identical modes",
+          "µm",
+          true
+        ],
+        [
+          "w",
+          "Gaussian mode radius at the 1/e² intensity point",
+          "µm",
+          true
+        ]
+      ],
+      "important": [
+        1,
+        2
+      ],
+      "why": "Temperature cycling can misalign fiber attach and raise optical loss.",
+      "notes": [
+        "The coupling expression assumes identical Gaussian modes and pure lateral displacement."
+      ]
+    },
+    "th-test": {
+      "params": [
+        [
+          "θ",
+          "Measured junction-to-reference thermal resistance",
+          "K/W",
+          true
+        ],
+        [
+          "T_j",
+          "Measured device junction temperature",
+          "°C",
+          true
+        ],
+        [
+          "T_ref",
+          "Temperature at the stated reference location",
+          "°C",
+          true
+        ],
+        [
+          "P",
+          "Dissipated power for the test",
+          "W",
+          true
+        ],
+        [
+          "ΔV_f",
+          "Change in calibrated forward diode voltage at fixed sense current",
+          "mV",
+          false
+        ],
+        [
+          "K",
+          "Diode temperature coefficient at the sense current",
+          "mV/K",
+          false
+        ],
+        [
+          "ΔT",
+          "Junction temperature change inferred from the diode voltage",
+          "K",
+          false
+        ],
+        [
+          "error",
+          "Signed model-minus-measurement temperature difference",
+          "K",
+          true
+        ],
+        [
+          "T_model, T_measured",
+          "Predicted and measured temperatures at the same location and condition",
+          "°C",
+          true
+        ]
+      ],
+      "important": [
+        0,
+        2
+      ],
+      "why": "Measured junction rise anchors model correlation and thermal signoff.",
+      "notes": []
+    },
+    "th-calc-stack": {
+      "params": [
+        [
+          "T_j",
+          "Predicted junction temperature",
+          "°C",
+          true
+        ],
+        [
+          "T_coolant",
+          "Local bulk coolant reference temperature",
+          "°C",
+          true
+        ],
+        [
+          "P",
+          "Heat rate conducted through the modeled series path",
+          "W",
+          true
+        ],
+        [
+          "θ_die",
+          "Through-die thermal resistance",
+          "K/W",
+          false
+        ],
+        [
+          "θ_TIM1, θ_TIM2",
+          "Thermal resistances of die-to-lid and lid-to-cold-plate TIM joints",
+          "K/W",
+          true
+        ],
+        [
+          "θ_lid",
+          "Lid thermal resistance",
+          "K/W",
+          false
+        ],
+        [
+          "θ_CP",
+          "Cold-plate wall-to-coolant thermal resistance in the stack",
+          "K/W",
+          true
+        ],
+        [
+          "θ",
+          "Conduction resistance of one homogeneous layer",
+          "K/W",
+          false
+        ],
+        [
+          "L",
+          "Thickness of that layer",
+          "m",
+          false
+        ],
+        [
+          "k",
+          "Thermal conductivity of that layer",
+          "W/(m·K)",
+          false
+        ],
+        [
+          "A",
+          "Effective area for the specified conduction or convection path",
+          "m²",
+          false
+        ],
+        [
+          "θ_conv",
+          "Cold-plate convection resistance",
+          "K/W",
+          false
+        ],
+        [
+          "h",
+          "Coolant convection coefficient",
+          "W/(m²·K)",
+          false
+        ]
+      ],
+      "important": [
+        0,
+        2
+      ],
+      "why": "The junction-to-coolant stack shows how much margin each interface consumes.",
+      "notes": [
+        "Include convection inside θ_CP once. Add a separate wall resistance if the modeled θ_CP covers convection only."
+      ]
+    },
+    "th-calc-flow": {
+      "params": [
+        [
+          "ΔT_coolant, ΔT",
+          "Coolant temperature rise across the load",
+          "K",
+          true
+        ],
+        [
+          "Q",
+          "Heat rate transferred to the coolant",
+          "W",
+          true
+        ],
+        [
+          "ṁ",
+          "Coolant mass flow rate",
+          "kg/s",
+          true
+        ],
+        [
+          "c_p",
+          "Coolant specific heat capacity at constant pressure",
+          "J/(kg·K)",
+          false
+        ],
+        [
+          "1 L/min",
+          "Reference volumetric flow of water",
+          "L/min",
+          false
+        ],
+        [
+          "70 W/K",
+          "Approximate heat-capacity rate ṁ·c_p at the reference flow",
+          "W/K",
+          false
+        ],
+        [
+          "T_in, T_out",
+          "Coolant inlet and outlet temperatures",
+          "°C",
+          true
+        ]
+      ],
+      "important": [
+        0,
+        2
+      ],
+      "why": "Outlet temperature can limit downstream thermal headroom.",
+      "notes": [
+        "The rule maps a water flow to a heat-capacity rate at typical liquid-water properties."
+      ]
+    },
+    "th-calc-step": {
+      "params": [
+        [
+          "ΔT_ring(t)",
+          "Ring temperature rise at time t after the ASIC power step",
+          "K",
+          true
+        ],
+        [
+          "θ_c",
+          "Steady-state ASIC-to-ring thermal coupling",
+          "K/W",
+          true
+        ],
+        [
+          "ΔP",
+          "ASIC dissipated-power step",
+          "W",
+          true
+        ],
+        [
+          "t",
+          "Elapsed time since the step",
+          "s",
+          false
+        ],
+        [
+          "τ, τ_thermal",
+          "Thermal time constant for ASIC-to-ring coupling",
+          "s",
+          true
+        ],
+        [
+          "(dλ/dt)_max",
+          "Initial peak resonance slew rate for the modeled heating step",
+          "nm/s",
+          true
+        ],
+        [
+          "dλ/dT",
+          "Local resonance wavelength sensitivity to temperature",
+          "nm/K",
+          true
+        ],
+        [
+          "τ_loop",
+          "Effective closed-loop response time of the ring lock",
+          "s",
+          true
+        ]
+      ],
+      "important": [
+        0,
+        1,
+        2
+      ],
+      "why": "Peak resonance slew sets the required ring-lock tracking response.",
+      "notes": [
+        "Compare peak slew magnitudes for steps of either sign. Verify actuator range, bandwidth and stability together."
+      ]
+    },
+    "apx-thermo": {
+      "params": [
+        [
+          "ΔU",
+          "Change in stored internal energy",
+          "J",
+          false
+        ],
+        [
+          "Q",
+          "Heat entering the control mass in the first-law balance",
+          "J",
+          false
+        ],
+        [
+          "W",
+          "Work done by the system in the first law, or chiller work input in COP",
+          "J",
+          false
+        ],
+        [
+          "COP",
+          "Cooling removed per unit of work input",
+          "dimensionless",
+          false
+        ],
+        [
+          "Q_cold",
+          "Heat removed from the cold reservoir over the work-input interval",
+          "J",
+          false
+        ],
+        [
+          "COP_Carnot",
+          "Ideal reversible refrigeration COP",
+          "dimensionless",
+          false
+        ],
+        [
+          "T_c, T_h",
+          "Absolute temperatures of the cold and hot reservoirs",
+          "K",
+          false
+        ],
+        [
+          "PUE",
+          "Power usage effectiveness of the facility",
+          "dimensionless",
+          false
+        ],
+        [
+          "P_facility",
+          "Total facility power",
+          "W",
+          false
+        ],
+        [
+          "P_IT",
+          "IT equipment power for the same facility boundary and interval",
+          "W",
+          false
+        ]
+      ],
+      "important": [],
+      "notes": []
+    },
+    "apx-props": {
+      "params": [
+        [
+          "α_th",
+          "Thermal diffusivity of the material",
+          "m²/s",
+          false
+        ],
+        [
+          "k",
+          "Thermal conductivity of the material",
+          "W/(m·K)",
+          true
+        ],
+        [
+          "ρ",
+          "Material density",
+          "kg/m³",
+          false
+        ],
+        [
+          "c_p",
+          "Material specific heat capacity",
+          "J/(kg·K)",
+          false
+        ],
+        [
+          "Bi",
+          "Biot number comparing internal conduction and surface convection resistance",
+          "dimensionless",
+          true
+        ],
+        [
+          "h",
+          "Surface convection coefficient",
+          "W/(m²·K)",
+          true
+        ],
+        [
+          "L",
+          "Characteristic length for Biot number, or original length for expansion",
+          "m",
+          true
+        ],
+        [
+          "δ",
+          "Free length change",
+          "m",
+          false
+        ],
+        [
+          "α_CTE",
+          "Linear coefficient of thermal expansion",
+          "K⁻¹",
+          false
+        ],
+        [
+          "ΔT",
+          "Temperature change",
+          "K",
+          false
+        ]
+      ],
+      "important": [
+        1
+      ],
+      "why": "Biot number indicates when a lumped thermal model is reasonable.",
+      "notes": [
+        "For a lumped capacitance estimate, take the Biot characteristic length as volume divided by heat-transfer area."
+      ]
+    },
+    "apx-fluids": {
+      "params": [
+        [
+          "Re",
+          "Reynolds number of internal flow",
+          "dimensionless",
+          false
+        ],
+        [
+          "ρ",
+          "Coolant density",
+          "kg/m³",
+          true
+        ],
+        [
+          "v",
+          "Bulk mean coolant velocity",
+          "m/s",
+          true
+        ],
+        [
+          "D",
+          "Pipe inner diameter, or hydraulic diameter for a suitable noncircular duct model",
+          "m",
+          true
+        ],
+        [
+          "μ",
+          "Coolant dynamic viscosity",
+          "Pa·s",
+          false
+        ],
+        [
+          "Nu",
+          "Nusselt number",
+          "dimensionless",
+          false
+        ],
+        [
+          "Pr",
+          "Prandtl number",
+          "dimensionless",
+          false
+        ],
+        [
+          "0.023, 0.8, 0.4",
+          "Dittus–Boelter coefficient and exponents for fluid heating",
+          "dimensionless",
+          false
+        ],
+        [
+          "ΔP",
+          "Frictional pressure loss through the straight passage",
+          "Pa",
+          true
+        ],
+        [
+          "f",
+          "Darcy friction factor",
+          "dimensionless",
+          true
+        ],
+        [
+          "L",
+          "Passage length",
+          "m",
+          true
+        ],
+        [
+          "c_p",
+          "Coolant specific heat capacity at constant pressure",
+          "J/(kg·K)",
+          false
+        ],
+        [
+          "k",
+          "Coolant thermal conductivity",
+          "W/(m·K)",
+          false
+        ]
+      ],
+      "important": [
+        2
+      ],
+      "why": "The pressure-drop calculation sets required pump head at the target flow.",
+      "notes": [
+        "Re ≈ 2,300 marks the onset of transition in a smooth pipe. Dittus–Boelter applies to fully developed turbulent internal flow under its correlation limits."
+      ]
+    },
+    "apx-thform": {
+      "params": [
+        [
+          "q",
+          "Heat transfer rate for conduction or convection",
+          "W",
+          false
+        ],
+        [
+          "k",
+          "Solid thermal conductivity",
+          "W/(m·K)",
+          false
+        ],
+        [
+          "A",
+          "Heat-transfer area",
+          "m²",
+          false
+        ],
+        [
+          "ΔT",
+          "Driving temperature difference or bulk coolant rise, as indicated by the balance",
+          "K",
+          true
+        ],
+        [
+          "L",
+          "Conduction path thickness",
+          "m",
+          false
+        ],
+        [
+          "h",
+          "Convective heat-transfer coefficient",
+          "W/(m²·K)",
+          false
+        ],
+        [
+          "T_j",
+          "Junction temperature",
+          "°C",
+          true
+        ],
+        [
+          "T_coolant",
+          "Bulk coolant reference temperature",
+          "°C",
+          true
+        ],
+        [
+          "P",
+          "Power dissipated through the series thermal stack",
+          "W",
+          true
+        ],
+        [
+          "θ",
+          "Thermal resistance of a series stack element",
+          "K/W",
+          true
+        ],
+        [
+          "Q",
+          "Heat rate absorbed by coolant",
+          "W",
+          true
+        ],
+        [
+          "ṁ",
+          "Coolant mass flow rate",
+          "kg/s",
+          true
+        ],
+        [
+          "c_p",
+          "Coolant specific heat capacity at constant pressure",
+          "J/(kg·K)",
+          false
+        ],
+        [
+          "τ",
+          "Lumped thermal time constant",
+          "s",
+          false
+        ],
+        [
+          "R",
+          "Thermal resistance of the modeled node",
+          "K/W",
+          false
+        ],
+        [
+          "C",
+          "Thermal capacitance of the modeled node",
+          "J/K",
+          false
+        ]
+      ],
+      "important": [
+        1,
+        2
+      ],
+      "why": "The junction stack and coolant energy balance close the steady-state thermal budget.",
+      "notes": []
+    }
+  },
+  "elec-course": {
+    "el-basics": {
+      "params": [
+        [
+          "V",
+          "Voltage across the element",
+          "V",
+          false
+        ],
+        [
+          "I",
+          "Current through the element",
+          "A",
+          true
+        ],
+        [
+          "R",
+          "Electrical resistance of the element",
+          "Ω",
+          true
+        ],
+        [
+          "P",
+          "Electrical power absorbed by the element",
+          "W",
+          true
+        ],
+        [
+          "E",
+          "Electrical energy delivered over interval t",
+          "J",
+          false
+        ],
+        [
+          "t",
+          "Time interval at constant power",
+          "s",
+          false
+        ],
+        [
+          "I_node",
+          "Signed current in a branch connected to the node",
+          "A",
+          false
+        ],
+        [
+          "V_loop",
+          "Signed voltage change across one element along the closed loop",
+          "V",
+          false
+        ]
+      ],
+      "important": [
+        1
+      ],
+      "why": "Resistive distribution loss becomes heat on high-current switch rails.",
+      "notes": [
+        "Use the passive sign convention for absorbed power. The equivalent power forms assume an ohmic element."
+      ]
+    },
+    "el-rlc": {
+      "params": [
+        [
+          "I",
+          "Current through the capacitor or inductor",
+          "A",
+          false
+        ],
+        [
+          "V",
+          "Voltage across the capacitor or inductor",
+          "V",
+          false
+        ],
+        [
+          "C",
+          "Capacitance",
+          "F",
+          true
+        ],
+        [
+          "dV/dt",
+          "Rate of change of capacitor voltage",
+          "V/s",
+          false
+        ],
+        [
+          "L",
+          "Inductance",
+          "H",
+          true
+        ],
+        [
+          "dI/dt",
+          "Rate of change of inductor current",
+          "A/s",
+          false
+        ],
+        [
+          "Z_C, Z_L",
+          "Ideal capacitor and inductor impedance",
+          "Ω",
+          true
+        ],
+        [
+          "j",
+          "Imaginary unit, √(−1)",
+          "dimensionless",
+          false
+        ],
+        [
+          "ω",
+          "Angular frequency, 2πf",
+          "rad/s",
+          true
+        ],
+        [
+          "f₀",
+          "Ideal LC resonance frequency",
+          "Hz",
+          true
+        ],
+        [
+          "τ",
+          "First-order RC or RL time constant",
+          "s",
+          false
+        ],
+        [
+          "R",
+          "Equivalent resistance in the associated RC or RL circuit",
+          "Ω",
+          false
+        ]
+      ],
+      "important": [
+        1,
+        2
+      ],
+      "why": "PDN capacitors and routing inductance can create impedance peaks near load harmonics.",
+      "notes": []
+    },
+    "el-semis": {
+      "params": [
+        [
+          "I",
+          "Diode current in the diode equation or MOSFET current in the loss equations",
+          "A",
+          false
+        ],
+        [
+          "I_s",
+          "Diode reverse saturation current",
+          "A",
+          false
+        ],
+        [
+          "V",
+          "Forward diode voltage or transistor voltage swing during switching",
+          "V",
+          false
+        ],
+        [
+          "n",
+          "Diode ideality factor",
+          "dimensionless",
+          false
+        ],
+        [
+          "V_T",
+          "Thermal voltage kT/q, about 26 mV near room temperature",
+          "V",
+          false
+        ],
+        [
+          "P_cond",
+          "MOSFET on-state conduction loss for the modeled current",
+          "W",
+          true
+        ],
+        [
+          "R_DS(on)",
+          "MOSFET drain-source on-resistance at its operating point",
+          "Ω",
+          true
+        ],
+        [
+          "P_sw",
+          "Approximate MOSFET voltage-current overlap loss",
+          "W",
+          true
+        ],
+        [
+          "t_r, t_f",
+          "Switching transition rise and fall times",
+          "s",
+          false
+        ],
+        [
+          "f_sw",
+          "Switching frequency",
+          "Hz",
+          true
+        ]
+      ],
+      "important": [
+        1,
+        2
+      ],
+      "why": "FET conduction and switching losses constrain power-stage efficiency and cooling.",
+      "notes": [
+        "Use RMS current over the full period for average conduction loss. The overlap approximation omits gate-drive, output-capacitance and recovery losses."
+      ]
+    },
+    "el-pcb": {
+      "params": [
+        [
+          "R",
+          "DC resistance of a uniform trace segment",
+          "Ω",
+          false
+        ],
+        [
+          "ρ, ρ_Cu",
+          "Electrical resistivity of the trace material, illustrated by copper",
+          "Ω·m",
+          false
+        ],
+        [
+          "L",
+          "Trace length",
+          "m",
+          false
+        ],
+        [
+          "w",
+          "Trace width",
+          "m",
+          true
+        ],
+        [
+          "t",
+          "Copper trace thickness",
+          "m",
+          true
+        ],
+        [
+          "Z₀",
+          "Approximate single-ended microstrip characteristic impedance",
+          "Ω",
+          true
+        ],
+        [
+          "ε_r",
+          "Relative permittivity of the PCB dielectric",
+          "dimensionless",
+          true
+        ],
+        [
+          "h",
+          "Dielectric height from trace to reference plane",
+          "m",
+          true
+        ],
+        [
+          "87",
+          "Impedance scale factor in the microstrip approximation",
+          "Ω",
+          false
+        ],
+        [
+          "1.41, 5.98, 0.8",
+          "Empirical geometry factors in the microstrip approximation",
+          "dimensionless",
+          false
+        ],
+        [
+          "t_pd",
+          "Propagation delay per unit of trace length",
+          "s/m or ps/mm",
+          true
+        ],
+        [
+          "ε_eff",
+          "Effective relative permittivity of the microstrip mode",
+          "dimensionless",
+          true
+        ],
+        [
+          "c",
+          "Speed of light in vacuum",
+          "m/s",
+          false
+        ]
+      ],
+      "important": [
+        1,
+        2
+      ],
+      "why": "Trace geometry controls impedance and flight time on the electrical link.",
+      "notes": [
+        "Use the same length unit for h, w and t. Verify impedance with the actual stackup and as-built geometry."
+      ]
+    },
+    "el-power": {
+      "params": [
+        [
+          "V_out",
+          "Average DC buck output voltage",
+          "V",
+          false
+        ],
+        [
+          "V_in",
+          "DC input voltage at the modeled converter",
+          "V",
+          true
+        ],
+        [
+          "D",
+          "Switch on-time fraction in the ideal continuous-conduction buck",
+          "dimensionless",
+          false
+        ],
+        [
+          "η",
+          "Ratio of DC output power to input power",
+          "dimensionless",
+          true
+        ],
+        [
+          "P_out, P_in",
+          "DC output and input power of the stage",
+          "W",
+          true
+        ],
+        [
+          "η_chain",
+          "End-to-end efficiency along one cascaded power path",
+          "dimensionless",
+          true
+        ],
+        [
+          "η_i",
+          "Efficiency of stage i at its operating point",
+          "dimensionless",
+          true
+        ],
+        [
+          "i",
+          "Power-conversion stage index",
+          "dimensionless",
+          false
+        ],
+        [
+          "I_in",
+          "Average DC input current drawn by the stage",
+          "A",
+          true
+        ]
+      ],
+      "important": [
+        2,
+        3
+      ],
+      "why": "Conversion efficiency sets rack input current and switch heat.",
+      "notes": [
+        "For a branched power tree sum input powers by branch. The simple product applies to cascaded stages on one path."
+      ]
+    },
+    "el-pdn": {
+      "params": [
+        [
+          "Z_target",
+          "Target magnitude of PDN impedance over the relevant frequency band",
+          "Ω",
+          true
+        ],
+        [
+          "V",
+          "Nominal rail voltage",
+          "V",
+          true
+        ],
+        [
+          "ripple%",
+          "Permitted rail excursion as a fraction of nominal voltage",
+          "dimensionless",
+          true
+        ],
+        [
+          "ΔI",
+          "Load current step magnitude",
+          "A",
+          true
+        ],
+        [
+          "ΔV",
+          "Inductive droop in the second equation, or remaining capacitor droop allowance in the third",
+          "V",
+          true
+        ],
+        [
+          "L_loop",
+          "Effective inductance of the supply and return loop",
+          "H",
+          true
+        ],
+        [
+          "dI/dt",
+          "Load-current slew rate",
+          "A/s",
+          true
+        ],
+        [
+          "C",
+          "Effective capacitance available at operating bias and frequency",
+          "F",
+          true
+        ],
+        [
+          "Δt",
+          "Time capacitors must supply the incremental load",
+          "s",
+          true
+        ]
+      ],
+      "important": [
+        0,
+        1,
+        2
+      ],
+      "why": "Rail impedance, loop inductance and stored charge determine load-step droop.",
+      "notes": [
+        "Enter a 2% excursion as 0.02. Budget ESR and ESL droop separately from ΔI·Δt/C."
+      ]
+    },
+    "el-si": {
+      "params": [
+        [
+          "Z₀",
+          "Characteristic impedance of the lossless transmission-line mode",
+          "Ω",
+          true
+        ],
+        [
+          "L′",
+          "Inductance per unit length",
+          "H/m",
+          true
+        ],
+        [
+          "C′",
+          "Capacitance per unit length",
+          "F/m",
+          true
+        ],
+        [
+          "v",
+          "Propagation velocity of the mode",
+          "m/s",
+          true
+        ],
+        [
+          "c",
+          "Speed of light in vacuum",
+          "m/s",
+          false
+        ],
+        [
+          "ε_eff",
+          "Effective relative permittivity of the mode",
+          "dimensionless",
+          false
+        ],
+        [
+          "UI",
+          "Symbol unit interval",
+          "s or ps",
+          true
+        ],
+        [
+          "R_s",
+          "Symbol rate, illustrated by 106 GBd",
+          "Bd",
+          true
+        ],
+        [
+          "length of one symbol",
+          "Distance a waveform travels during one unit interval",
+          "m or mm",
+          true
+        ]
+      ],
+      "important": [
+        0,
+        2,
+        3
+      ],
+      "why": "Impedance and symbol length determine when package routes behave as transmission lines.",
+      "notes": []
+    },
+    "el-diff": {
+      "params": [
+        [
+          "V_diff",
+          "Voltage difference between the two conductors",
+          "V",
+          false
+        ],
+        [
+          "V₊, V₋",
+          "Voltages on the positive and negative conductors relative to the same reference",
+          "V",
+          false
+        ],
+        [
+          "V_cm",
+          "Common-mode mean voltage",
+          "V",
+          false
+        ],
+        [
+          "Z_diff",
+          "Differential characteristic impedance",
+          "Ω",
+          true
+        ],
+        [
+          "Z_odd",
+          "Impedance of one conductor under odd-mode excitation",
+          "Ω",
+          true
+        ],
+        [
+          "Δt_skew",
+          "Arrival-time difference between the two conductors",
+          "s or ps",
+          true
+        ],
+        [
+          "ΔL",
+          "Intra-pair path-length mismatch",
+          "m or mm",
+          true
+        ],
+        [
+          "t_pd",
+          "Propagation delay per unit length",
+          "s/m or ps/mm",
+          true
+        ]
+      ],
+      "important": [
+        2,
+        3
+      ],
+      "why": "Differential impedance and intra-pair skew constrain the high-speed interface.",
+      "notes": [
+        "The length-only skew model assumes equal propagation velocity on both conductors."
+      ]
+    },
+    "el-channel": {
+      "params": [
+        [
+          "IL(f)",
+          "Positive insertion loss of the trace at frequency f",
+          "dB",
+          true
+        ],
+        [
+          "f",
+          "Frequency for the fitted conductor and dielectric loss terms",
+          "Hz",
+          true
+        ],
+        [
+          "a",
+          "Fitted conductor skin-effect loss coefficient for f in Hz and L in m",
+          "dB/(m·√Hz)",
+          false
+        ],
+        [
+          "b",
+          "Fitted dielectric loss coefficient for f in Hz and L in m",
+          "dB/(m·Hz)",
+          false
+        ],
+        [
+          "L",
+          "Length of trace modeled by the fit",
+          "m",
+          true
+        ],
+        [
+          "α_d",
+          "Dielectric attenuation per unit length",
+          "dB/in",
+          false
+        ],
+        [
+          "f_GHz",
+          "Frequency expressed as a numerical value in GHz",
+          "GHz",
+          false
+        ],
+        [
+          "tanδ",
+          "Dielectric loss tangent",
+          "dimensionless",
+          false
+        ],
+        [
+          "ε_r",
+          "Relative permittivity of the dielectric",
+          "dimensionless",
+          false
+        ],
+        [
+          "2.3",
+          "Approximate dielectric attenuation coefficient for GHz and inches",
+          "dB/(in·GHz)",
+          false
+        ],
+        [
+          "COM",
+          "Channel operating margin computed with the applicable reference link model",
+          "dB",
+          true
+        ]
+      ],
+      "important": [
+        0,
+        2
+      ],
+      "why": "Frequency-dependent insertion loss and COM are core channel signoff checks.",
+      "notes": [
+        "The 3 dB COM threshold is illustrative. Use the applicable interface specification and its COM configuration."
+      ]
+    },
+    "el-thermo": {
+      "params": [
+        [
+          "Δγ",
+          "Approximate cyclic shear-strain range in a solder joint",
+          "dimensionless",
+          true
+        ],
+        [
+          "Δα",
+          "Mismatch in linear thermal expansion coefficients",
+          "K⁻¹",
+          true
+        ],
+        [
+          "ΔT",
+          "Temperature swing per cycle",
+          "K",
+          true
+        ],
+        [
+          "DNP",
+          "Distance from the neutral point to the joint",
+          "m",
+          true
+        ],
+        [
+          "h",
+          "Effective solder-joint standoff height",
+          "m",
+          true
+        ],
+        [
+          "N_f",
+          "Cycles to the stated fatigue failure criterion",
+          "cycles",
+          true
+        ],
+        [
+          "n",
+          "Fitted Coffin–Manson fatigue exponent",
+          "dimensionless",
+          false
+        ],
+        [
+          "δ",
+          "Free linear expansion for the stated α, or mismatch if α is replaced by Δα",
+          "m",
+          false
+        ],
+        [
+          "α",
+          "Linear coefficient of thermal expansion",
+          "K⁻¹",
+          false
+        ],
+        [
+          "L",
+          "Original length of the expanding material",
+          "m",
+          false
+        ]
+      ],
+      "important": [
+        0,
+        1
+      ],
+      "why": "Board and package cycling drive solder fatigue and qualification.",
+      "notes": [
+        "Use the inelastic strain range and calibrated exponent for quantitative fatigue life."
+      ]
+    },
+    "el-emc": {
+      "params": [
+        [
+          "E",
+          "Far-field radiated electric-field magnitude in the small-loop approximation",
+          "V/m",
+          false
+        ],
+        [
+          "f",
+          "Frequency of the sinusoidal loop current",
+          "Hz",
+          false
+        ],
+        [
+          "A",
+          "Area enclosed by the small current loop",
+          "m²",
+          false
+        ],
+        [
+          "I",
+          "Magnitude of the current at frequency f",
+          "A",
+          false
+        ],
+        [
+          "r",
+          "Distance from the loop to the observation point",
+          "m",
+          false
+        ],
+        [
+          "1.32×10⁻¹⁴",
+          "Small-loop free-space coefficient at the maximum radiation angle for the stated SI units",
+          "V·s²/(A·m²)",
+          false
+        ],
+        [
+          "I_ESD,peak",
+          "Estimated initial peak current in the human-body-model discharge",
+          "A",
+          true
+        ],
+        [
+          "V",
+          "Initial HBM charging voltage",
+          "V",
+          true
+        ],
+        [
+          "1.5 kΩ",
+          "Nominal series resistance of the human-body-model discharge path",
+          "kΩ",
+          false
+        ],
+        [
+          "SE",
+          "Electric-field shielding effectiveness",
+          "dB",
+          false
+        ],
+        [
+          "E_without, E_with",
+          "Field magnitudes at the same point without and with shielding",
+          "V/m",
+          false
+        ]
+      ],
+      "important": [
+        1
+      ],
+      "why": "Discharge current is an input to component ESD qualification.",
+      "notes": [
+        "The loop formula assumes loop dimensions small versus wavelength and observation in the far field."
+      ]
+    },
+    "el-flow": {
+      "params": [
+        [
+          "cost to fix",
+          "Estimated correction cost expressed relative to the reference stage in the heuristic",
+          "dimensionless",
+          false
+        ],
+        [
+          "stage",
+          "Number of phases after the reference stage",
+          "dimensionless",
+          false
+        ],
+        [
+          "10",
+          "Illustrative cost multiplier per phase",
+          "dimensionless",
+          false
+        ],
+        [
+          "schedule",
+          "Elapsed project duration along the critical path",
+          "days",
+          false
+        ],
+        [
+          "critical-path tasks",
+          "Durations of tasks on the controlling dependency path",
+          "days",
+          false
+        ],
+        [
+          "N_spins",
+          "Number of board revisions",
+          "count",
+          false
+        ],
+        [
+          "cost_spin",
+          "Cost per board revision",
+          "currency/spin",
+          false
+        ],
+        [
+          "N_spins × cost_spin",
+          "Total board-spin cost under a constant-cost assumption",
+          "currency",
+          false
+        ]
+      ],
+      "important": [],
+      "notes": [
+        "Multiply 10^stage by the reference-stage cost to express the heuristic in currency."
+      ]
+    },
+    "el-ir": {
+      "params": [
+        [
+          "V_drop",
+          "DC voltage lost along the modeled path",
+          "V",
+          true
+        ],
+        [
+          "I",
+          "Current through the path",
+          "A",
+          true
+        ],
+        [
+          "R, R(T)",
+          "Path resistance, including its temperature dependence",
+          "Ω",
+          true
+        ],
+        [
+          "P_loss",
+          "Power dissipated in the path",
+          "W",
+          true
+        ],
+        [
+          "ρ",
+          "Conductor resistivity",
+          "Ω·m",
+          false
+        ],
+        [
+          "L",
+          "Conductor length",
+          "m",
+          false
+        ],
+        [
+          "A",
+          "Conductor cross-sectional area",
+          "m²",
+          false
+        ],
+        [
+          "T",
+          "Conductor temperature at which resistance is evaluated",
+          "°C",
+          false
+        ],
+        [
+          "R₀",
+          "Path resistance at the reference temperature",
+          "Ω",
+          false
+        ],
+        [
+          "ΔT",
+          "Conductor temperature increase relative to that reference",
+          "K",
+          true
+        ],
+        [
+          "0.0039",
+          "Approximate copper resistance temperature coefficient near room temperature",
+          "K⁻¹",
+          false
+        ]
+      ],
+      "important": [
+        0,
+        1,
+        2
+      ],
+      "why": "Copper voltage drop reduces rail margin and its losses increase the heat load.",
+      "notes": []
+    },
+    "el-buck": {
+      "params": [
+        [
+          "ΔI_L",
+          "Peak-to-peak ripple of one phase's inductor current",
+          "A",
+          true
+        ],
+        [
+          "V_in, V_out",
+          "Average input and output voltages of the buck converter",
+          "V",
+          false
+        ],
+        [
+          "D",
+          "High-side switch duty fraction",
+          "dimensionless",
+          true
+        ],
+        [
+          "L",
+          "Inductance of one phase",
+          "H",
+          true
+        ],
+        [
+          "f_sw",
+          "Switching frequency per phase",
+          "Hz",
+          true
+        ],
+        [
+          "ΔV_out",
+          "Peak-to-peak capacitive component of output voltage ripple",
+          "V",
+          true
+        ],
+        [
+          "C",
+          "Effective output capacitance",
+          "F",
+          true
+        ],
+        [
+          "I_phase",
+          "Average output current carried by one phase",
+          "A",
+          false
+        ],
+        [
+          "I_out",
+          "Total average load current",
+          "A",
+          false
+        ],
+        [
+          "N",
+          "Number of equally spaced phases sharing the load",
+          "count",
+          true
+        ],
+        [
+          "f_ripple",
+          "Ideal fundamental frequency of the combined output ripple",
+          "Hz",
+          true
+        ]
+      ],
+      "important": [
+        0,
+        1,
+        3
+      ],
+      "why": "Ripple and phase interleaving influence SerDes and optical analog supply noise.",
+      "notes": [
+        "The ripple-voltage formula assumes triangular single-phase capacitor current and negligible ESR and ESL. For interleaved phases use the combined ripple waveform."
+      ]
+    },
+    "el-refl": {
+      "params": [
+        [
+          "Γ",
+          "Complex reflected-to-incident voltage wave ratio at the discontinuity",
+          "dimensionless",
+          true
+        ],
+        [
+          "Z_L",
+          "Load or downstream impedance at the reference plane",
+          "Ω",
+          true
+        ],
+        [
+          "Z₀",
+          "Characteristic impedance of the incident line",
+          "Ω",
+          true
+        ],
+        [
+          "RL",
+          "Positive return loss for a passive reflective interface",
+          "dB",
+          true
+        ],
+        [
+          "r",
+          "Optical electric-field reflection coefficient at normal incidence",
+          "dimensionless",
+          false
+        ],
+        [
+          "n₁, n₂",
+          "Incident and transmitted media refractive indices",
+          "dimensionless",
+          false
+        ]
+      ],
+      "important": [
+        0,
+        1
+      ],
+      "why": "Electrical reflections reduce eye margin and appear in return-loss measurements.",
+      "notes": [
+        "Optical reflected power fraction for the Fresnel interface is |r|²."
+      ]
+    },
+    "el-review": {
+      "params": [
+        [
+          "V_min",
+          "Worst-case minimum load-point voltage",
+          "V",
+          true
+        ],
+        [
+          "V_nom",
+          "Nominal supply setpoint",
+          "V",
+          true
+        ],
+        [
+          "tol",
+          "Allowed downward regulator or sense tolerance",
+          "V",
+          true
+        ],
+        [
+          "ripple",
+          "Worst downward excursion due to periodic ripple",
+          "V",
+          true
+        ],
+        [
+          "droop",
+          "Additional transient drop from the load step",
+          "V",
+          true
+        ],
+        [
+          "IR",
+          "Distribution drop from current times path resistance",
+          "V",
+          true
+        ],
+        [
+          "C_bulk",
+          "Effective bulk capacitance supporting the transient",
+          "F",
+          true
+        ],
+        [
+          "I",
+          "Incremental current to be supplied by the capacitor",
+          "A",
+          true
+        ],
+        [
+          "Δt",
+          "Time over which the capacitor supplies that current",
+          "s",
+          true
+        ],
+        [
+          "ΔV",
+          "Voltage droop allowance assigned to capacitance",
+          "V",
+          true
+        ],
+        [
+          "P_op",
+          "Operating dissipation of the component",
+          "W",
+          false
+        ],
+        [
+          "P_rated",
+          "Rated dissipation at the applicable ambient and mounting conditions",
+          "W",
+          false
+        ],
+        [
+          "50–70%",
+          "Illustrative operating-to-rated power derating range",
+          "dimensionless",
+          false
+        ]
+      ],
+      "important": [
+        0,
+        1
+      ],
+      "why": "Worst-case roll-up verifies that ASIC and engine rails remain in tolerance.",
+      "notes": [
+        "Use excursions with the same voltage reference and avoid double-counting regulator or distribution effects. Apply part-specific derating curves."
+      ]
+    },
+    "apx-dict": {
+      "params": [
+        [
+          "F",
+          "Mechanical force",
+          "N",
+          false
+        ],
+        [
+          "m",
+          "Mechanical mass",
+          "kg",
+          false
+        ],
+        [
+          "a",
+          "Mechanical acceleration",
+          "m/s²",
+          false
+        ],
+        [
+          "V",
+          "Circuit potential difference",
+          "V",
+          false
+        ],
+        [
+          "L",
+          "Inductance in the force-voltage analogy",
+          "H",
+          false
+        ],
+        [
+          "dI/dt",
+          "Current slew rate analogous to acceleration",
+          "A/s",
+          false
+        ],
+        [
+          "k",
+          "Linear spring stiffness",
+          "N/m",
+          false
+        ],
+        [
+          "x",
+          "Spring displacement",
+          "m",
+          false
+        ],
+        [
+          "q",
+          "Electric charge on the capacitor",
+          "C",
+          false
+        ],
+        [
+          "C",
+          "Capacitance analogous to mechanical compliance 1/k",
+          "F",
+          false
+        ],
+        [
+          "c",
+          "Viscous damping coefficient",
+          "N·s/m",
+          false
+        ],
+        [
+          "v",
+          "Mechanical velocity",
+          "m/s",
+          false
+        ],
+        [
+          "R",
+          "Electrical resistance",
+          "Ω",
+          false
+        ],
+        [
+          "I",
+          "Electrical current",
+          "A",
+          false
+        ],
+        [
+          "ΔT",
+          "Temperature difference across the thermal path",
+          "K",
+          false
+        ],
+        [
+          "P",
+          "Heat flow through the thermal path",
+          "W",
+          false
+        ],
+        [
+          "θ",
+          "Thermal resistance",
+          "K/W",
+          false
+        ]
+      ],
+      "important": [],
+      "notes": []
+    },
+    "apx-schem": {
+      "params": [
+        [
+          "V_out",
+          "Unloaded divider tap voltage",
+          "V",
+          true
+        ],
+        [
+          "V_in",
+          "Divider input voltage",
+          "V",
+          true
+        ],
+        [
+          "R₁, R₂",
+          "Top and bottom divider resistances respectively",
+          "Ω",
+          true
+        ],
+        [
+          "R_series, R_par",
+          "Equivalent resistance of series and parallel resistor networks respectively",
+          "Ω",
+          false
+        ],
+        [
+          "R",
+          "Individual resistor value in the network or the calculated LED series resistor",
+          "Ω",
+          false
+        ],
+        [
+          "V_s",
+          "LED circuit supply voltage",
+          "V",
+          false
+        ],
+        [
+          "V_f",
+          "LED forward voltage at the intended current",
+          "V",
+          false
+        ],
+        [
+          "I",
+          "Intended LED current",
+          "A",
+          false
+        ]
+      ],
+      "important": [
+        0
+      ],
+      "why": "Divider values set sensing and feedback voltages.",
+      "notes": [
+        "The divider equation assumes negligible loading at the tap."
+      ]
+    },
+    "apx-mfg": {
+      "params": [
+        [
+          "v",
+          "Approximated wave velocity in the laminate",
+          "m/s",
+          false
+        ],
+        [
+          "c",
+          "Speed of light in vacuum",
+          "m/s",
+          false
+        ],
+        [
+          "D_k",
+          "Relative dielectric constant of the laminate",
+          "dimensionless",
+          true
+        ],
+        [
+          "α_d",
+          "Dielectric attenuation per unit length",
+          "dB/m",
+          true
+        ],
+        [
+          "f",
+          "Signal frequency",
+          "Hz",
+          true
+        ],
+        [
+          "D_f",
+          "Laminate dissipation factor, approximately tanδ",
+          "dimensionless",
+          true
+        ],
+        [
+          "δ_z",
+          "Through-thickness thermal expansion",
+          "m",
+          true
+        ],
+        [
+          "α_z",
+          "Through-thickness coefficient of thermal expansion",
+          "K⁻¹",
+          true
+        ],
+        [
+          "t",
+          "Laminate thickness",
+          "m",
+          true
+        ],
+        [
+          "ΔT",
+          "Temperature change",
+          "K",
+          true
+        ]
+      ],
+      "important": [
+        1,
+        2
+      ],
+      "why": "Dielectric losses and through-thickness expansion affect channel margin and via reliability.",
+      "notes": [
+        "Use effective permittivity for a mixed air-dielectric mode and frequency-specific material parameters for channel modeling."
+      ]
+    },
+    "apx-lab": {
+      "params": [
+        [
+          "BW_scope, BW",
+          "Analog bandwidth of the oscilloscope or measurement channel",
+          "Hz",
+          true
+        ],
+        [
+          "t_r",
+          "Instrument 10–90% step rise time in the bandwidth estimate",
+          "s",
+          true
+        ],
+        [
+          "0.35",
+          "Approximate rise-time–bandwidth product for a single-pole response",
+          "dimensionless",
+          false
+        ],
+        [
+          "f_sample",
+          "Real-time oscilloscope sampling rate",
+          "samples/s",
+          false
+        ],
+        [
+          "2.5",
+          "Illustrative oversampling factor relative to analog bandwidth",
+          "dimensionless",
+          false
+        ],
+        [
+          "P",
+          "Average power delivered to the instrument termination",
+          "W",
+          false
+        ],
+        [
+          "V_rms",
+          "RMS voltage across that termination",
+          "V",
+          false
+        ],
+        [
+          "50 Ω",
+          "Instrument input termination resistance",
+          "Ω",
+          false
+        ],
+        [
+          "BER",
+          "Measured bit error ratio",
+          "dimensionless",
+          true
+        ],
+        [
+          "errors",
+          "Count of received bit errors in the stated test interval",
+          "bits",
+          true
+        ],
+        [
+          "bits",
+          "Total count of bits checked in that interval",
+          "bits",
+          true
+        ]
+      ],
+      "important": [
+        0,
+        3
+      ],
+      "why": "A suitable scope and BERT protect validity of channel qualification.",
+      "notes": [
+        "A zero-error result gives a confidence bound on BER. State the bit count, test conditions and pre- or post-FEC measurement point."
+      ]
+    }
+  },
+  "firmware": {
+    "fw-stack": {
+      "params": [
+        [
+          "U",
+          "Fraction of one CPU consumed by the periodic task set",
+          "dimensionless",
+          true
+        ],
+        [
+          "C_i",
+          "Worst-case execution time of periodic task i",
+          "s",
+          true
+        ],
+        [
+          "T_i",
+          "Release period of periodic task i",
+          "s",
+          true
+        ],
+        [
+          "i",
+          "Periodic task index",
+          "dimensionless",
+          false
+        ],
+        [
+          "n",
+          "Number of periodic tasks in the rate-monotonic bound",
+          "count",
+          false
+        ],
+        [
+          "latency",
+          "Total end-to-end latency across sequential layers",
+          "s",
+          false
+        ],
+        [
+          "layer latencies",
+          "Processing, transport and waiting time attributed to each layer",
+          "s",
+          false
+        ]
+      ],
+      "important": [
+        0
+      ],
+      "why": "CPU utilization exposes scheduling pressure before management tasks miss deadlines.",
+      "notes": [
+        "The stated bound is sufficient for independent preemptible periodic tasks on one CPU with deadlines equal to periods and negligible blocking or overhead."
+      ]
+    },
+    "fw-boot": {
+      "params": [
+        [
+          "T_boot",
+          "Elapsed bring-up time for sequential boot stages",
+          "s",
+          false
+        ],
+        [
+          "t_stage",
+          "Duration of an individual boot stage",
+          "s",
+          false
+        ],
+        [
+          "I_inrush",
+          "Capacitive component of startup current",
+          "A",
+          true
+        ],
+        [
+          "C",
+          "Effective capacitance charged during the rail ramp",
+          "F",
+          true
+        ],
+        [
+          "dV/dt",
+          "Slew rate of the rail during soft start",
+          "V/s",
+          true
+        ],
+        [
+          "t_seq,i",
+          "Time at which rail i is enabled",
+          "s",
+          true
+        ],
+        [
+          "t_PG,i−1",
+          "Observed assertion time of the previous rail's power-good signal",
+          "s",
+          true
+        ],
+        [
+          "delay",
+          "Required additional settling or sequencing delay after power-good",
+          "s",
+          true
+        ],
+        [
+          "i",
+          "Rail sequence index",
+          "dimensionless",
+          false
+        ]
+      ],
+      "important": [
+        1,
+        2
+      ],
+      "why": "Power sequencing and controlled inrush prevent brownouts and incomplete engine bring-up.",
+      "notes": []
+    },
+    "fw-loops": {
+      "params": [
+        [
+          "u, u[k], u[k−1]",
+          "Control command continuously, at the current sample, or at the previous sample",
+          "actuator units, e.g. mW",
+          true
+        ],
+        [
+          "e, e[k], e[k−1]",
+          "Setpoint minus measurement continuously, at the current sample, or at the previous sample",
+          "measurement units, e.g. nm",
+          true
+        ],
+        [
+          "K_p",
+          "Proportional gain",
+          "actuator units / error unit",
+          true
+        ],
+        [
+          "K_i",
+          "Integral gain",
+          "actuator units / (error unit·s)",
+          true
+        ],
+        [
+          "K_d",
+          "Derivative gain",
+          "actuator units·s / error unit",
+          false
+        ],
+        [
+          "∫e dt",
+          "Accumulated control error",
+          "error unit·s",
+          false
+        ],
+        [
+          "de/dt",
+          "Control error slope",
+          "error unit/s",
+          false
+        ],
+        [
+          "t",
+          "Continuous elapsed time",
+          "s",
+          false
+        ],
+        [
+          "k",
+          "Discrete sample index",
+          "dimensionless",
+          false
+        ],
+        [
+          "T_s",
+          "Time between discrete samples",
+          "s",
+          true
+        ],
+        [
+          "PM",
+          "Open-loop phase margin at unity gain",
+          "°",
+          true
+        ]
+      ],
+      "important": [
+        0,
+        1,
+        2
+      ],
+      "why": "Ring locks, laser power loops and thermal control require stable gains and adequate sample timing.",
+      "notes": [
+        "The discrete equation implements PI control. The 45° value is a common design target and damping also depends on the plant and other crossover behavior."
+      ]
+    },
+    "fw-telemetry": {
+      "params": [
+        [
+          "data rate, rate",
+          "Sample payload rate per switch",
+          "B/s",
+          false
+        ],
+        [
+          "N_sensors",
+          "Number of polled sensor channels",
+          "count",
+          false
+        ],
+        [
+          "bytes",
+          "Payload bytes encoded per channel sample",
+          "B/sample",
+          false
+        ],
+        [
+          "f_sample",
+          "Sample frequency per channel",
+          "samples/s",
+          false
+        ],
+        [
+          "storage/day",
+          "Raw aggregate payload collected per day across the fleet",
+          "B/day",
+          false
+        ],
+        [
+          "86,400 s",
+          "Duration of a 24-hour day",
+          "s",
+          false
+        ],
+        [
+          "N_switches",
+          "Number of monitored switches",
+          "count",
+          false
+        ],
+        [
+          "x",
+          "Current sensor reading",
+          "sensor units",
+          true
+        ],
+        [
+          "baseline",
+          "Expected reference reading at the relevant operating condition",
+          "sensor units",
+          true
+        ],
+        [
+          "k",
+          "Chosen number of standard deviations for thresholding",
+          "dimensionless",
+          true
+        ],
+        [
+          "σ",
+          "Standard deviation of the reference readings",
+          "sensor units",
+          false
+        ],
+        [
+          "slope",
+          "Estimated rate of change of the sensor reading",
+          "sensor units/s",
+          true
+        ],
+        [
+          "limit",
+          "Alert threshold for the tested slope",
+          "sensor units/s",
+          true
+        ]
+      ],
+      "important": [
+        2
+      ],
+      "why": "Baseline and slope alerts reveal degrading laser, connector and thermal behavior.",
+      "notes": [
+        "Storage planning also needs transport and record overhead, compression and retention. Baselines may depend on operating conditions."
+      ]
+    },
+    "fw-update": {
+      "params": [
+        [
+          "t_xfer",
+          "Ideal image transfer time",
+          "s",
+          false
+        ],
+        [
+          "image size",
+          "Number of bits transferred for the image",
+          "bits",
+          false
+        ],
+        [
+          "link rate",
+          "Effective transfer throughput for image data",
+          "bit/s",
+          false
+        ],
+        [
+          "risk",
+          "Expected fraction of the fleet experiencing update failure in the batch",
+          "dimensionless",
+          true
+        ],
+        [
+          "batch fraction",
+          "Fraction of fleet selected for this rollout wave",
+          "dimensionless",
+          true
+        ],
+        [
+          "P(failure)",
+          "Probability that an updated device experiences the defined failure",
+          "dimensionless",
+          true
+        ],
+        [
+          "P(brick)",
+          "Probability of ending in an unrecoverable device state after update",
+          "dimensionless",
+          false
+        ],
+        [
+          "A/B",
+          "Dual-bank image layout with an active and an alternate image slot",
+          "two image banks",
+          false
+        ]
+      ],
+      "important": [
+        1
+      ],
+      "why": "Canary batch size limits expected fleet exposure to failed updates.",
+      "notes": [
+        "Transfer time excludes flash programming and verification unless already represented by effective throughput. Dual-bank rollback targets low bricking probability and still requires validation."
+      ]
+    },
+    "fw-security": {
+      "params": [
+        [
+          "h",
+          "SHA-256 digest of the firmware image",
+          "256 bits",
+          false
+        ],
+        [
+          "image",
+          "Firmware bytes covered by the digest and signature",
+          "bytes",
+          false
+        ],
+        [
+          "valid",
+          "Signature verification result",
+          "Boolean",
+          false
+        ],
+        [
+          "PK",
+          "Trusted public verification key",
+          "scheme-dependent bit length",
+          false
+        ],
+        [
+          "sig",
+          "Signature over the authenticated firmware data",
+          "scheme-dependent bit length",
+          false
+        ],
+        [
+          "brute force",
+          "Estimated trial work for the specified cryptographic goal",
+          "operations",
+          false
+        ],
+        [
+          "2¹²⁸",
+          "Generic SHA-256 collision-search work scale, or work for a 128-bit security target",
+          "operations",
+          false
+        ]
+      ],
+      "important": [],
+      "notes": [
+        "Generic SHA-256 preimage work is ≈2²⁵⁶. Signature security depends on the algorithm and key parameters."
+      ]
+    },
+    "fw-fsm": {
+      "params": [
+        [
+          "s_k, s_k+1",
+          "Current and next controller states",
+          "state labels",
+          false
+        ],
+        [
+          "k",
+          "Discrete transition index",
+          "dimensionless",
+          false
+        ],
+        [
+          "f",
+          "State-transition mapping from current state and event to next state",
+          "state label output",
+          false
+        ],
+        [
+          "event",
+          "Input that triggers a transition",
+          "event label",
+          false
+        ],
+        [
+          "timeout_state",
+          "Maximum dwell in the current waiting state",
+          "s",
+          true
+        ],
+        [
+          "fault state",
+          "Defined recovery or alarm state entered on timeout",
+          "state label",
+          false
+        ],
+        [
+          "transitions",
+          "Number of state-event table entries",
+          "count",
+          false
+        ],
+        [
+          "N_states",
+          "Number of modeled states",
+          "count",
+          false
+        ],
+        [
+          "N_events",
+          "Number of modeled event types",
+          "count",
+          false
+        ]
+      ],
+      "important": [
+        1
+      ],
+      "why": "Timeouts keep stalled power or optics bring-up from hanging indefinitely.",
+      "notes": [
+        "The stated transition count assumes at most one entry for each state-event pair. Guard predicates can require additional test cases."
+      ]
+    },
+    "fw-quality": {
+      "params": [
+        [
+          "escape",
+          "Probability a defect survives all checks",
+          "dimensionless",
+          false
+        ],
+        [
+          "d_i",
+          "Probability check i detects a defect that reaches it",
+          "dimensionless",
+          false
+        ],
+        [
+          "i",
+          "Check index",
+          "dimensionless",
+          false
+        ],
+        [
+          "coverage",
+          "Fraction of executable source lines exercised by tests",
+          "dimensionless",
+          false
+        ],
+        [
+          "lines tested",
+          "Number of executable lines exercised by the suite",
+          "lines",
+          false
+        ],
+        [
+          "lines",
+          "Total number of executable lines in the coverage scope",
+          "lines",
+          false
+        ],
+        [
+          "defects found",
+          "Cumulative distinct defects discovered",
+          "count",
+          false
+        ],
+        [
+          "test effort",
+          "Time or labor devoted to testing",
+          "test-hours",
+          false
+        ]
+      ],
+      "important": [],
+      "notes": [
+        "The escape product holds for sequential conditional detection probabilities. Diminishing returns imply a concave discovery curve, so direct proportionality is only a local approximation."
+      ]
+    },
+    "fw-pid": {
+      "params": [
+        [
+          "u",
+          "Continuous actuator command",
+          "actuator units, e.g. mW",
+          true
+        ],
+        [
+          "e",
+          "Setpoint minus measurement",
+          "measurement units, e.g. nm",
+          true
+        ],
+        [
+          "K_p",
+          "Proportional gain",
+          "actuator units / error unit",
+          true
+        ],
+        [
+          "K_i",
+          "Integral gain",
+          "actuator units / (error unit·s)",
+          true
+        ],
+        [
+          "K_d",
+          "Derivative gain",
+          "actuator units·s / error unit",
+          false
+        ],
+        [
+          "∫e dt",
+          "Accumulated control error",
+          "error unit·s",
+          false
+        ],
+        [
+          "de/dt",
+          "Control error slope",
+          "error unit/s",
+          false
+        ],
+        [
+          "t",
+          "Continuous elapsed time",
+          "s",
+          false
+        ],
+        [
+          "K_u",
+          "Ultimate proportional gain at sustained oscillation with integral and derivative action disabled",
+          "actuator units / error unit",
+          false
+        ],
+        [
+          "P_u",
+          "Oscillation period at K_u",
+          "s",
+          false
+        ],
+        [
+          "T_i",
+          "Integral time, with K_i = K_p/T_i",
+          "s",
+          false
+        ],
+        [
+          "T_d",
+          "Derivative time, with K_d = K_p·T_d",
+          "s",
+          false
+        ],
+        [
+          "φ_delay",
+          "Phase shift contributed by a pure time delay",
+          "°",
+          true
+        ],
+        [
+          "f",
+          "Frequency at which delay phase is evaluated",
+          "Hz",
+          true
+        ],
+        [
+          "t_d",
+          "Total effective pure delay in the loop",
+          "s",
+          true
+        ],
+        [
+          "360°",
+          "Phase rotation per cycle",
+          "°/cycle",
+          false
+        ]
+      ],
+      "important": [
+        0,
+        2
+      ],
+      "why": "Controller gains and transport delay determine whether ring lock tracks or oscillates.",
+      "notes": [
+        "The Ziegler–Nichols settings are an empirical starting point. Verify stability, settling and saturation over the full operating range."
+      ]
+    },
+    "fw-poll": {
+      "params": [
+        [
+          "t_poll",
+          "Time to complete one sequential sweep",
+          "s",
+          true
+        ],
+        [
+          "N",
+          "Number of devices read in a sweep",
+          "count",
+          true
+        ],
+        [
+          "overhead",
+          "Address and register-selector bytes or equivalent clocked overhead per device read",
+          "bytes/read",
+          false
+        ],
+        [
+          "bytes",
+          "Payload bytes read per device",
+          "bytes/read",
+          false
+        ],
+        [
+          "9",
+          "Eight I²C data clocks plus the ACK or NACK clock per byte",
+          "SCL cycles/byte",
+          false
+        ],
+        [
+          "f_SCL",
+          "I²C serial-clock frequency",
+          "Hz",
+          true
+        ],
+        [
+          "utilisation",
+          "Fraction of each sweep interval used by polling",
+          "dimensionless",
+          true
+        ],
+        [
+          "T_period",
+          "Time between scheduled sweep starts",
+          "s",
+          true
+        ],
+        [
+          "age_max",
+          "Conservative upper bound on sample age at use",
+          "s",
+          true
+        ]
+      ],
+      "important": [
+        1,
+        2
+      ],
+      "why": "Bus occupancy and reading age bound how quickly firmware can detect optics faults.",
+      "notes": [
+        "Actual bus occupancy also includes transaction framing, clock stretching, retries and other masters. Compute age at the point of use when samples are buffered or published in batches."
+      ]
+    },
+    "apx-swvocab": {
+      "params": [
+        [
+          "S",
+          "Speedup relative to serial execution",
+          "dimensionless",
+          false
+        ],
+        [
+          "p",
+          "Fraction of baseline runtime parallelizable in Amdahl's model",
+          "dimensionless",
+          false
+        ],
+        [
+          "n",
+          "Number of equally capable parallel workers",
+          "count",
+          false
+        ],
+        [
+          "L",
+          "Steady-state mean number of work items in the stated queueing system",
+          "items",
+          false
+        ],
+        [
+          "λ",
+          "Mean arrival rate through that system",
+          "items/s",
+          false
+        ],
+        [
+          "W",
+          "Mean time an item spends inside the same boundary as L",
+          "s",
+          false
+        ],
+        [
+          "U",
+          "CPU utilization by periodic tasks",
+          "dimensionless",
+          false
+        ],
+        [
+          "C",
+          "Execution time of one periodic task per release",
+          "s",
+          false
+        ],
+        [
+          "T",
+          "Release period of that task",
+          "s",
+          false
+        ]
+      ],
+      "important": [],
+      "notes": []
+    },
+    "apx-hwsw": {
+      "params": [
+        [
+          "value",
+          "Physical quantity after conversion from register code",
+          "physical units, e.g. °C",
+          true
+        ],
+        [
+          "raw",
+          "Integer register code, interpreted as unsigned before sign conversion",
+          "counts",
+          true
+        ],
+        [
+          "scale",
+          "Physical increment per register count",
+          "physical units/count",
+          true
+        ],
+        [
+          "offset",
+          "Physical value at register code zero",
+          "physical units",
+          true
+        ],
+        [
+          "field",
+          "Extracted integer field value",
+          "counts",
+          false
+        ],
+        [
+          "reg",
+          "Register word prior to shifting and masking",
+          "bit word",
+          false
+        ],
+        [
+          "shift",
+          "Number of positions shifted to align the field with bit zero",
+          "bits",
+          false
+        ],
+        [
+          "mask",
+          "Bit pattern selecting the field after shifting",
+          "bit mask",
+          false
+        ],
+        [
+          "signed",
+          "Signed value of the n-bit two's-complement code",
+          "counts",
+          false
+        ],
+        [
+          "n",
+          "Width of the two's-complement field",
+          "bits",
+          false
+        ]
+      ],
+      "important": [
+        0
+      ],
+      "why": "Register scaling and offset determine the physical values used for alarms and control.",
+      "notes": [
+        "When raw < 2^(n−1), signed = raw. Sign-extend before applying the physical-unit conversion when the register encoding requires it."
+      ]
+    }
+  },
+  "reliability": {
+    "rel-basics": {
+      "params": [
+        [
+          "R(t), R",
+          "Probability an item survives through time t",
+          "dimensionless",
+          true
+        ],
+        [
+          "F",
+          "Cumulative probability of failure by t",
+          "dimensionless",
+          true
+        ],
+        [
+          "t",
+          "Elapsed operating time",
+          "h",
+          true
+        ],
+        [
+          "λ",
+          "Constant failure intensity in the exponential model",
+          "h⁻¹",
+          true
+        ],
+        [
+          "MTBF",
+          "Mean time between failures in the constant-rate model",
+          "h",
+          false
+        ],
+        [
+          "FIT",
+          "Expected failures per billion device-hours",
+          "failures/10⁹ device-h",
+          true
+        ],
+        [
+          "10⁹ h",
+          "Billion-hour reference interval for converting from h⁻¹ to FIT",
+          "h",
+          false
+        ],
+        [
+          "h(t)",
+          "Instantaneous hazard conditional on survival through time t",
+          "h⁻¹",
+          false
+        ],
+        [
+          "f(t)",
+          "Failure-time probability density",
+          "h⁻¹",
+          false
+        ]
+      ],
+      "important": [
+        0,
+        2
+      ],
+      "why": "A baseline failure model and FIT units enable consistent component and fleet comparisons.",
+      "notes": [
+        "For a nonrepairable item, 1/λ is mean time to failure under the exponential model."
+      ]
+    },
+    "rel-weibull": {
+      "params": [
+        [
+          "R(t)",
+          "Probability of survival through time t",
+          "dimensionless",
+          false
+        ],
+        [
+          "t",
+          "Elapsed life, measured consistently with η",
+          "h or cycles",
+          false
+        ],
+        [
+          "η",
+          "Scale life at which about 63.2% have failed",
+          "h or cycles",
+          true
+        ],
+        [
+          "β",
+          "Shape parameter that sets how hazard changes with age",
+          "dimensionless",
+          true
+        ],
+        [
+          "h(t)",
+          "Instantaneous hazard conditional on survival through t",
+          "h⁻¹ or cycle⁻¹",
+          true
+        ],
+        [
+          "B10",
+          "Time or cycle count at which 10% of the model population has failed",
+          "h or cycles",
+          true
+        ],
+        [
+          "0.9",
+          "Surviving population fraction at B10",
+          "dimensionless",
+          false
+        ]
+      ],
+      "important": [
+        1,
+        2
+      ],
+      "why": "Hazard shape and B10 quantify failure mechanisms and early tail life.",
+      "notes": []
+    },
+    "rel-fit": {
+      "params": [
+        [
+          "FIT_sys",
+          "System-level series failure intensity in FIT units",
+          "failures/10⁹ system-h",
+          true
+        ],
+        [
+          "n_i",
+          "Number of installed components of type i per system",
+          "count",
+          true
+        ],
+        [
+          "FIT_i",
+          "Failure intensity of one component of type i",
+          "failures/10⁹ component-h",
+          true
+        ],
+        [
+          "i",
+          "Component type index",
+          "dimensionless",
+          false
+        ],
+        [
+          "failures/yr",
+          "Expected fleet failures in one calendar year",
+          "failures/year",
+          true
+        ],
+        [
+          "FIT",
+          "Failure intensity per deployed unit, using the same unit definition as N_units",
+          "failures/10⁹ unit-h",
+          true
+        ],
+        [
+          "N_units",
+          "Number of deployed units at risk",
+          "count",
+          true
+        ],
+        [
+          "8,760",
+          "Operating hours per year at continuous operation",
+          "h/year",
+          false
+        ],
+        [
+          "10⁹",
+          "Reference hours associated with one FIT",
+          "h",
+          false
+        ],
+        [
+          "MTBF",
+          "Mean time between failures for a unit with constant hazard",
+          "h",
+          false
+        ]
+      ],
+      "important": [
+        0,
+        1
+      ],
+      "why": "Component FIT roll-up estimates switch and fleet service burden.",
+      "notes": [
+        "The roll-up assumes independent constant component hazards and a series failure criterion. Use actual fleet operating exposure for noncontinuous service."
+      ]
+    },
+    "rel-accel": {
+      "params": [
+        [
+          "AF",
+          "Stress-to-use damage-rate ratio for the specific mechanism",
+          "dimensionless",
+          true
+        ],
+        [
+          "E_a",
+          "Activation energy of the temperature-driven mechanism",
+          "eV",
+          true
+        ],
+        [
+          "k",
+          "Boltzmann constant, approximately 8.617×10⁻⁵",
+          "eV/K",
+          false
+        ],
+        [
+          "T_use, T_stress",
+          "Absolute use and stress temperatures at the relevant site",
+          "K",
+          true
+        ],
+        [
+          "ΔT_test, ΔT_use",
+          "Test and service temperature swing per cycle",
+          "K",
+          true
+        ],
+        [
+          "n",
+          "Fitted thermal-cycle damage exponent",
+          "dimensionless",
+          false
+        ],
+        [
+          "RH_s, RH_u",
+          "Relative humidity at stress and use, on the same scale",
+          "dimensionless",
+          true
+        ],
+        [
+          "m",
+          "Fitted humidity exponent in the Peck model",
+          "dimensionless",
+          false
+        ],
+        [
+          "Arrhenius",
+          "Temperature acceleration factor multiplying the humidity term",
+          "dimensionless",
+          false
+        ]
+      ],
+      "important": [
+        0,
+        1,
+        2
+      ],
+      "why": "Temperature, cycling and humidity tests must accelerate the relevant field mechanism.",
+      "notes": [
+        "Coffin–Manson here scales damage per cycle. To scale by elapsed time, also account for stress and use cycle rates.",
+        "Use correlated model parameters for the target failure mechanism and avoid stress regimes that change it."
+      ]
+    },
+    "rel-demo": {
+      "params": [
+        [
+          "λ_U",
+          "One-sided upper confidence bound on constant use-condition failure intensity",
+          "h⁻¹",
+          true
+        ],
+        [
+          "χ²(CL, 2r+2)",
+          "Chi-square quantile at cumulative probability CL and 2r+2 degrees of freedom",
+          "dimensionless",
+          false
+        ],
+        [
+          "CL",
+          "Chosen one-sided confidence level as a fraction",
+          "dimensionless",
+          true
+        ],
+        [
+          "r",
+          "Observed number of test failures",
+          "count",
+          true
+        ],
+        [
+          "N",
+          "Number of identical units contributing the stated exposure duration",
+          "count",
+          true
+        ],
+        [
+          "t",
+          "Exposure duration per unit at stress",
+          "h",
+          true
+        ],
+        [
+          "AF",
+          "Stress-to-use life acceleration factor used to convert exposure",
+          "dimensionless",
+          true
+        ],
+        [
+          "FIT_U",
+          "Upper confidence bound expressed in FIT units",
+          "failures/10⁹ unit-h",
+          true
+        ],
+        [
+          "10⁹",
+          "Reference hours for the FIT conversion",
+          "h",
+          false
+        ]
+      ],
+      "important": [
+        0,
+        1,
+        2
+      ],
+      "why": "A qualification plan needs enough effective unit-hours to bound FIT at the stated confidence.",
+      "notes": [
+        "The Poisson bound assumes a constant hazard and known acceleration. Use summed at-risk unit-hours when unit exposure differs."
+      ]
+    },
+    "rel-wfit": {
+      "params": [
+        [
+          "F",
+          "Cumulative fraction failed by the selected time",
+          "dimensionless",
+          true
+        ],
+        [
+          "β",
+          "Weibull shape, estimated as the slope of the transformed plot",
+          "dimensionless",
+          true
+        ],
+        [
+          "t",
+          "Failure time or cycle count",
+          "h or cycles",
+          false
+        ],
+        [
+          "η",
+          "Weibull scale time or life",
+          "h or cycles",
+          true
+        ],
+        [
+          "F_i",
+          "Median-rank estimate of cumulative failure probability at ordered failure i",
+          "dimensionless",
+          false
+        ],
+        [
+          "i",
+          "One-based failure rank for uncensored data",
+          "dimensionless",
+          false
+        ],
+        [
+          "n",
+          "Total tested sample size for the complete-sample approximation",
+          "count",
+          false
+        ],
+        [
+          "0.3, 0.4",
+          "Benard median-rank correction constants",
+          "dimensionless",
+          false
+        ],
+        [
+          "slope",
+          "Coefficient of log time in the transformed fit",
+          "dimensionless",
+          false
+        ],
+        [
+          "intercept",
+          "Transformed fit value at log normalized time of zero",
+          "dimensionless",
+          false
+        ]
+      ],
+      "important": [
+        0
+      ],
+      "why": "Weibull fits distinguish wear-out from early failures before extrapolation.",
+      "notes": [
+        "Take logarithms of time normalized by a common reference t_ref. The intercept is −β ln(η/t_ref).",
+        "Use adjusted ranks or survival-analysis fitting for right-censored observations."
+      ]
+    },
+    "rel-laser": {
+      "params": [
+        [
+          "ΔI/I",
+          "Fractional increase in drive current needed to hold the specified laser output",
+          "dimensionless",
+          true
+        ],
+        [
+          "ΔI",
+          "Increase in drive current above its initial value",
+          "A",
+          false
+        ],
+        [
+          "I",
+          "Initial drive current used as the normalization baseline",
+          "A",
+          false
+        ],
+        [
+          "A",
+          "Fitted coefficient of fractional current growth for time in hours",
+          "h⁻ᵐ",
+          true
+        ],
+        [
+          "t",
+          "Elapsed aging time at the test condition",
+          "h",
+          false
+        ],
+        [
+          "m",
+          "Fitted current-growth exponent",
+          "dimensionless",
+          true
+        ],
+        [
+          "t_EOL",
+          "Time to reach the specified growth limit at the fitted stress condition",
+          "h",
+          true
+        ],
+        [
+          "(ΔI/I)_EOL",
+          "Allowable fractional increase in drive current at the end-of-life criterion",
+          "dimensionless",
+          true
+        ],
+        [
+          "t_field",
+          "Predicted equivalent duration in service",
+          "h",
+          true
+        ],
+        [
+          "t_test",
+          "Exposure duration in accelerated testing",
+          "h",
+          false
+        ],
+        [
+          "AF",
+          "Stress-to-use acceleration factor for the aging mechanism",
+          "dimensionless",
+          true
+        ]
+      ],
+      "important": [
+        0,
+        1,
+        2
+      ],
+      "why": "Laser drive-current trend estimates remaining headroom and supports service planning.",
+      "notes": [
+        "Use a fractional current-growth limit in the life formula. If the allowable increase is specified in amperes, divide it by initial current I first."
+      ]
+    },
+    "rel-system": {
+      "params": [
+        [
+          "λ_job",
+          "Job-interrupting failure intensity under the series dependency model",
+          "h⁻¹",
+          true
+        ],
+        [
+          "N_links",
+          "Number of independent links the job requires",
+          "count",
+          true
+        ],
+        [
+          "λ_link",
+          "Interrupting failure intensity per link if all links are equivalent",
+          "h⁻¹",
+          true
+        ],
+        [
+          "MTBI",
+          "Mean operating time between job interruptions under the model",
+          "h",
+          true
+        ],
+        [
+          "goodput",
+          "Fraction of elapsed training time delivering useful work",
+          "dimensionless",
+          true
+        ],
+        [
+          "t_restart",
+          "Mean time to restore the job after an interruption",
+          "h",
+          true
+        ],
+        [
+          "t_lost",
+          "Mean amount of work time discarded since the last checkpoint",
+          "h",
+          true
+        ]
+      ],
+      "important": [
+        0,
+        2
+      ],
+      "why": "Link interruptions and recovery time translate switch reliability into training time lost.",
+      "notes": [
+        "The subtraction formula is a small-loss approximation. The associated calculator uses 1/(1 + λ_job·(t_restart + t_lost))."
+      ]
+    }
+  },
+  "requirements": {
+    "req-good": {
+      "params": [
+        [
+          "parameter",
+          "Measured performance quantity named by the requirement",
+          "parameter-specific units",
+          true
+        ],
+        [
+          "value",
+          "Allowed upper limit in the example",
+          "same units as parameter",
+          true
+        ],
+        [
+          "conditions",
+          "Operating point, environment, workload and measurement conditions",
+          "condition-specific units",
+          true
+        ],
+        [
+          "margin",
+          "Signed performance headroom with positive values indicating a pass",
+          "same units as parameter",
+          true
+        ],
+        [
+          "capability",
+          "Achievable performance at the specified conditions",
+          "same units as parameter",
+          true
+        ],
+        [
+          "requirement",
+          "Performance limit used in the margin calculation",
+          "same units as parameter",
+          true
+        ],
+        [
+          "pass/fail limit",
+          "Acceptance threshold under the defined verification method",
+          "same units as parameter",
+          false
+        ]
+      ],
+      "important": [
+        0,
+        1
+      ],
+      "why": "Quantified operating conditions and margins make subsystem handoffs testable.",
+      "notes": [
+        "For a minimum requirement use capability minus limit. For a maximum use limit minus measured or predicted result.",
+        "Verification may use test, analysis, inspection or demonstration with objective acceptance criteria."
+      ]
+    },
+    "req-tree": {
+      "params": [
+        [
+          "P_child",
+          "Power allocated to each child subsystem",
+          "W",
+          true
+        ],
+        [
+          "P_parent",
+          "Total parent power budget for the common operating point",
+          "W",
+          true
+        ],
+        [
+          "R_parent",
+          "Probability the complete series system survives through the stated interval",
+          "dimensionless",
+          true
+        ],
+        [
+          "R_child",
+          "Survival probability of one required child over the same interval",
+          "dimensionless",
+          true
+        ],
+        [
+          "IL_child",
+          "Insertion loss of one cascade element on the same optical path",
+          "dB",
+          true
+        ],
+        [
+          "IL_parent",
+          "Total insertion-loss allowance of that path",
+          "dB",
+          true
+        ]
+      ],
+      "important": [
+        0,
+        1,
+        2
+      ],
+      "why": "Power, reliability and optical loss allocations must close across every subsystem interface.",
+      "notes": [
+        "The reliability product assumes independent child failures. Losses add in dB for cascaded power transmission factors under the budget model."
+      ]
+    },
+    "req-n2": {
+      "params": [
+        [
+          "interfaces",
+          "Number of directed relationships shown in the N² matrix",
+          "count",
+          false
+        ],
+        [
+          "N",
+          "Number of subsystems, illustrated by seven",
+          "count",
+          false
+        ],
+        [
+          "42",
+          "Maximum directed relationships among seven distinct subsystems",
+          "count",
+          false
+        ],
+        [
+          "dot",
+          "An occupied off-diagonal cell representing a directed delivery interface",
+          "one matrix cell",
+          true
+        ],
+        [
+          "ICD",
+          "Interface control document or documented ICD entry defining that handoff",
+          "document or entry",
+          true
+        ],
+        [
+          "owner",
+          "Person or team accountable for the documented interface",
+          "role",
+          true
+        ]
+      ],
+      "important": [
+        2
+      ],
+      "why": "Assigning interface ownership closes design gaps between ASIC, optics, laser, power and firmware.",
+      "notes": [
+        "The bound counts ordered subsystem pairs, with at most one relationship per cell. Multiple physical signals or services can share a cell."
+      ]
+    },
+    "req-vv": {
+      "params": [
+        [
+          "coverage",
+          "Fraction of in-scope requirements verified against acceptance criteria",
+          "dimensionless",
+          true
+        ],
+        [
+          "verified reqs",
+          "Count of requirements with completed verification evidence",
+          "count",
+          true
+        ],
+        [
+          "total reqs",
+          "Total number of in-scope requirements",
+          "count",
+          false
+        ],
+        [
+          "n",
+          "Sample size required for a zero-failure demonstration",
+          "units tested",
+          true
+        ],
+        [
+          "CL",
+          "One-sided confidence level as a fraction",
+          "dimensionless",
+          true
+        ],
+        [
+          "p",
+          "Target maximum per-unit defect probability",
+          "dimensionless",
+          true
+        ],
+        [
+          "measured",
+          "Measured value of the performance quantity",
+          "parameter-specific units",
+          true
+        ],
+        [
+          "uncertainty",
+          "Upper-side measurement allowance at the stated coverage",
+          "same units as measured",
+          true
+        ],
+        [
+          "limit",
+          "Upper acceptance limit under the specified test conditions",
+          "same units as measured",
+          true
+        ]
+      ],
+      "important": [
+        0,
+        1,
+        2
+      ],
+      "why": "Verification closure requires covered requirements, adequate sample confidence and guardbanded limits.",
+      "notes": [
+        "For independent units the exact minimum is ceil[ln(1 − CL)/ln(1 − p)]. The displayed expression uses ln(1 − p) ≈ −p and must be rounded up.",
+        "For a lower limit, compare measured minus uncertainty to the limit."
+      ]
+    },
+    "req-fmea": {
+      "params": [
+        [
+          "RPN",
+          "Product of the three ordinal ratings for a failure mode",
+          "dimensionless score",
+          true
+        ],
+        [
+          "S",
+          "Severity rating, with larger values representing more severe effects",
+          "1–10 ordinal score",
+          true
+        ],
+        [
+          "O",
+          "Occurrence rating, with larger values representing more likely occurrence",
+          "1–10 ordinal score",
+          true
+        ],
+        [
+          "D",
+          "Detection rating, with larger values representing harder detection before impact",
+          "1–10 ordinal score",
+          true
+        ],
+        [
+          "9",
+          "Illustrative threshold for escalation by severity alone",
+          "ordinal score",
+          false
+        ],
+        [
+          "ΔRPN",
+          "Difference between risk-priority scores before and after mitigation",
+          "dimensionless score",
+          false
+        ]
+      ],
+      "important": [
+        0,
+        1
+      ],
+      "why": "Severity triage prioritizes high-consequence modes such as coolant loss.",
+      "notes": [
+        "A score change tracks assessed risk. Verify mitigation effectiveness with evidence and use program-specific escalation criteria."
+      ]
+    },
+    "req-trade": {
+      "params": [
+        [
+          "Score",
+          "Overall normalized weighted criterion score for a design alternative",
+          "dimensionless score",
+          false
+        ],
+        [
+          "w_i",
+          "Normalized relative weight of criterion i",
+          "dimensionless",
+          true
+        ],
+        [
+          "s_i",
+          "Score of the design under criterion i on the specified normalized scale",
+          "dimensionless score",
+          false
+        ],
+        [
+          "i",
+          "Criterion index",
+          "dimensionless",
+          false
+        ],
+        [
+          "w",
+          "Criterion weight being perturbed in sensitivity analysis",
+          "dimensionless",
+          true
+        ],
+        [
+          "Δw",
+          "Magnitude of the tested perturbation to a criterion weight",
+          "dimensionless",
+          true
+        ],
+        [
+          "winner unchanged",
+          "Whether the same alternative ranks highest through the tested weight range",
+          "Boolean",
+          true
+        ]
+      ],
+      "important": [
+        2
+      ],
+      "why": "Sensitivity to weights reveals fragile choices among optics, cooling and delivery constraints.",
+      "notes": [
+        "Renormalize the weights after perturbation and define consistent score scales and direction for all criteria."
+      ]
+    },
+    "req-gates": {
+      "params": [
+        [
+          "cost of change",
+          "Cost to implement a design change in a specific phase",
+          "currency",
+          false
+        ],
+        [
+          "10×",
+          "Illustrative multiplier per later project phase",
+          "dimensionless",
+          false
+        ],
+        [
+          "phase",
+          "Lifecycle stage at which the change is introduced",
+          "stage label",
+          false
+        ],
+        [
+          "impact",
+          "Combined record of affected requirements, schedule and cost for a change request",
+          "multiple units",
+          true
+        ],
+        [
+          "affected budgets",
+          "Changes to performance allocations, such as power or optical loss",
+          "budget-specific units",
+          true
+        ],
+        [
+          "schedule",
+          "Schedule change due to the request",
+          "days",
+          true
+        ],
+        [
+          "cost",
+          "Expense change due to the request",
+          "currency",
+          true
+        ],
+        [
+          "gate pass",
+          "Gate decision based on the stated release criteria",
+          "Boolean",
+          true
+        ],
+        [
+          "exit criteria",
+          "Defined evidence and conditions that must all be satisfied to pass",
+          "per-criterion pass/fail",
+          true
+        ]
+      ],
+      "important": [
+        1,
+        2
+      ],
+      "why": "Cross-budget impact and evidence-based exit criteria protect downstream integration.",
+      "notes": [
+        "Assess budget, schedule and cost impacts in their respective units. A numeric sum needs a separately defined common scoring scale."
+      ]
+    }
+  }
+}

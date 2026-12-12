@@ -1,0 +1,4433 @@
+{
+  "cpo-course": {
+    "cs-fabric": {
+      "params": [
+        [
+          "BW_switch",
+          "Aggregate one-direction port capacity",
+          "Tb/s",
+          true
+        ],
+        [
+          "N_ports",
+          "Number of active switch ports (144 in the example)",
+          "ports",
+          true
+        ],
+        [
+          "R_port",
+          "Bit rate per port (800 Gb/s in the example)",
+          "Gb/s",
+          true
+        ],
+        [
+          "pps",
+          "Ethernet frame rate",
+          "frames/s",
+          false
+        ],
+        [
+          "R",
+          "Ethernet data rate at the MAC interface",
+          "bit/s",
+          false
+        ],
+        [
+          "L",
+          "Ethernet frame length including FCS",
+          "bytes/frame",
+          false
+        ],
+        [
+          "20 B",
+          "On-wire overhead (8 B preamble/SFD and 12 B interframe gap)",
+          "bytes/frame",
+          false
+        ],
+        [
+          "8",
+          "Byte-to-bit conversion",
+          "bits/byte",
+          false
+        ],
+        [
+          "k",
+          "Number of ports per switch",
+          "ports/switch",
+          false
+        ],
+        [
+          "k²/2",
+          "Attached host count for one fully populated two-tier topology",
+          "hosts",
+          false
+        ]
+      ],
+      "important": [
+        0
+      ],
+      "why": "Port radix and rate set the aggregate bandwidth the package has to deliver.",
+      "notes": [
+        "The host count assumes k leaves with k/2 host ports each, and k/2 spines with one link per leaf. Check the port allocation for the actual topology."
+      ]
+    },
+    "cs-why": {
+      "params": [
+        [
+          "IL_trace",
+          "Insertion loss of the PCB trace at the electrical reference planes",
+          "dB",
+          true
+        ],
+        [
+          "α(f)",
+          "Insertion loss per unit trace length at frequency f",
+          "dB/cm",
+          true
+        ],
+        [
+          "f",
+          "Electrical frequency",
+          "Hz",
+          true
+        ],
+        [
+          "L",
+          "PCB trace length",
+          "cm",
+          true
+        ],
+        [
+          "E_bit",
+          "Electrical energy consumed per transported bit",
+          "pJ/bit",
+          true
+        ],
+        [
+          "P",
+          "Electrical power within the energy accounting boundary",
+          "W",
+          true
+        ],
+        [
+          "R",
+          "Bit rate on the same accounting boundary",
+          "Tb/s",
+          true
+        ],
+        [
+          "P_pluggable",
+          "Power of the listed pluggable-link functions",
+          "W",
+          false
+        ],
+        [
+          "P_long SerDes",
+          "Power assigned to the long electrical SerDes channel",
+          "W",
+          false
+        ],
+        [
+          "P_DSP",
+          "Pluggable module DSP electrical power",
+          "W",
+          false
+        ],
+        [
+          "P_optics",
+          "Remaining optical conversion, light generation and support power",
+          "W",
+          false
+        ]
+      ],
+      "important": [
+        0,
+        1
+      ],
+      "why": "Trace loss at Nyquist and energy per bit quantify the benefits of shortening the ASIC-to-optics connection.",
+      "notes": []
+    },
+    "cs-chassis": {
+      "params": [
+        [
+          "P_box",
+          "Chassis electrical input power",
+          "W",
+          true
+        ],
+        [
+          "P_ASIC",
+          "Switch ASIC electrical load",
+          "W",
+          true
+        ],
+        [
+          "P_OE",
+          "Total optical engine electrical load",
+          "W",
+          true
+        ],
+        [
+          "P_ELS",
+          "External laser assembly electrical load",
+          "W",
+          true
+        ],
+        [
+          "P_fans/pumps",
+          "Electrical load of chassis cooling actuators",
+          "W",
+          true
+        ],
+        [
+          "P_conv loss",
+          "Heat dissipated by power conversion",
+          "W",
+          true
+        ],
+        [
+          "P_out",
+          "Useful electrical output power from the conversion stage",
+          "W",
+          true
+        ],
+        [
+          "η",
+          "Conversion efficiency, output power divided by input power",
+          "dimensionless fraction",
+          true
+        ],
+        [
+          "Q",
+          "Heat removal rate into coolant",
+          "W",
+          true
+        ],
+        [
+          "ṁ",
+          "Coolant mass flow rate",
+          "kg/s",
+          true
+        ],
+        [
+          "c_p",
+          "Coolant specific heat capacity at constant pressure",
+          "J/(kg·K)",
+          true
+        ],
+        [
+          "ΔT",
+          "Coolant outlet-to-inlet temperature rise",
+          "K",
+          true
+        ]
+      ],
+      "important": [
+        0,
+        1,
+        2
+      ],
+      "why": "These balances connect rail load and conversion losses to feed capacity and coolant flow.",
+      "notes": [
+        "Use one power reference plane per load to avoid counting conversion losses twice. Q includes only the heat carried by the measured coolant loop."
+      ]
+    },
+    "cs-package": {
+      "params": [
+        [
+          "BW density",
+          "Data bandwidth available per millimeter of usable die edge",
+          "Tb/(s·mm)",
+          true
+        ],
+        [
+          "lanes",
+          "Number of electrical lanes on that edge",
+          "lanes",
+          true
+        ],
+        [
+          "R_lane",
+          "Per-lane data rate",
+          "Tb/s per lane",
+          true
+        ],
+        [
+          "edge length",
+          "Usable die shoreline",
+          "mm",
+          true
+        ],
+        [
+          "N_OE, N",
+          "Number of optical engines required or attached to the package",
+          "engines",
+          true
+        ],
+        [
+          "BW_total",
+          "Aggregate optical bandwidth requirement",
+          "Tb/s",
+          true
+        ],
+        [
+          "BW_per OE",
+          "Usable bandwidth of one engine",
+          "Tb/s per engine",
+          true
+        ],
+        [
+          "Y_pkg",
+          "Fraction of integrated packages that pass",
+          "dimensionless fraction",
+          true
+        ],
+        [
+          "Y_OE",
+          "Probability an installed engine is good",
+          "dimensionless fraction",
+          true
+        ],
+        [
+          "Y_ASIC",
+          "Probability the installed ASIC is good",
+          "dimensionless fraction",
+          true
+        ],
+        [
+          "Y_assy",
+          "Probability the assembly process succeeds with good components",
+          "dimensionless fraction",
+          true
+        ]
+      ],
+      "important": [
+        0,
+        1,
+        2
+      ],
+      "why": "Bandwidth and assembly yield scale with the number of engines the package must fit and connect.",
+      "notes": [
+        "Round engine count up and allow for spares and lane mapping. The yield product assumes independent installed-part outcomes."
+      ]
+    },
+    "cs-asic": {
+      "params": [
+        [
+          "B",
+          "Buffer capacity for one bandwidth–delay product",
+          "bits",
+          false
+        ],
+        [
+          "RTT",
+          "Round-trip feedback time",
+          "s",
+          false
+        ],
+        [
+          "C",
+          "Output port bit rate",
+          "bit/s",
+          false
+        ],
+        [
+          "t_queue",
+          "Time to serve the backlog ahead of a packet",
+          "s",
+          true
+        ],
+        [
+          "Q",
+          "Queued data ahead of the packet",
+          "bits",
+          true
+        ],
+        [
+          "ρ",
+          "Offered load relative to service capacity",
+          "dimensionless fraction",
+          true
+        ],
+        [
+          "λ",
+          "Mean arrival rate",
+          "packets/s",
+          true
+        ],
+        [
+          "μ",
+          "Mean service capacity",
+          "packets/s",
+          true
+        ]
+      ],
+      "important": [
+        1,
+        2
+      ],
+      "why": "Queue occupancy and utilization explain traffic-dependent delay even when the optical link is healthy.",
+      "notes": [
+        "A full line-rate RTT is one sizing heuristic. Required buffering depends on traffic, feedback, sharing and flow-control design."
+      ]
+    },
+    "cs-serdes": {
+      "params": [
+        [
+          "R_b",
+          "Raw line bit rate before removal of coding/FEC overhead",
+          "Gb/s",
+          true
+        ],
+        [
+          "R_s",
+          "Symbol rate (about 106.25 GBd for the 212.5 Gb/s example)",
+          "GBd",
+          true
+        ],
+        [
+          "M",
+          "Number of modulation levels (4 for PAM4, 2 for NRZ)",
+          "dimensionless count",
+          true
+        ],
+        [
+          "log₂ M",
+          "Binary bits conveyed per symbol",
+          "bits/symbol",
+          true
+        ],
+        [
+          "f_Nyquist",
+          "Half the symbol rate, used as the electrical channel loss reference",
+          "GHz",
+          true
+        ],
+        [
+          "eye_PAM4",
+          "Ideal spacing of adjacent PAM4 voltage levels at equal outer swing",
+          "V",
+          true
+        ],
+        [
+          "eye_NRZ",
+          "Ideal separation of the two NRZ levels at the same outer swing",
+          "V",
+          true
+        ]
+      ],
+      "important": [
+        0,
+        2,
+        3
+      ],
+      "why": "Symbol rate sets the electrical channel frequency, and level spacing sets the starting vertical eye budget.",
+      "notes": [
+        "The −9.54 dB term is 20 log₁₀(1/3) for equal outer voltage swing and equal RMS noise. Measured eye and BER also depend on implementation, coding and channel conditions."
+      ]
+    },
+    "cs-oe": {
+      "params": [
+        [
+          "P_OE",
+          "Total optical engine electrical power",
+          "W",
+          true
+        ],
+        [
+          "P_drivers",
+          "All modulator driver power, including driver overhead",
+          "W",
+          true
+        ],
+        [
+          "P_TIAs",
+          "All receiver transimpedance amplifier power",
+          "W",
+          true
+        ],
+        [
+          "P_heaters",
+          "Power delivered to the ring heaters",
+          "W",
+          true
+        ],
+        [
+          "P_ctrl",
+          "Controller, monitoring and other included electrical power",
+          "W",
+          true
+        ],
+        [
+          "P_drive",
+          "Signal-dependent capacitive drive power for one lane",
+          "W",
+          true
+        ],
+        [
+          "C",
+          "Effective capacitance switched by the driver",
+          "F",
+          true
+        ],
+        [
+          "V",
+          "Single-ended switching voltage swing in the binary model",
+          "V",
+          true
+        ],
+        [
+          "R_b",
+          "Binary data bit rate",
+          "bit/s",
+          true
+        ],
+        [
+          "E_bit,OE",
+          "Optical engine electrical energy per transported bit",
+          "pJ/bit",
+          true
+        ],
+        [
+          "BW_OE",
+          "Aggregate engine bit rate on the stated direction and overhead basis",
+          "Tb/s",
+          true
+        ]
+      ],
+      "important": [
+        0,
+        2
+      ],
+      "why": "The engine breakdown exposes the dominant electrical loads and makes energy comparisons reproducible.",
+      "notes": [
+        "The ¼ factor assumes independent equiprobable binary data and a conventional capacitive driver. PAM4 transition statistics, circuit topology and static bias change actual drive power."
+      ]
+    },
+    "cs-laser": {
+      "params": [
+        [
+          "P_out, P_opt",
+          "Laser optical output at the measured reference plane",
+          "W",
+          true
+        ],
+        [
+          "η_slope",
+          "Differential optical slope efficiency above threshold",
+          "W/A",
+          true
+        ],
+        [
+          "I",
+          "Laser diode drive current",
+          "A",
+          true
+        ],
+        [
+          "I_th",
+          "Lasing threshold current",
+          "A",
+          true
+        ],
+        [
+          "V",
+          "Laser diode terminal voltage",
+          "V",
+          false
+        ],
+        [
+          "WPE",
+          "Optical output divided by diode electrical input power",
+          "dimensionless fraction",
+          true
+        ],
+        [
+          "P_laser",
+          "Optical power entering the splitter",
+          "dBm",
+          true
+        ],
+        [
+          "P_lane",
+          "Optical power at one splitter output",
+          "dBm",
+          true
+        ],
+        [
+          "N",
+          "Number of equal-power splitter outputs",
+          "dimensionless count",
+          true
+        ],
+        [
+          "IL_split",
+          "Splitter excess loss beyond the ideal 10 log₁₀ N split",
+          "dB",
+          true
+        ]
+      ],
+      "important": [
+        1,
+        2
+      ],
+      "why": "Wall-plug efficiency and per-lane launch power translate a shared laser specification into chassis power and link margin.",
+      "notes": [
+        "Diode WPE excludes ELS conversion, cooling and control overhead unless electrical input is measured at the module boundary."
+      ]
+    },
+    "cs-mrm": {
+      "params": [
+        [
+          "FSR",
+          "Local free spectral range between adjacent resonances",
+          "nm",
+          true
+        ],
+        [
+          "λ",
+          "Vacuum wavelength near the operating resonance",
+          "nm",
+          true
+        ],
+        [
+          "n_g",
+          "Group index of the ring mode",
+          "dimensionless",
+          true
+        ],
+        [
+          "L",
+          "Ring round-trip circumference",
+          "nm",
+          false
+        ],
+        [
+          "Q",
+          "Loaded optical quality factor including coupling and intrinsic loss",
+          "dimensionless",
+          true
+        ],
+        [
+          "Δλ_FWHM",
+          "Full resonance linewidth at half depth or half maximum",
+          "nm",
+          true
+        ],
+        [
+          "Δλ",
+          "Resonance shift caused by the modulator drive",
+          "nm",
+          true
+        ],
+        [
+          "Δn_eff",
+          "Drive-induced effective phase index shift of the ring mode",
+          "dimensionless",
+          true
+        ],
+        [
+          "ER",
+          "Optical extinction ratio of high to low level",
+          "dB",
+          true
+        ],
+        [
+          "P₁, P₀",
+          "High and low optical level powers (outer levels for PAM4)",
+          "W",
+          true
+        ]
+      ],
+      "important": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "why": "Ring linewidth, detuning range, resonance spacing and extinction set modulation quality and WDM leakage.",
+      "notes": [
+        "The shift expression treats Δn_eff as the round-trip average index change. Use the same length unit for λ and L."
+      ]
+    },
+    "cs-ringlock": {
+      "params": [
+        [
+          "Δλ",
+          "Resonance displacement to be corrected",
+          "nm",
+          true
+        ],
+        [
+          "ΔT",
+          "Temperature change at the ring",
+          "K",
+          true
+        ],
+        [
+          "Δλ/ΔT",
+          "Thermal sensitivity of the resonance",
+          "nm/K",
+          true
+        ],
+        [
+          "P_heater",
+          "Incremental heater power required for the shift",
+          "mW",
+          true
+        ],
+        [
+          "η_tune",
+          "Local heater tuning efficiency",
+          "nm/mW",
+          true
+        ],
+        [
+          "f_loop",
+          "Closed-loop tracking bandwidth",
+          "Hz",
+          true
+        ],
+        [
+          "f_disturbance",
+          "Frequency of thermal disturbance content that must be tracked",
+          "Hz",
+          true
+        ]
+      ],
+      "important": [
+        0,
+        1,
+        2
+      ],
+      "why": "Thermal sensitivity converts platform load changes into heater range and loop response requirements.",
+      "notes": [
+        "A heater directly redshifts the resonance. Reserve bias and downward power range to compensate a redshift caused by ambient heating, and check loop stability as well as bandwidth."
+      ]
+    },
+    "cs-wdm": {
+      "params": [
+        [
+          "Δf",
+          "Magnitude of small channel frequency spacing",
+          "Hz",
+          true
+        ],
+        [
+          "c",
+          "Speed of light in vacuum",
+          "m/s",
+          false
+        ],
+        [
+          "Δλ",
+          "Magnitude of small wavelength spacing",
+          "m",
+          true
+        ],
+        [
+          "λ",
+          "Vacuum wavelength around which the spacing is linearized",
+          "m",
+          true
+        ],
+        [
+          "BW_fiber",
+          "Aggregate bit rate carried by one fiber",
+          "Gb/s",
+          true
+        ],
+        [
+          "N_λ",
+          "Number of active wavelength channels",
+          "channels",
+          true
+        ],
+        [
+          "R_λ",
+          "Bit rate per channel",
+          "Gb/s per channel",
+          true
+        ],
+        [
+          "IL_total",
+          "Aggregate loss of the listed WDM and coupling elements",
+          "dB",
+          true
+        ],
+        [
+          "IL_mux",
+          "Multiplexer insertion loss for the lane wavelength",
+          "dB",
+          true
+        ],
+        [
+          "IL_coupler",
+          "Insertion loss of included fiber-to-chip coupling interface(s)",
+          "dB",
+          true
+        ],
+        [
+          "IL_demux",
+          "Demultiplexer insertion loss for the lane wavelength",
+          "dB",
+          true
+        ]
+      ],
+      "important": [
+        0,
+        2
+      ],
+      "why": "Frequency slot spacing and wavelength-specific losses constrain the channel plan and optical margin.",
+      "notes": [
+        "For signed changes, df/dλ = −c/λ². Convert both wavelength terms to meters when using c in m/s."
+      ]
+    },
+    "cs-rx": {
+      "params": [
+        [
+          "I_ph",
+          "Photodiode current generated by the selected optical quantity",
+          "A",
+          true
+        ],
+        [
+          "ℜ",
+          "Photodiode responsivity at the lane wavelength and bias",
+          "A/W",
+          true
+        ],
+        [
+          "P_in",
+          "Linear optical power incident on the photodiode",
+          "W",
+          true
+        ],
+        [
+          "V_out",
+          "Signal voltage generated by the TIA",
+          "V",
+          true
+        ],
+        [
+          "Z_TIA",
+          "Transimpedance gain over the relevant signal band",
+          "V/A (Ω)",
+          true
+        ],
+        [
+          "i²_n,th",
+          "Integrated input-referred mean-square resistor noise current",
+          "A²",
+          false
+        ],
+        [
+          "k",
+          "Boltzmann constant (1.380649 × 10⁻²³ J/K)",
+          "J/K",
+          false
+        ],
+        [
+          "T",
+          "Absolute resistor temperature",
+          "K",
+          false
+        ],
+        [
+          "B",
+          "Equivalent noise bandwidth",
+          "Hz",
+          true
+        ],
+        [
+          "R",
+          "Resistance of the modeled Johnson-noise source",
+          "Ω",
+          false
+        ],
+        [
+          "SNR",
+          "Electrical signal-to-noise power ratio at the receiver",
+          "dimensionless ratio",
+          true
+        ],
+        [
+          "i²_n",
+          "Input-referred mean-square current of each independent noise source",
+          "A²",
+          true
+        ]
+      ],
+      "important": [
+        0,
+        1,
+        3
+      ],
+      "why": "Responsivity, transimpedance and integrated noise determine receiver sensitivity and electrical interface levels.",
+      "notes": [
+        "Use signal current from the modulated part of P_in in the SNR numerator. Average optical power sets DC photocurrent and contributes to shot and RIN noise."
+      ]
+    },
+    "cs-lane": {
+      "params": [
+        [
+          "P_rx",
+          "Received absolute optical power at the selected detector plane",
+          "dBm",
+          true
+        ],
+        [
+          "P_laser",
+          "Absolute optical power at the start of the modeled path",
+          "dBm",
+          true
+        ],
+        [
+          "IL_i",
+          "Insertion loss of optical path element i, including split loss as applicable",
+          "dB",
+          true
+        ],
+        [
+          "E_bit,link",
+          "Electrical energy per transported bit of the link",
+          "pJ/bit",
+          true
+        ],
+        [
+          "P_i",
+          "Electrical power of link block i",
+          "W",
+          true
+        ],
+        [
+          "R",
+          "Transported bit rate on the chosen accounting basis",
+          "Tb/s",
+          true
+        ],
+        [
+          "BER_pre",
+          "Bit error fraction before FEC decoding",
+          "dimensionless fraction",
+          true
+        ],
+        [
+          "BER_post",
+          "Residual bit error fraction after FEC decoding",
+          "dimensionless fraction",
+          true
+        ],
+        [
+          "FEC",
+          "Selected code, interleaving and decoder configuration",
+          "configuration",
+          true
+        ]
+      ],
+      "important": [
+        0,
+        1,
+        2
+      ],
+      "why": "Receive power, energy per bit and FEC performance are the end-to-end lane requirements.",
+      "notes": [
+        "Pre-FEC BER alone does not specify post-FEC BER. Error bursts, interleaving and decoder behavior affect the number of uncorrectable codewords."
+      ]
+    },
+    "cs-budget": {
+      "params": [
+        [
+          "P (in W)",
+          "Linear absolute optical power at a specified reference plane",
+          "W",
+          false
+        ],
+        [
+          "1 mW",
+          "Absolute optical power reference for dBm",
+          "mW",
+          false
+        ],
+        [
+          "P (in dBm)",
+          "Logarithmic absolute optical power",
+          "dBm",
+          true
+        ],
+        [
+          "P_rx",
+          "Received optical power or OMA in the sensitivity metric",
+          "dBm",
+          true
+        ],
+        [
+          "P_laser",
+          "Absolute source optical power at the start of the modeled path",
+          "dBm",
+          true
+        ],
+        [
+          "IL_i",
+          "Insertion loss of optical element i at the lane wavelength",
+          "dB",
+          true
+        ],
+        [
+          "S_rx",
+          "Minimum required received power or OMA at the stated BER condition",
+          "dBm",
+          true
+        ],
+        [
+          "penalties",
+          "Incremental allocated power penalties absent from sensitivity or loss",
+          "dB",
+          true
+        ],
+        [
+          "Margin",
+          "Remaining optical headroom versus the sensitivity requirement",
+          "dB",
+          true
+        ]
+      ],
+      "important": [
+        1,
+        2
+      ],
+      "why": "The received power and sensitivity comparison determine whether the link closes at worst-case end-of-life corners.",
+      "notes": [
+        "Use matching OMA or average-power definitions for P_rx and S_rx. If P_laser is CW power and S_rx is OMA sensitivity, include the conversion to transmitted OMA before applying channel loss. Form P/1 mW in common units."
+      ]
+    },
+    "cs-power": {
+      "params": [
+        [
+          "E_bit",
+          "Electrical energy per bit of the optics boundary being compared",
+          "pJ/bit",
+          true
+        ],
+        [
+          "P",
+          "Electrical power on that boundary",
+          "W",
+          true
+        ],
+        [
+          "R",
+          "Transported bit rate on that boundary",
+          "Tb/s",
+          true
+        ],
+        [
+          "P_optics",
+          "Total electrical power assigned to switch optics",
+          "W",
+          true
+        ],
+        [
+          "N_ports",
+          "Number of active optical ports",
+          "ports",
+          true
+        ],
+        [
+          "R_port",
+          "Bit rate used per port, consistent with E_bit",
+          "Tb/s per port",
+          true
+        ],
+        [
+          "E_pluggable",
+          "Pluggable configuration electrical energy per bit",
+          "pJ/bit",
+          false
+        ],
+        [
+          "E_CPO",
+          "CPO configuration electrical energy per bit",
+          "pJ/bit",
+          true
+        ],
+        [
+          "ratio",
+          "Relative energy efficiency improvement at equal throughput",
+          "dimensionless ratio",
+          false
+        ]
+      ],
+      "important": [
+        0,
+        1
+      ],
+      "why": "A lane-level energy improvement translates into chassis input and cooling savings only on a consistent power and throughput basis.",
+      "notes": [
+        "Compare on the same accounting boundary, traffic/load state, directionality and gross or net bitrate basis."
+      ]
+    },
+    "cs-loops": {
+      "params": [
+        [
+          "u",
+          "PI output or actuator command",
+          "command units (e.g. heater mW)",
+          true
+        ],
+        [
+          "e",
+          "Signed setpoint tracking error",
+          "error units (e.g. wavelength nm)",
+          true
+        ],
+        [
+          "K_p",
+          "Proportional gain from error to command",
+          "command unit/error unit",
+          true
+        ],
+        [
+          "K_i",
+          "Integral gain from accumulated error to command",
+          "command unit/(error unit·s)",
+          true
+        ],
+        [
+          "t",
+          "Time variable in the integral",
+          "s",
+          false
+        ],
+        [
+          "f_s",
+          "Digital controller sample rate",
+          "Hz",
+          true
+        ],
+        [
+          "f_BW",
+          "Target loop bandwidth",
+          "Hz",
+          true
+        ],
+        [
+          "u_max",
+          "Maximum available actuator command",
+          "same units as u",
+          true
+        ],
+        [
+          "headroom",
+          "Remaining fraction of full-scale actuator range in the upward direction",
+          "dimensionless fraction",
+          true
+        ]
+      ],
+      "important": [
+        1,
+        2
+      ],
+      "why": "Sample cadence and usable actuator range constrain how much thermal or optical disturbance the controller can correct.",
+      "notes": [
+        "The 10× sampling relation is a rule of thumb. Check loop delay, phase margin, saturation and downward headroom separately."
+      ]
+    },
+    "cs-job": {
+      "params": [
+        [
+          "σ_total",
+          "Combined standard deviation for independent contributions",
+          "same unit as the budgeted metric",
+          true
+        ],
+        [
+          "σ_i",
+          "Standard deviation of contribution i referred to the budget output",
+          "same unit as σ_total",
+          true
+        ],
+        [
+          "Δ_i",
+          "Signed bound on deviation of contributor i",
+          "same unit as the budgeted metric",
+          true
+        ],
+        [
+          "worst case",
+          "Conservative sum of absolute deviations",
+          "same unit as Δ_i",
+          true
+        ],
+        [
+          "A",
+          "Steady-state availability of a repairable service",
+          "dimensionless fraction",
+          true
+        ],
+        [
+          "MTBF",
+          "Mean operating time between service failures",
+          "h",
+          true
+        ],
+        [
+          "MTTR",
+          "Mean time to restore service",
+          "h",
+          true
+        ],
+        [
+          "margin",
+          "Slack relative to the requirement",
+          "same unit as capability and requirement",
+          true
+        ],
+        [
+          "capability",
+          "Measured or guaranteed performance",
+          "metric units (e.g. dB, W)",
+          true
+        ],
+        [
+          "requirement",
+          "Required performance at the stated corner",
+          "same unit as capability",
+          true
+        ]
+      ],
+      "important": [
+        0,
+        2,
+        3
+      ],
+      "why": "Tolerance, availability and margin budgets turn component limits into verifiable system requirements.",
+      "notes": [
+        "Include covariance for correlated variations. Capability − requirement is positive slack for a minimum requirement; use requirement − capability for an upper limit."
+      ]
+    },
+    "apx-photonics": {
+      "params": [
+        [
+          "f",
+          "Optical carrier frequency",
+          "Hz",
+          false
+        ],
+        [
+          "c",
+          "Speed of light in vacuum",
+          "m/s",
+          false
+        ],
+        [
+          "λ",
+          "Vacuum wavelength",
+          "m",
+          false
+        ],
+        [
+          "E_ph",
+          "Energy per photon (convert J to eV as needed)",
+          "J",
+          false
+        ],
+        [
+          "h",
+          "Planck constant (6.62607015 × 10⁻³⁴ J·s)",
+          "J·s",
+          false
+        ],
+        [
+          "dB",
+          "Signed power ratio of P₂ to P₁",
+          "dB",
+          true
+        ],
+        [
+          "P₂, P₁",
+          "Compared optical power and reference power",
+          "W, or any common linear power unit",
+          true
+        ],
+        [
+          "n",
+          "Phase refractive index",
+          "dimensionless",
+          false
+        ],
+        [
+          "v",
+          "Light phase velocity in the medium",
+          "m/s",
+          false
+        ]
+      ],
+      "important": [
+        2
+      ],
+      "why": "Consistent dB signs let you add gains and subtract insertion losses in a budget.",
+      "notes": []
+    },
+    "apx-si": {
+      "params": [
+        [
+          "BER_NRZ",
+          "Binary error probability for the Gaussian eye model",
+          "dimensionless fraction",
+          true
+        ],
+        [
+          "Q",
+          "Vertical eye quality factor from level spacing and noise",
+          "dimensionless",
+          true
+        ],
+        [
+          "μ₁, μ₀",
+          "Mean high- and low-level sample amplitudes",
+          "V (or common current unit)",
+          true
+        ],
+        [
+          "σ₁, σ₀",
+          "RMS noise about each sampled level",
+          "same unit as μ₁ and μ₀",
+          true
+        ],
+        [
+          "544, 514",
+          "Total and information symbols per Reed–Solomon codeword",
+          "symbols/codeword",
+          true
+        ],
+        [
+          "15",
+          "Maximum correctable unknown-location symbol errors per KP4 codeword",
+          "symbols/codeword",
+          true
+        ],
+        [
+          "2.4 × 10⁻⁴",
+          "Illustrative pre-FEC bit error threshold under the assumed error statistics",
+          "dimensionless fraction",
+          true
+        ]
+      ],
+      "important": [
+        0,
+        2
+      ],
+      "why": "The eye quality model estimates uncoded errors, while codeword correction capacity constrains the practical FEC operating point.",
+      "notes": [
+        "The erfc relation assumes Gaussian noise and a threshold that equalizes normalized distances. It is an NRZ approximation. For KP4, each Reed–Solomon symbol is 10 bits, distinct from a PAM4 symbol."
+      ]
+    },
+    "apx-ppt": {
+      "params": [
+        [
+          "I",
+          "DC rail current",
+          "A",
+          true
+        ],
+        [
+          "P",
+          "Delivered electrical load power for I, or dissipated heat for T_j",
+          "W",
+          true
+        ],
+        [
+          "V",
+          "DC voltage at the load",
+          "V",
+          true
+        ],
+        [
+          "V_drop",
+          "Resistive voltage drop on the current path",
+          "V",
+          true
+        ],
+        [
+          "R",
+          "Effective resistance of that current path",
+          "Ω",
+          true
+        ],
+        [
+          "T_j",
+          "Semiconductor junction temperature",
+          "°C or K",
+          true
+        ],
+        [
+          "T_coolant",
+          "Coolant reference temperature",
+          "same unit as T_j",
+          true
+        ],
+        [
+          "θ",
+          "Thermal resistance of each element of the modeled series path",
+          "K/W",
+          true
+        ],
+        [
+          "ε",
+          "Free differential strain due to thermal expansion mismatch",
+          "dimensionless strain",
+          true
+        ],
+        [
+          "Δα",
+          "Difference between material coefficients of thermal expansion",
+          "K⁻¹",
+          true
+        ],
+        [
+          "ΔT",
+          "Temperature excursion relative to the reference state",
+          "K",
+          true
+        ]
+      ],
+      "important": [
+        1,
+        2,
+        3
+      ],
+      "why": "Voltage drop, junction temperature and thermal mismatch connect electrical and package design limits.",
+      "notes": [
+        "A sum of thermal resistances assumes the same heat flow through all elements. Constraint and geometry determine how mismatch strain becomes stress."
+      ]
+    },
+    "apx-rel": {
+      "params": [
+        [
+          "FIT",
+          "Failure intensity normalized to one billion device-hours",
+          "failures per 10⁹ device·h",
+          true
+        ],
+        [
+          "failures",
+          "Observed failure events for the stated mechanism or population",
+          "failures",
+          true
+        ],
+        [
+          "device-hours",
+          "Cumulative time at risk over the device population",
+          "device·h",
+          true
+        ],
+        [
+          "R(t)",
+          "Probability a device survives through time t",
+          "dimensionless fraction",
+          true
+        ],
+        [
+          "λ",
+          "Constant per-device failure hazard (FIT divided by 10⁹)",
+          "h⁻¹",
+          true
+        ],
+        [
+          "t",
+          "Operating time from the time origin",
+          "h",
+          true
+        ],
+        [
+          "AF",
+          "Failure-rate acceleration at stress relative to use",
+          "dimensionless ratio",
+          true
+        ],
+        [
+          "E_a",
+          "Activation energy for the modeled failure mechanism",
+          "eV",
+          true
+        ],
+        [
+          "k",
+          "Boltzmann constant (8.617333262 × 10⁻⁵ eV/K)",
+          "eV/K",
+          false
+        ],
+        [
+          "T_use",
+          "Absolute device temperature in use",
+          "K",
+          true
+        ],
+        [
+          "T_stress",
+          "Absolute device temperature in the accelerated test",
+          "K",
+          true
+        ]
+      ],
+      "important": [
+        0,
+        2
+      ],
+      "why": "FIT normalizes reliability exposure and Arrhenius acceleration relates a mechanism-specific stress test to the use condition.",
+      "notes": [
+        "Calculate FIT as 10⁹ × failures / device-hours with hours as the time unit. The exponential survival model assumes a constant hazard. Arrhenius extrapolation assumes the same thermally activated mechanism at both temperatures."
+      ]
+    },
+    "apx-cheat": {
+      "params": [
+        [
+          "P (optical)",
+          "Linear absolute optical power for logarithmic conversion",
+          "W",
+          true
+        ],
+        [
+          "P(dBm)",
+          "Absolute optical power relative to 1 mW",
+          "dBm",
+          true
+        ],
+        [
+          "1 mW",
+          "Optical reference power",
+          "mW",
+          false
+        ],
+        [
+          "E_bit",
+          "Electrical energy per bit",
+          "pJ/bit",
+          true
+        ],
+        [
+          "P (electrical or thermal)",
+          "Electrical input for energy accounting, or dissipated heat for T_j",
+          "W",
+          true
+        ],
+        [
+          "R",
+          "Transported bit rate on the energy-accounting boundary",
+          "Tb/s",
+          true
+        ],
+        [
+          "T_j",
+          "Semiconductor junction temperature",
+          "°C or K",
+          true
+        ],
+        [
+          "T_c",
+          "Thermal reference temperature at the case or coolant node used for θ",
+          "same unit as T_j",
+          true
+        ],
+        [
+          "θ",
+          "Thermal resistance from junction to the selected reference node",
+          "K/W",
+          true
+        ],
+        [
+          "R_b",
+          "Raw line bit rate",
+          "Gb/s",
+          true
+        ],
+        [
+          "R_s",
+          "Symbol rate",
+          "GBd",
+          true
+        ],
+        [
+          "M",
+          "Number of modulation levels",
+          "dimensionless count",
+          true
+        ],
+        [
+          "log₂ M",
+          "Bits conveyed per symbol",
+          "bits/symbol",
+          true
+        ]
+      ],
+      "important": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "why": "These conversions link optical power, energy, thermal limits and SerDes line rate to the engineering budgets.",
+      "notes": []
+    }
+  },
+  "sipho-course": {
+    "sp-why": {
+      "params": [
+        [
+          "Loss_Cu",
+          "Copper interconnect insertion loss at the selected frequency",
+          "dB",
+          true
+        ],
+        [
+          "f",
+          "Electrical frequency",
+          "Hz",
+          true
+        ],
+        [
+          "Loss_fiber",
+          "Fiber propagation loss at the selected wavelength",
+          "dB",
+          true
+        ],
+        [
+          "α",
+          "Fiber attenuation coefficient (about 0.33 dB/km at 1310 nm in the example)",
+          "dB/km",
+          true
+        ],
+        [
+          "L",
+          "Fiber length",
+          "km",
+          true
+        ],
+        [
+          "dB",
+          "Positive power loss for P_out < P_in",
+          "dB",
+          false
+        ],
+        [
+          "P_in, P_out",
+          "Input and output linear powers at the loss reference planes",
+          "W, or any common linear power unit",
+          true
+        ]
+      ],
+      "important": [
+        0,
+        1
+      ],
+      "why": "Channel loss becomes a frequency and distance constraint in copper, while fiber propagation sets the reach budget.",
+      "notes": [
+        "Use Loss_Cu/L ≈ a√f + b f for a trace of length L. With L in cm, a is in dB/(cm·√Hz) and b in dB/(cm·Hz). The two frequency terms require separate coefficients."
+      ]
+    },
+    "sp-wg": {
+      "params": [
+        [
+          "θ_c",
+          "Critical incidence angle from the normal at the core–cladding interface",
+          "degrees or radians",
+          false
+        ],
+        [
+          "n_clad, n_core",
+          "Phase refractive indices of the cladding and core",
+          "dimensionless",
+          false
+        ],
+        [
+          "λ_eff",
+          "Phase wavelength along the guided mode",
+          "nm",
+          false
+        ],
+        [
+          "λ",
+          "Vacuum optical wavelength near the resonance",
+          "nm",
+          true
+        ],
+        [
+          "n_eff",
+          "Effective phase index of the guided mode",
+          "dimensionless",
+          true
+        ],
+        [
+          "Δλ_res",
+          "Thermally induced shift in resonance wavelength",
+          "nm",
+          true
+        ],
+        [
+          "dn/dT",
+          "Thermo-optic coefficient of the effective mode index at fixed wavelength",
+          "K⁻¹",
+          true
+        ],
+        [
+          "ΔT",
+          "Temperature change of the waveguide",
+          "K",
+          true
+        ],
+        [
+          "n_g",
+          "Group index of the guided mode",
+          "dimensionless",
+          true
+        ]
+      ],
+      "important": [
+        2
+      ],
+      "why": "Small temperature excursions translate to detuning that the system controller must track.",
+      "notes": [
+        "The shift formula uses ∂n_eff/∂T, which depends on mode confinement. If expansion matters, add λ n_eff α_L ΔT/n_g, where α_L is the path-length expansion coefficient in K⁻¹. The cited 0.07–0.1 nm/K is a drift slope."
+      ]
+    },
+    "sp-passive": {
+      "params": [
+        [
+          "φ",
+          "Accumulated optical phase along one path",
+          "rad",
+          false
+        ],
+        [
+          "n_eff",
+          "Effective phase index of that guided mode",
+          "dimensionless",
+          false
+        ],
+        [
+          "L",
+          "Propagation length for phase, or circumference for ring FSR",
+          "nm",
+          true
+        ],
+        [
+          "λ",
+          "Vacuum optical wavelength",
+          "nm",
+          true
+        ],
+        [
+          "P_in",
+          "Optical power entering the MZI",
+          "W",
+          false
+        ],
+        [
+          "P_out",
+          "Optical power exiting the selected MZI port",
+          "W",
+          false
+        ],
+        [
+          "Δφ",
+          "Phase difference between the MZI arms",
+          "rad",
+          false
+        ],
+        [
+          "m",
+          "Integer round-trip resonance order",
+          "dimensionless integer",
+          false
+        ],
+        [
+          "L_ring",
+          "Ring waveguide circumference",
+          "nm",
+          true
+        ],
+        [
+          "FSR",
+          "Local wavelength interval between adjacent ring resonances",
+          "nm",
+          true
+        ],
+        [
+          "n_g",
+          "Group index of the ring mode",
+          "dimensionless",
+          true
+        ]
+      ],
+      "important": [
+        3
+      ],
+      "why": "The ring free spectral range constrains placement of WDM channels and unwanted resonances.",
+      "notes": [
+        "The MZI cosine-squared relation is for ideal balanced couplers, equal arm loss and the constructive output port. FSR is local near λ."
+      ]
+    },
+    "sp-coupling": {
+      "params": [
+        [
+          "η",
+          "Fraction of incident power coupled into the desired mode",
+          "dimensionless fraction",
+          true
+        ],
+        [
+          "w₁, w₂",
+          "Gaussian mode radii (1/e field or 1/e² intensity) at the interface",
+          "µm",
+          true
+        ],
+        [
+          "d",
+          "Lateral displacement of the two mode centers",
+          "µm",
+          true
+        ],
+        [
+          "Loss",
+          "Coupling insertion loss from mode overlap",
+          "dB",
+          true
+        ],
+        [
+          "θ",
+          "First-order grating radiation angle from the surface normal",
+          "rad or degrees",
+          false
+        ],
+        [
+          "n_eff",
+          "Effective phase index of the grating mode",
+          "dimensionless",
+          false
+        ],
+        [
+          "λ",
+          "Vacuum optical wavelength",
+          "µm",
+          false
+        ],
+        [
+          "Λ",
+          "Grating period",
+          "µm",
+          false
+        ]
+      ],
+      "important": [
+        0,
+        1
+      ],
+      "why": "Mode size and alignment tolerance set how much fiber attachment consumes of the optical budget.",
+      "notes": [
+        "The Gaussian overlap neglects reflection, angle and longitudinal separation. The grating equation as written assumes a radiation medium with index 1. Otherwise use n_out sin θ = n_eff − λ/Λ."
+      ]
+    },
+    "sp-mod": {
+      "params": [
+        [
+          "Δφ",
+          "Drive-induced optical phase shift",
+          "rad",
+          false
+        ],
+        [
+          "Δn",
+          "Change in effective phase index along the active waveguide",
+          "dimensionless",
+          false
+        ],
+        [
+          "L",
+          "Active phase-shifter length",
+          "m or cm, consistent within a formula",
+          false
+        ],
+        [
+          "λ",
+          "Vacuum wavelength",
+          "same unit as L",
+          false
+        ],
+        [
+          "V_π",
+          "Voltage change required to produce a π phase shift",
+          "V",
+          false
+        ],
+        [
+          "V_πL",
+          "Half-wave voltage–length product",
+          "V·cm if L is in cm",
+          false
+        ],
+        [
+          "ER",
+          "Optical power extinction ratio",
+          "dB",
+          true
+        ],
+        [
+          "P₁, P₀",
+          "High and low optical level powers",
+          "W",
+          true
+        ],
+        [
+          "E_bit",
+          "Dynamic capacitive drive energy per data bit in the binary model",
+          "J/bit",
+          true
+        ],
+        [
+          "C",
+          "Modulator plus parasitic capacitance switched by the driver",
+          "F",
+          true
+        ],
+        [
+          "V",
+          "Switching voltage swing across the capacitance",
+          "V",
+          true
+        ]
+      ],
+      "important": [
+        2,
+        3
+      ],
+      "why": "Extinction and capacitive switching energy are central to optical margin and engine power.",
+      "notes": [
+        "The ¼ coefficient assumes equiprobable independent binary bits and conventional capacitive charging. PAM4 energy per bit depends on level spacing, transitions and driver topology."
+      ]
+    },
+    "sp-det": {
+      "params": [
+        [
+          "I_ph",
+          "Generated photodiode current",
+          "A",
+          true
+        ],
+        [
+          "R",
+          "Photodiode responsivity",
+          "A/W",
+          true
+        ],
+        [
+          "P_opt",
+          "Linear optical power incident on the active detector",
+          "W",
+          true
+        ],
+        [
+          "η",
+          "External quantum efficiency in collected electrons per incident photon",
+          "dimensionless fraction",
+          false
+        ],
+        [
+          "q",
+          "Elementary charge (1.602176634 × 10⁻¹⁹ C)",
+          "C",
+          false
+        ],
+        [
+          "λ",
+          "Vacuum optical wavelength (m in the exact formula)",
+          "m or µm as indicated",
+          false
+        ],
+        [
+          "h",
+          "Planck constant (6.62607015 × 10⁻³⁴ J·s)",
+          "J·s",
+          false
+        ],
+        [
+          "c",
+          "Speed of light in vacuum",
+          "m/s",
+          false
+        ],
+        [
+          "1.24",
+          "Rounded value of hc/q for wavelength in µm",
+          "V·µm",
+          false
+        ],
+        [
+          "f_3dB",
+          "Electrical −3 dB bandwidth of the first-order RC model",
+          "Hz",
+          true
+        ],
+        [
+          "R_L",
+          "Effective resistance seen by the capacitance in the RC model",
+          "Ω",
+          true
+        ],
+        [
+          "C",
+          "Total capacitance at the detector/TIA input node",
+          "F",
+          true
+        ],
+        [
+          "SNR",
+          "Ratio of signal to combined mean-square current noise",
+          "dimensionless ratio",
+          true
+        ],
+        [
+          "I_sig",
+          "Input-referred RMS signal current amplitude",
+          "A",
+          true
+        ],
+        [
+          "i_th, i_shot, i_RIN",
+          "Integrated RMS thermal, shot and relative-intensity-noise currents",
+          "A RMS",
+          true
+        ]
+      ],
+      "important": [
+        0,
+        2,
+        3
+      ],
+      "why": "Responsivity, input parasitics and noise govern sensitivity and available receive bandwidth.",
+      "notes": [
+        "Use common reference planes and bandwidth for the noise terms. The RC estimate assumes a single pole and does not capture TIA feedback, parasitics or detector transit time."
+      ]
+    },
+    "sp-laser": {
+      "params": [
+        [
+          "P_out, P_opt",
+          "Optical power emitted at the stated laser measurement plane",
+          "W",
+          true
+        ],
+        [
+          "η_d",
+          "Differential external quantum efficiency above threshold",
+          "dimensionless fraction",
+          false
+        ],
+        [
+          "h",
+          "Planck constant",
+          "J·s",
+          false
+        ],
+        [
+          "ν",
+          "Optical emission frequency",
+          "Hz",
+          false
+        ],
+        [
+          "q",
+          "Elementary charge",
+          "C",
+          false
+        ],
+        [
+          "hν/q",
+          "Energy per emitted photon divided by elementary charge",
+          "V (W/A)",
+          false
+        ],
+        [
+          "I",
+          "Diode drive current",
+          "A",
+          true
+        ],
+        [
+          "I_th(T)",
+          "Threshold current at the diode temperature T",
+          "A",
+          true
+        ],
+        [
+          "I₀",
+          "Fitted threshold-current prefactor for the chosen temperature origin",
+          "A",
+          false
+        ],
+        [
+          "T",
+          "Diode temperature on the fit's temperature scale",
+          "K",
+          true
+        ],
+        [
+          "T₀",
+          "Characteristic temperature parameter of threshold-current dependence",
+          "K",
+          true
+        ],
+        [
+          "λ_B",
+          "First-order Bragg wavelength of the DFB grating",
+          "nm",
+          false
+        ],
+        [
+          "n_eff",
+          "Effective phase index of the grating-guided mode",
+          "dimensionless",
+          false
+        ],
+        [
+          "Λ",
+          "DFB grating pitch",
+          "nm",
+          false
+        ],
+        [
+          "η_WPE",
+          "Laser optical output divided by diode electrical input",
+          "dimensionless fraction",
+          true
+        ],
+        [
+          "V",
+          "Diode voltage at the operating current",
+          "V",
+          true
+        ]
+      ],
+      "important": [
+        1,
+        3
+      ],
+      "why": "Laser threshold growth and efficiency set available ELS power and electrical headroom over temperature.",
+      "notes": [
+        "η_d hν/q is slope efficiency in W/A. I_th is an empirical law normally fitted over a limited temperature range. For ELS module efficiency, use electrical input at the module boundary."
+      ]
+    },
+    "sp-pdk": {
+      "params": [
+        [
+          "Δλ",
+          "Resonance shift due to fabrication or shift required from the heater",
+          "nm",
+          true
+        ],
+        [
+          "∂λ/∂w",
+          "Local sensitivity of resonance wavelength to fabricated waveguide width",
+          "nm/nm",
+          true
+        ],
+        [
+          "Δw",
+          "Deviation from nominal waveguide width",
+          "nm",
+          true
+        ],
+        [
+          "P_tune",
+          "Incremental heater power to achieve the required wavelength correction",
+          "mW",
+          true
+        ],
+        [
+          "tuning efficiency",
+          "Local resonance shift per heater power",
+          "nm/mW",
+          true
+        ],
+        [
+          "Yield",
+          "Rolled fraction passing all process steps",
+          "dimensionless fraction",
+          false
+        ],
+        [
+          "yield_i",
+          "Fraction passing step i among units that reach it",
+          "dimensionless fraction",
+          false
+        ]
+      ],
+      "important": [
+        0,
+        1
+      ],
+      "why": "Process variation translates directly to heater range, energy and remaining tuning headroom.",
+      "notes": [
+        "Use the sign and available heater bias range when compensating fabrication shifts. The wavelength sensitivity is process and geometry dependent."
+      ]
+    },
+    "fo-fiber": {
+      "params": [
+        [
+          "NA",
+          "Numerical aperture of an ideal step-index fiber",
+          "dimensionless",
+          false
+        ],
+        [
+          "n_core, n_clad",
+          "Fiber core and cladding phase refractive indices",
+          "dimensionless",
+          false
+        ],
+        [
+          "V",
+          "Normalized optical frequency of the step-index fiber",
+          "dimensionless",
+          false
+        ],
+        [
+          "a",
+          "Core radius",
+          "µm",
+          false
+        ],
+        [
+          "λ",
+          "Vacuum wavelength in the normalized-frequency expression",
+          "µm",
+          false
+        ],
+        [
+          "λ_c",
+          "Mode cutoff wavelength from the ideal step-index model",
+          "µm",
+          false
+        ],
+        [
+          "2.405",
+          "First higher-order mode cutoff in normalized frequency",
+          "dimensionless",
+          false
+        ]
+      ],
+      "important": [],
+      "notes": [
+        "The simple cutoff assumes a circular step-index fiber. Use the qualified cable cutoff specification for a real fiber plant."
+      ]
+    },
+    "fo-loss": {
+      "params": [
+        [
+          "α_R",
+          "Rayleigh scattering contribution to fiber attenuation",
+          "dB/km",
+          false
+        ],
+        [
+          "λ",
+          "Vacuum optical operating wavelength",
+          "nm",
+          true
+        ],
+        [
+          "D(λ), |D|",
+          "Chromatic dispersion and its magnitude at wavelength λ",
+          "ps/(nm·km)",
+          true
+        ],
+        [
+          "S₀",
+          "Dispersion slope at the zero-dispersion wavelength",
+          "ps/(nm²·km)",
+          false
+        ],
+        [
+          "λ₀",
+          "Zero-dispersion wavelength of the fiber",
+          "nm",
+          true
+        ],
+        [
+          "Δτ",
+          "Approximate differential delay across the optical spectrum",
+          "ps",
+          true
+        ],
+        [
+          "L",
+          "Length of the dispersive fiber span",
+          "km",
+          true
+        ],
+        [
+          "Δλ",
+          "Optical spectral width over which the delay spread is estimated",
+          "nm",
+          true
+        ],
+        [
+          "UI",
+          "One symbol period or unit interval",
+          "ps",
+          true
+        ],
+        [
+          "baud rate",
+          "Signal symbol rate",
+          "GBd (use Bd for reciprocal in s)",
+          true
+        ]
+      ],
+      "important": [
+        2,
+        3
+      ],
+      "why": "Comparing dispersion-induced delay to the symbol period shows how reach and spectrum width can close the eye.",
+      "notes": [
+        "The spread estimate uses a local linear dispersion approximation. Near λ₀ or with significant modulation chirp, include higher-order dispersion or model the waveform. UI in ps is 1000 divided by symbol rate in GBd."
+      ]
+    },
+    "fo-connect": {
+      "params": [
+        [
+          "RL",
+          "Positive optical return loss at the measured interface",
+          "dB",
+          true
+        ],
+        [
+          "P_refl, P_in",
+          "Reflected and incident powers at that interface",
+          "W, or any common linear power unit",
+          true
+        ],
+        [
+          "R",
+          "Normal-incidence Fresnel power reflectance of a single interface",
+          "dimensionless fraction",
+          false
+        ],
+        [
+          "n₁, n₂",
+          "Phase refractive indices on the two sides of the interface",
+          "dimensionless",
+          false
+        ],
+        [
+          "IL_total",
+          "Total forward connector insertion loss in the link",
+          "dB",
+          true
+        ],
+        [
+          "IL_connector",
+          "Insertion loss of each mated connector pair",
+          "dB per pair",
+          true
+        ]
+      ],
+      "important": [
+        0,
+        2
+      ],
+      "why": "Connector reflections and forward loss create separate constraints on the source and the available receive margin.",
+      "notes": [
+        "A reflectance of −14.7 dB corresponds to a positive return loss of 14.7 dB. The Fresnel formula assumes real indices and normal incidence."
+      ]
+    },
+    "fo-cabling": {
+      "params": [
+        [
+          "N_links",
+          "Leaf-level connections at the chosen per-link rate",
+          "links",
+          true
+        ],
+        [
+          "N_GPU",
+          "Number of GPUs requiring network attachment",
+          "GPUs",
+          true
+        ],
+        [
+          "BW_GPU",
+          "Network bandwidth provisioned per GPU",
+          "Gb/s per GPU",
+          true
+        ],
+        [
+          "BW_lane",
+          "Usable rate of the lane or link being counted",
+          "Gb/s per link",
+          true
+        ],
+        [
+          "N_fibers",
+          "Total strand count modeled across host and fabric stages",
+          "fiber strands",
+          true
+        ],
+        [
+          "2",
+          "Separate transmit and receive strands per counted duplex link",
+          "strands/link",
+          false
+        ],
+        [
+          "tiers",
+          "Number of additional inter-switch stages in the simplified count",
+          "dimensionless count",
+          false
+        ],
+        [
+          "Bend radius",
+          "Inside bend radius of the cable routing",
+          "mm",
+          true
+        ],
+        [
+          "cable diameter",
+          "Specified cable outer diameter",
+          "mm",
+          true
+        ]
+      ],
+      "important": [
+        0,
+        2
+      ],
+      "why": "Link capacity and bend limits govern front-panel count, cable density and routing space.",
+      "notes": [
+        "Sum actual duplex links stage by stage and account for oversubscription, WDM and breakout. The displayed fiber estimate assumes two strands per link and equal link counts in all stages. Use manufacturer-specific bend limits under installation and service loads."
+      ]
+    },
+    "fo-wdm": {
+      "params": [
+        [
+          "Δf",
+          "Magnitude of local optical channel frequency spacing",
+          "Hz",
+          true
+        ],
+        [
+          "c",
+          "Speed of light in vacuum",
+          "m/s",
+          false
+        ],
+        [
+          "Δλ",
+          "Magnitude of small wavelength spacing",
+          "m",
+          true
+        ],
+        [
+          "λ",
+          "Vacuum wavelength near the center of the channels",
+          "m",
+          true
+        ],
+        [
+          "bit rate",
+          "Raw line rate on one wavelength",
+          "Gb/s",
+          true
+        ],
+        [
+          "baud",
+          "Symbol rate on one wavelength",
+          "GBd",
+          true
+        ],
+        [
+          "bits/symbol",
+          "Information carried per uncoded modulation symbol (2 for PAM4)",
+          "bits/symbol",
+          true
+        ],
+        [
+          "Capacity",
+          "Sum of bit rates on the active wavelength channels",
+          "Gb/s",
+          true
+        ],
+        [
+          "N_λ",
+          "Number of active wavelength channels",
+          "channels",
+          true
+        ],
+        [
+          "rate per λ",
+          "Bit rate allocated per channel, with a consistent raw or net basis",
+          "Gb/s per channel",
+          true
+        ]
+      ],
+      "important": [
+        0,
+        1,
+        2
+      ],
+      "why": "Wavelength placement and lane symbol rate determine how much data fits on a fiber within the optical and electrical bandwidth limits.",
+      "notes": [
+        "For signed shifts, df/dλ = −c/λ². Use a common raw or net bit-rate basis across channels."
+      ]
+    },
+    "sp-budget": {
+      "params": [
+        [
+          "Budget",
+          "Permissible optical attenuation before allocated penalties",
+          "dB",
+          true
+        ],
+        [
+          "P_tx",
+          "Launched average optical power or launched OMA at the transmit reference plane",
+          "dBm",
+          true
+        ],
+        [
+          "S_rx",
+          "Minimum receive power or OMA at the specified BER condition",
+          "dBm",
+          true
+        ],
+        [
+          "Loss",
+          "Total channel attenuation and additional allocated penalties",
+          "dB",
+          true
+        ],
+        [
+          "α",
+          "Fiber attenuation coefficient at the lane wavelength",
+          "dB/km",
+          true
+        ],
+        [
+          "L",
+          "Fiber span length",
+          "km",
+          true
+        ],
+        [
+          "N_c",
+          "Number of mated connector pairs on the path",
+          "pairs",
+          true
+        ],
+        [
+          "L_c",
+          "Insertion loss allocated to each pair",
+          "dB per pair",
+          true
+        ],
+        [
+          "penalties",
+          "Additional allocated power penalties absent from sensitivity or loss",
+          "dB",
+          true
+        ],
+        [
+          "Margin",
+          "Headroom after modeled channel attenuation and penalties",
+          "dB",
+          true
+        ],
+        [
+          "P",
+          "Linear optical power for the logarithmic conversion",
+          "W",
+          false
+        ],
+        [
+          "1 mW",
+          "Absolute reference for dBm",
+          "mW",
+          false
+        ],
+        [
+          "P[dBm]",
+          "Absolute optical power relative to 1 mW",
+          "dBm",
+          false
+        ]
+      ],
+      "important": [
+        0,
+        1,
+        2
+      ],
+      "why": "The budget determines whether the weakest lane closes over coupler, fiber, connector and end-of-life variations.",
+      "notes": [
+        "Transmit and receive terms must use the same metric, e.g. OMAouter or average optical power, and the specified reference planes. The guardband depends on the link specification and validated corners."
+      ]
+    },
+    "sp-system": {
+      "params": [
+        [
+          "E_bit",
+          "Electrical energy per bit for the chosen optics boundary",
+          "pJ/bit",
+          true
+        ],
+        [
+          "P",
+          "Electrical power measured inside that boundary",
+          "W",
+          true
+        ],
+        [
+          "data rate",
+          "Transported bit rate on the same boundary",
+          "Tb/s",
+          true
+        ],
+        [
+          "Shoreline density",
+          "Usable I/O bandwidth per unit of available die edge",
+          "Tb/(s·mm)",
+          true
+        ],
+        [
+          "BW",
+          "Data bandwidth that crosses the chosen edge",
+          "Tb/s",
+          true
+        ],
+        [
+          "edge length",
+          "Available chip edge allocated to the interfaces",
+          "mm",
+          true
+        ],
+        [
+          "P_switch optics",
+          "Total optics electrical power for the switch",
+          "W",
+          true
+        ],
+        [
+          "total BW",
+          "Aggregate switch bit rate used for optics energy accounting",
+          "Tb/s",
+          true
+        ]
+      ],
+      "important": [
+        0,
+        1,
+        2
+      ],
+      "why": "Energy and shoreline density bound chassis cooling and aggregate package bandwidth.",
+      "notes": [
+        "Use a consistent one-way or two-way bandwidth basis, and declare what is included in the optics power boundary."
+      ]
+    },
+    "sp-test": {
+      "params": [
+        [
+          "BER",
+          "Observed bit error fraction at the pre- or post-FEC measurement point",
+          "dimensionless fraction",
+          true
+        ],
+        [
+          "errors",
+          "Count of errored bits at the specified measurement point",
+          "bit errors",
+          true
+        ],
+        [
+          "bits",
+          "Count of bits assessed at that point",
+          "bits",
+          true
+        ],
+        [
+          "OMA",
+          "Difference between high and low optical powers (outer levels for PAM4)",
+          "W",
+          true
+        ],
+        [
+          "P₁, P₀",
+          "High and low sampled linear optical powers",
+          "W",
+          true
+        ],
+        [
+          "z",
+          "Distance to a reflection or scattering event along the fiber",
+          "m",
+          false
+        ],
+        [
+          "c",
+          "Speed of light in vacuum",
+          "m/s",
+          false
+        ],
+        [
+          "t",
+          "OTDR optical round-trip delay to the event",
+          "s",
+          false
+        ],
+        [
+          "n_g",
+          "Group refractive index of the fiber mode",
+          "dimensionless",
+          false
+        ]
+      ],
+      "important": [
+        0,
+        1
+      ],
+      "why": "BER and OMA quantify lane quality during integration, production and field diagnosis.",
+      "notes": [
+        "Subtract linear powers to get OMA, then convert the result to dBm if needed. Zero observed errors gives an exposure-based upper bound on BER."
+      ]
+    },
+    "apx-formulas": {
+      "params": [
+        [
+          "E",
+          "Energy per photon",
+          "J",
+          false
+        ],
+        [
+          "h",
+          "Planck constant",
+          "J·s",
+          false
+        ],
+        [
+          "c",
+          "Speed of light in vacuum",
+          "m/s",
+          false
+        ],
+        [
+          "λ",
+          "Vacuum optical wavelength",
+          "m",
+          false
+        ],
+        [
+          "dBm",
+          "Absolute optical power expressed relative to 1 mW",
+          "dBm",
+          false
+        ],
+        [
+          "P",
+          "Linear absolute optical power",
+          "W",
+          false
+        ],
+        [
+          "1 mW",
+          "Reference optical power for dBm",
+          "mW",
+          false
+        ],
+        [
+          "Margin",
+          "Optical headroom at the specified link condition",
+          "dB",
+          true
+        ],
+        [
+          "P_tx",
+          "Transmitted average optical power or OMA at the launch plane",
+          "dBm",
+          true
+        ],
+        [
+          "S_rx",
+          "Required receive power in the same metric as P_tx",
+          "dBm",
+          true
+        ],
+        [
+          "losses",
+          "Total channel losses and included penalties",
+          "dB",
+          true
+        ]
+      ],
+      "important": [
+        2
+      ],
+      "why": "The end-to-end margin is the direct check against the specified receive limit.",
+      "notes": []
+    },
+    "apx-standards": {
+      "params": [
+        [
+          "IL_max(DR), IL_max(FR)",
+          "Illustrative maximum channel insertion loss for DR or FR optical PMDs",
+          "dB",
+          true
+        ],
+        [
+          "RL_APC",
+          "Return loss of an angled physical-contact connector",
+          "dB",
+          true
+        ],
+        [
+          "FIT",
+          "Failure intensity normalized to a billion device-hours",
+          "failures per 10⁹ device·h",
+          true
+        ],
+        [
+          "failures",
+          "Events counted within the specified population and conditions",
+          "failures",
+          true
+        ],
+        [
+          "device-hours",
+          "Cumulative exposure of devices included in the failure estimate",
+          "device·h",
+          true
+        ]
+      ],
+      "important": [
+        0,
+        1,
+        2
+      ],
+      "why": "Loss allocations and normalized reliability metrics let the system team qualify optical and connector interfaces.",
+      "notes": [
+        "DR/FR channel loss and connector limits are illustrative. Use the applicable PMD, wavelength, reference planes and connector specification. Calculate FIT as 10⁹ × failures / device-hours."
+      ]
+    },
+    "apx-bands": {
+      "params": [
+        [
+          "f",
+          "Optical carrier frequency, or the DWDM nominal frequency",
+          "Hz (THz on the grid)",
+          true
+        ],
+        [
+          "c",
+          "Speed of light in vacuum",
+          "m/s",
+          false
+        ],
+        [
+          "λ",
+          "Vacuum optical carrier wavelength",
+          "m (nm for band labels)",
+          true
+        ],
+        [
+          "CWDM spacing",
+          "Separation between nominal CWDM channel wavelengths",
+          "nm",
+          true
+        ],
+        [
+          "193.1 THz",
+          "Reference frequency of the ITU DWDM grid",
+          "THz",
+          false
+        ],
+        [
+          "n",
+          "Signed integer frequency slot index",
+          "dimensionless integer",
+          false
+        ],
+        [
+          "50/100 GHz",
+          "Selected DWDM grid interval (either 50 GHz or 100 GHz)",
+          "GHz",
+          true
+        ]
+      ],
+      "important": [
+        1,
+        2
+      ],
+      "why": "A wavelength grid defines interoperable center frequencies and must be matched by lasers and filters.",
+      "notes": [
+        "Convert GHz to THz before adding the DWDM offset to 193.1 THz. CPO engines may use a different channel plan, so check the implementation agreement."
+      ]
+    },
+    "apx-materials": {
+      "params": [
+        [
+          "n_Si, n_SiO₂",
+          "Approximate real phase refractive indices of silicon and silica in the near infrared",
+          "dimensionless",
+          false
+        ],
+        [
+          "λ_g",
+          "Vacuum wavelength of photons at the selected bandgap energy",
+          "µm",
+          false
+        ],
+        [
+          "E_g",
+          "Selected optical bandgap energy (e.g. direct transition)",
+          "eV",
+          false
+        ],
+        [
+          "1.24",
+          "Rounded value of hc expressed in compatible photon energy and wavelength units",
+          "eV·µm",
+          false
+        ],
+        [
+          "Δn",
+          "Thermally induced phase refractive index change",
+          "dimensionless",
+          true
+        ],
+        [
+          "dn/dT",
+          "Material or effective-mode thermo-optic coefficient at fixed wavelength",
+          "K⁻¹",
+          true
+        ],
+        [
+          "ΔT",
+          "Local material temperature change",
+          "K",
+          true
+        ]
+      ],
+      "important": [
+        2
+      ],
+      "why": "The thermo-optic coefficient is an input to allowable operating temperature and ring-lock range.",
+      "notes": [
+        "λ_g ≈ (1.24 eV·µm)/E_g. The Ge ~1.6 µm example refers to the direct transition. Absorption is wavelength- and temperature-dependent and the indirect edge is different."
+      ]
+    }
+  },
+  "optics-mfg": {
+    "om-flow": {
+      "params": [
+        [
+          "Y_line",
+          "Fraction of starts that pass all manufacturing stages",
+          "dimensionless fraction",
+          true
+        ],
+        [
+          "Y_step",
+          "Fraction passing one stage among units entering it",
+          "dimensionless fraction",
+          true
+        ],
+        [
+          "WIP",
+          "Average work in process across the defined line",
+          "units",
+          false
+        ],
+        [
+          "throughput",
+          "Average exit rate across the same population boundary as WIP",
+          "units/h",
+          false
+        ],
+        [
+          "cycle time",
+          "Average elapsed time per unit from entry to exit",
+          "h",
+          false
+        ],
+        [
+          "cost per good unit",
+          "Expected total manufacturing cost allocated to each passing output",
+          "currency/good unit",
+          false
+        ],
+        [
+          "cost",
+          "Expected cost contribution of each stage per original input unit",
+          "currency/input unit",
+          false
+        ]
+      ],
+      "important": [
+        0
+      ],
+      "why": "Accumulated losses across the flow determine ramp capacity and how many qualified switches ship.",
+      "notes": [
+        "Weight incremental stage cost by the fraction of starts that reach that stage unless the costs already use the original input basis. Little's law uses stable averages and the same system boundary for all terms."
+      ]
+    },
+    "om-fab": {
+      "params": [
+        [
+          "Y",
+          "Probability of a die with no modeled yield-killing defects",
+          "dimensionless fraction",
+          false
+        ],
+        [
+          "D₀",
+          "Areal density of yield-killing defects",
+          "defects/cm²",
+          false
+        ],
+        [
+          "A",
+          "Die area or effective critical area in the defect model",
+          "cm²",
+          false
+        ],
+        [
+          "IL_wg",
+          "Waveguide propagation insertion loss",
+          "dB",
+          true
+        ],
+        [
+          "α",
+          "Waveguide propagation attenuation coefficient",
+          "dB/cm",
+          true
+        ],
+        [
+          "L",
+          "Length of the guided optical path",
+          "cm",
+          true
+        ],
+        [
+          "Δn_eff",
+          "Deviation in effective phase index from nominal",
+          "dimensionless",
+          true
+        ],
+        [
+          "Δw, Δh",
+          "Fabricated width and thickness error relative to nominal",
+          "nm",
+          true
+        ]
+      ],
+      "important": [
+        1,
+        2
+      ],
+      "why": "Propagation loss and geometry-induced index variation flow into the optical budget and ring tuning requirements.",
+      "notes": [
+        "The die yield formula assumes spatially uniform, independent Poisson defects. Quantify the index shift with geometry-dependent sensitivities such as (∂n_eff/∂w)Δw + (∂n_eff/∂h)Δh."
+      ]
+    },
+    "om-wtest": {
+      "params": [
+        [
+          "Y_wafer, Y",
+          "Fraction of tested dies that are good before test escapes are counted",
+          "dimensionless fraction",
+          true
+        ],
+        [
+          "good dies",
+          "Count of functionally good dies, estimated by the wafer test",
+          "dies",
+          true
+        ],
+        [
+          "tested dies",
+          "Count of dies tested at wafer level",
+          "dies",
+          false
+        ],
+        [
+          "escapes",
+          "Bad dies missed by screening as a fraction of all tested dies",
+          "dimensionless fraction",
+          true
+        ],
+        [
+          "coverage",
+          "Fraction of bad dies detected by screening",
+          "dimensionless fraction",
+          true
+        ],
+        [
+          "value of test",
+          "Expected downstream cost savings on the stated exposure basis",
+          "currency/wafer or currency/tested die",
+          false
+        ],
+        [
+          "escapes avoided",
+          "Number of bad dies caught on the same exposure basis",
+          "dies/wafer or dies/tested die",
+          false
+        ],
+        [
+          "downstream cost",
+          "Avoidable expense from one missed bad die",
+          "currency/escaped die",
+          false
+        ]
+      ],
+      "important": [
+        1
+      ],
+      "why": "Test escapes can consume good ASICs and optics in an irreparable package.",
+      "notes": [
+        "Observed pass yield equals actual good fraction only for a perfect classifier. Estimate false passes and false rejects when evaluating coverage and the true value of test."
+      ]
+    },
+    "om-bond": {
+      "params": [
+        [
+          "density",
+          "Available gross bond-site density for a square grid",
+          "sites/mm²",
+          false
+        ],
+        [
+          "p",
+          "Center-to-center pitch of adjacent bonds",
+          "mm for density in sites/mm²",
+          false
+        ],
+        [
+          "C_pad",
+          "Capacitance contributed by the bond pad",
+          "F",
+          true
+        ],
+        [
+          "P",
+          "Dynamic power for capacitive switching",
+          "W",
+          true
+        ],
+        [
+          "C",
+          "Total capacitance driven, including pad capacitance",
+          "F",
+          true
+        ],
+        [
+          "V",
+          "Switching voltage swing",
+          "V",
+          true
+        ],
+        [
+          "R_b",
+          "Data bit rate in the binary capacitive model",
+          "bit/s",
+          true
+        ],
+        [
+          "overlay error",
+          "Relative placement error between bonded layers",
+          "µm, with p expressed in µm",
+          false
+        ]
+      ],
+      "important": [
+        1
+      ],
+      "why": "Bond and pad capacitance contribute to electrical loading and lane power.",
+      "notes": [
+        "For 9 µm pitch use 0.009 mm in the density calculation. The overlay tolerance is layout and vendor specific. The ¼ factor is for random binary data and a conventional driver."
+      ]
+    },
+    "om-fa": {
+      "params": [
+        [
+          "η",
+          "Power coupling fraction for the isolated offset or tilt",
+          "dimensionless fraction",
+          true
+        ],
+        [
+          "d",
+          "Transverse separation between the two mode centers",
+          "µm",
+          true
+        ],
+        [
+          "w",
+          "Common Gaussian mode radius (1/e field)",
+          "µm",
+          true
+        ],
+        [
+          "IL",
+          "Insertion loss from the lateral offset",
+          "dB",
+          true
+        ],
+        [
+          "4.34",
+          "Rounded factor 10 log₁₀ e converting negative natural log to dB",
+          "dB per unit exponent",
+          false
+        ],
+        [
+          "n",
+          "Refractive index in the gap at the operating wavelength",
+          "dimensionless",
+          true
+        ],
+        [
+          "θ",
+          "Small relative angular tilt of the mode axes",
+          "rad",
+          true
+        ],
+        [
+          "λ",
+          "Vacuum optical wavelength",
+          "µm",
+          true
+        ]
+      ],
+      "important": [
+        1,
+        2
+      ],
+      "why": "Lateral and angular alignment limits can be specified directly against the allowable coupling loss.",
+      "notes": [
+        "These expressions assume identical circular Gaussian modes at the same plane. Actual interfaces can add mode mismatch, reflection and axial-gap loss."
+      ]
+    },
+    "om-laser": {
+      "params": [
+        [
+          "P",
+          "Optical output power above lasing threshold",
+          "W",
+          true
+        ],
+        [
+          "η_d",
+          "Differential slope of the light-versus-current curve in this equation",
+          "W/A",
+          true
+        ],
+        [
+          "I",
+          "Laser diode drive current",
+          "A",
+          true
+        ],
+        [
+          "I_th",
+          "Lasing threshold current",
+          "A",
+          true
+        ],
+        [
+          "ΔI_op",
+          "Change in required operating current after burn-in at a fixed light setpoint",
+          "A",
+          true
+        ],
+        [
+          "I_op",
+          "Baseline operating current at that light setpoint",
+          "A",
+          true
+        ],
+        [
+          "λ(T)",
+          "Laser emission wavelength at operating temperature T",
+          "nm",
+          true
+        ],
+        [
+          "λ₀",
+          "Wavelength measured at the reference temperature",
+          "nm",
+          true
+        ],
+        [
+          "T",
+          "Laser operating temperature",
+          "°C or K",
+          true
+        ],
+        [
+          "ΔT",
+          "Laser temperature change from the wavelength reference point",
+          "K",
+          true
+        ],
+        [
+          "0.1 nm/K",
+          "Illustrative DFB wavelength drift coefficient",
+          "nm/K",
+          true
+        ]
+      ],
+      "important": [
+        1,
+        2
+      ],
+      "why": "Current drift screens weak emitters, and wavelength binning at temperature protects the ring and WDM alignment ranges.",
+      "notes": [
+        "Here η_d is slope efficiency in W/A. If a supplier uses η_d for dimensionless differential quantum efficiency, multiply it by hν/q. Hold output setpoint and junction temperature constant when comparing pre/post burn-in current."
+      ]
+    },
+    "om-pkg": {
+      "params": [
+        [
+          "Y_pkg",
+          "Fraction of assembled optical packages that pass",
+          "dimensionless fraction",
+          true
+        ],
+        [
+          "Y_OE",
+          "Probability each installed engine is functionally good (0.98 in the example)",
+          "dimensionless fraction",
+          true
+        ],
+        [
+          "N",
+          "Installed optical engine count (16 in the example)",
+          "engines",
+          true
+        ],
+        [
+          "Y_ASIC",
+          "Probability the installed switch ASIC is good",
+          "dimensionless fraction",
+          true
+        ],
+        [
+          "Y_assy",
+          "Probability the assembly process succeeds with good parts",
+          "dimensionless fraction",
+          true
+        ],
+        [
+          "cost_pkg",
+          "Expected cost per package started",
+          "currency/started package",
+          false
+        ],
+        [
+          "cost_good",
+          "Cost per passing package including yield losses",
+          "currency/good package",
+          false
+        ]
+      ],
+      "important": [
+        0
+      ],
+      "why": "Optical engine multiplicity amplifies residual die escapes and makes known-good component screening consequential.",
+      "notes": [
+        "The product assumes independent installed-part and assembly success. Include correlated lot, test and process failure modes separately."
+      ]
+    },
+    "om-final": {
+      "params": [
+        [
+          "t_test",
+          "Lane-test time per switch in the idealized parallel schedule",
+          "s/switch",
+          false
+        ],
+        [
+          "N_lanes",
+          "Number of lanes tested per switch",
+          "lanes/switch",
+          false
+        ],
+        [
+          "t_lane",
+          "Time to test one lane",
+          "s/lane",
+          false
+        ],
+        [
+          "parallelism",
+          "Number of lanes tested concurrently",
+          "dimensionless count",
+          false
+        ],
+        [
+          "cost_test",
+          "Test cost assigned to one switch",
+          "currency/switch",
+          false
+        ],
+        [
+          "tester rate",
+          "Cost rate of the tester configuration",
+          "currency/s",
+          false
+        ],
+        [
+          "margin",
+          "Measured clearance from a lane's minimum acceptance limit",
+          "same unit as measured and limit",
+          true
+        ],
+        [
+          "measured",
+          "Observed lane result at the chosen reference condition",
+          "metric units (e.g. dBm, dB, W)",
+          true
+        ],
+        [
+          "limit",
+          "Acceptance threshold in the same metric and conditions",
+          "same unit as measured",
+          true
+        ]
+      ],
+      "important": [
+        2
+      ],
+      "why": "Recording per-lane acceptance margin provides a known reference for aging and field diagnostics.",
+      "notes": [
+        "For an upper acceptance limit, use limit − measured for positive slack. Real test time includes setup, calibration and partial groups."
+      ]
+    },
+    "om-yield": {
+      "params": [
+        [
+          "Y_pkg",
+          "Probability a package passes the modeled build and test process",
+          "dimensionless fraction",
+          true
+        ],
+        [
+          "Y_OE",
+          "Underlying fraction of engines that are functionally good before screening",
+          "dimensionless fraction",
+          true
+        ],
+        [
+          "c",
+          "Fraction of bad engines detected by the screen",
+          "dimensionless fraction",
+          true
+        ],
+        [
+          "N",
+          "Number of installed engines",
+          "engines",
+          true
+        ],
+        [
+          "Y_assy",
+          "Probability the assembly succeeds with functional parts",
+          "dimensionless fraction",
+          true
+        ],
+        [
+          "cost per good",
+          "Expected cost allocated to each good package",
+          "currency/good package",
+          false
+        ],
+        [
+          "part costs",
+          "Component costs per package start",
+          "currency/started package",
+          false
+        ],
+        [
+          "assembly",
+          "Assembly cost per package start",
+          "currency/started package",
+          false
+        ]
+      ],
+      "important": [
+        0
+      ],
+      "why": "Coverage and installed engine count determine how often defects first become visible after expensive integration.",
+      "notes": [
+        "The displayed model approximates the escape probability for an installed engine by (1−Y_OE)(1−c), the per-candidate escape fraction, and assumes a known-good ASIC. The calculator also multiplies by Y_ASIC. If screening rejects detected defects and never rejects good engines, the escape fraction among accepted engines is (1−Y_OE)(1−c)/[1−(1−Y_OE)c]. Include the cost of rejected candidates where applicable."
+      ]
+    },
+    "om-align": {
+      "params": [
+        [
+          "η_lat",
+          "Power coupling fraction due to lateral offset alone",
+          "dimensionless fraction",
+          true
+        ],
+        [
+          "d",
+          "Transverse mode-center displacement",
+          "µm",
+          true
+        ],
+        [
+          "w",
+          "Common Gaussian mode radius at the waist (1/e field)",
+          "µm",
+          true
+        ],
+        [
+          "η_ang",
+          "Power coupling fraction due to angular tilt alone",
+          "dimensionless fraction",
+          true
+        ],
+        [
+          "n",
+          "Index of the medium across the gap",
+          "dimensionless",
+          true
+        ],
+        [
+          "θ",
+          "Small relative tilt angle between mode axes",
+          "rad",
+          true
+        ],
+        [
+          "λ",
+          "Vacuum optical wavelength",
+          "µm",
+          true
+        ],
+        [
+          "η_gap",
+          "Power coupling fraction due to axial separation alone",
+          "dimensionless fraction",
+          true
+        ],
+        [
+          "z",
+          "Axial separation between mode waists",
+          "µm",
+          true
+        ],
+        [
+          "IL",
+          "Predicted misalignment insertion loss",
+          "dB",
+          true
+        ]
+      ],
+      "important": [
+        3
+      ],
+      "why": "Combined placement errors must fit the allotted coupling loss of the finished assembly.",
+      "notes": [
+        "The displayed axial gap formula assumes n ≈ 1. For index n, use η_gap = 1/[1 + (λz/(2πnw²))²], consistent with the calculator. The product is an approximation that neglects interactions among alignment errors."
+      ]
+    },
+    "om-role": {
+      "params": [
+        [
+          "Cpk",
+          "Distance from the process mean to the nearest spec limit in units of 3σ",
+          "dimensionless",
+          true
+        ],
+        [
+          "USL, LSL",
+          "Upper and lower specification limits",
+          "metric units (e.g. µm or dB)",
+          true
+        ],
+        [
+          "μ",
+          "Mean of the measured process metric",
+          "same unit as the limits",
+          true
+        ],
+        [
+          "σ",
+          "Process standard deviation of the measured metric",
+          "same unit as the limits",
+          true
+        ],
+        [
+          "σ_stack",
+          "Predicted standard deviation of the combined stack-up",
+          "stack-up output units (e.g. µm)",
+          true
+        ],
+        [
+          "σ_i",
+          "Standard deviation of contribution i referred to the stack-up output",
+          "same unit as σ_stack",
+          true
+        ],
+        [
+          "DPPM",
+          "Estimated out-of-spec fraction on the nearer side scaled to a million parts",
+          "defective parts per 10⁶ parts",
+          false
+        ],
+        [
+          "Φ(·)",
+          "Standard-normal cumulative probability",
+          "dimensionless fraction",
+          false
+        ]
+      ],
+      "important": [
+        0,
+        1
+      ],
+      "why": "Capability and tolerance stack-up connect engineering limits to the supplier's actual process distributions.",
+      "notes": [
+        "RSS assumes independent variation. The DPPM estimate assumes a stable normal distribution and counts the nearest tail only. Sum both tails for a bilateral defect estimate."
+      ]
+    },
+    "apx-spc": {
+      "params": [
+        [
+          "Cp",
+          "Process spread capability without a centering term",
+          "dimensionless",
+          false
+        ],
+        [
+          "Cpk",
+          "Capability accounting for distance to the nearer limit",
+          "dimensionless",
+          true
+        ],
+        [
+          "USL, LSL",
+          "Upper and lower specification limits",
+          "metric units (e.g. µm, dB)",
+          true
+        ],
+        [
+          "μ",
+          "Mean of the process metric",
+          "same unit as the limits",
+          true
+        ],
+        [
+          "σ",
+          "Standard deviation of individual process outcomes",
+          "same unit as the limits",
+          true
+        ],
+        [
+          "test limit",
+          "Guardbanded manufacturing acceptance threshold",
+          "same unit as spec",
+          true
+        ],
+        [
+          "spec",
+          "Engineering specification limit",
+          "metric units",
+          true
+        ],
+        [
+          "k",
+          "Measurement uncertainty multiplier for the desired coverage",
+          "dimensionless",
+          true
+        ],
+        [
+          "σ_meas",
+          "Standard uncertainty of the measurement method",
+          "same unit as spec",
+          true
+        ],
+        [
+          "UCL, LCL",
+          "Upper and lower control limits for subgroup averages",
+          "same unit as μ",
+          false
+        ],
+        [
+          "n",
+          "Independent observations per subgroup",
+          "observations",
+          false
+        ]
+      ],
+      "important": [
+        1,
+        2
+      ],
+      "why": "The production limit must allow for measurement uncertainty while retaining enough process capability to yield.",
+      "notes": [
+        "The subtraction guards an upper limit. Guard a lower limit with spec + k·σ_meas. Control limits estimate process variation and are distinct from the acceptance limits."
+      ]
+    },
+    "apx-eco": {
+      "params": [
+        [
+          "Y_total",
+          "Combined probability of passing all required supply-chain stages",
+          "dimensionless fraction",
+          false
+        ],
+        [
+          "Y_supplier",
+          "Passing fraction conditional on entry into a supplier stage",
+          "dimensionless fraction",
+          false
+        ],
+        [
+          "lead time",
+          "Elapsed time across the schedule's critical path",
+          "days",
+          false
+        ],
+        [
+          "t_stage",
+          "Duration of one sequential stage on that path",
+          "days",
+          false
+        ],
+        [
+          "landed cost",
+          "All-in delivered cost allocated per usable component",
+          "currency/usable unit",
+          false
+        ],
+        [
+          "part",
+          "Component acquisition cost allocated per usable component",
+          "currency/usable unit",
+          false
+        ],
+        [
+          "logistics",
+          "Shipping and handling cost allocated per usable component",
+          "currency/usable unit",
+          false
+        ],
+        [
+          "test",
+          "Screening and verification cost allocated per usable component",
+          "currency/usable unit",
+          false
+        ],
+        [
+          "yield loss",
+          "Incremental cost of unusable units allocated per usable component",
+          "currency/usable unit",
+          false
+        ]
+      ],
+      "important": [],
+      "notes": [
+        "For parallel dependencies, lead time follows the longest dependency path including queues and transport. Count the cost of yield loss once across suppliers and stages."
+      ]
+    }
+  },
+  "cases": {
+    "case-laser": {
+      "params": [
+        [
+          "P_rx",
+          "Lane optical receive power at the measured plane",
+          "dBm",
+          true
+        ],
+        [
+          "P_laser",
+          "Shared optical source power before splitting",
+          "dBm",
+          true
+        ],
+        [
+          "IL",
+          "Individual path loss, including ideal split and splitter excess loss as applicable",
+          "dB",
+          true
+        ],
+        [
+          "ΔP(dB)",
+          "Signed change in optical output relative to the initial baseline",
+          "dB",
+          true
+        ],
+        [
+          "P_now, P_day1",
+          "Current and baseline linear optical powers at the same plane",
+          "W, or any common linear power unit",
+          true
+        ],
+        [
+          "ΔI/I",
+          "Fractional increase in required drive current from its baseline",
+          "dimensionless fraction",
+          true
+        ],
+        [
+          "I",
+          "Baseline laser drive current at a fixed optical setpoint",
+          "A",
+          true
+        ],
+        [
+          "ΔI",
+          "Current required above baseline at that setpoint",
+          "A",
+          true
+        ],
+        [
+          "A",
+          "Fitted amplitude of the empirical aging law",
+          "h⁻ᵐ if t is in h",
+          false
+        ],
+        [
+          "t",
+          "Accumulated operating time",
+          "h",
+          true
+        ],
+        [
+          "m",
+          "Fitted power-law aging exponent",
+          "dimensionless",
+          false
+        ]
+      ],
+      "important": [
+        0,
+        2
+      ],
+      "why": "Common launch power changes correlate failures across shared lanes, and current drift can flag degradation before the link loses margin.",
+      "notes": [
+        "Compare current at matched optical setpoint and junction temperature. The aging fit applies to the observed mechanism and stress conditions."
+      ]
+    },
+    "case-thermal": {
+      "params": [
+        [
+          "Δλ",
+          "Uncorrected ring resonance shift after the load step settles",
+          "nm",
+          true
+        ],
+        [
+          "0.08 nm/K",
+          "Illustrative local wavelength sensitivity to ring temperature",
+          "nm/K",
+          true
+        ],
+        [
+          "θ_c, θ",
+          "Incremental thermal resistance from ASIC power to ring temperature",
+          "K/W",
+          true
+        ],
+        [
+          "ΔP",
+          "Step change in dissipated ASIC power",
+          "W",
+          true
+        ],
+        [
+          "T(t) as shown",
+          "Ring temperature rise from its initial baseline (ΔT(t))",
+          "K",
+          true
+        ],
+        [
+          "t",
+          "Elapsed time after the power step",
+          "s",
+          true
+        ],
+        [
+          "τ",
+          "Dominant thermal time constant of the modeled ring response",
+          "s",
+          true
+        ],
+        [
+          "loop BW",
+          "Closed-loop tracking bandwidth of the ring lock",
+          "Hz",
+          true
+        ]
+      ],
+      "important": [
+        0,
+        1,
+        2
+      ],
+      "why": "ASIC power-step coupling and time response set the detuning excursion the lock controller must survive.",
+      "notes": [
+        "The transient expression gives ΔT(t). Absolute temperature is T_initial + ΔT(t). The thermal pole 1/(2πτ) gives a frequency scale. Set tracking bandwidth using allowed error, heater authority and stability margin."
+      ]
+    },
+    "case-connector": {
+      "params": [
+        [
+          "IL_dirty, IL_clean",
+          "Connector insertion loss in contaminated and clean states",
+          "dB",
+          true
+        ],
+        [
+          "ΔIL",
+          "Increase in insertion loss due to contamination",
+          "dB",
+          true
+        ],
+        [
+          "RL",
+          "Positive return loss at the connector",
+          "dB",
+          true
+        ],
+        [
+          "P_refl, P_in",
+          "Reflected and incident optical powers at the same reference plane",
+          "W, or any common linear power unit",
+          true
+        ],
+        [
+          "margin_new, margin_old",
+          "Optical headroom after and before the contamination",
+          "dB",
+          true
+        ]
+      ],
+      "important": [
+        1,
+        2
+      ],
+      "why": "Loss of margin and return loss changes distinguish a bad connector from shared laser or ring-lock problems.",
+      "notes": [
+        "The margin relation assumes unchanged launch power and receiver penalties. Reflections can consume additional margin even when forward loss alone looks acceptable."
+      ]
+    },
+    "case-xtalk": {
+      "params": [
+        [
+          "X(dB)",
+          "Signed leakage-to-signal power ratio in dB",
+          "dB",
+          true
+        ],
+        [
+          "P_xt",
+          "Leakage power coupled into the victim lane",
+          "W",
+          true
+        ],
+        [
+          "P_sig",
+          "Useful victim-lane signal power at the same plane",
+          "W",
+          true
+        ],
+        [
+          "X_i",
+          "Linear leakage-to-signal power ratio for aggressor i",
+          "dimensionless ratio",
+          true
+        ],
+        [
+          "X_total",
+          "Summed linear leakage-to-signal ratio",
+          "dimensionless ratio",
+          true
+        ],
+        [
+          "SNR",
+          "Victim-lane signal-to-noise power ratio before extra crosstalk",
+          "dimensionless ratio",
+          true
+        ],
+        [
+          "SNR_eff",
+          "Effective ratio after including additive crosstalk",
+          "dimensionless ratio",
+          true
+        ]
+      ],
+      "important": [
+        1,
+        2
+      ],
+      "why": "All-wavelength testing exposes aggregate leakage that single-lane receive power and BER can miss.",
+      "notes": [
+        "Sum linear power ratios, not dB values. The inverse-SNR model assumes independent noise-like crosstalk referred to the same signal power. Coherent beating or pattern-correlated interference requires a different model."
+      ]
+    },
+    "case-incast": {
+      "params": [
+        [
+          "Q",
+          "Amount of data already queued at the egress",
+          "bits",
+          true
+        ],
+        [
+          "t",
+          "Time",
+          "s",
+          false
+        ],
+        [
+          "R_in",
+          "Offered bit rate from each input into the selected egress queue",
+          "bit/s",
+          true
+        ],
+        [
+          "R_out",
+          "Service bit rate of that egress while the queue remains nonempty",
+          "bit/s",
+          true
+        ],
+        [
+          "t_fill",
+          "Time until available egress buffer fills",
+          "s",
+          true
+        ],
+        [
+          "B",
+          "Buffer depth available above initial occupancy",
+          "bits",
+          true
+        ],
+        [
+          "N",
+          "Number of equal-rate simultaneous input streams",
+          "dimensionless count",
+          true
+        ],
+        [
+          "R",
+          "Rate of each sender and the one receiving egress in the symmetric example",
+          "bit/s",
+          true
+        ],
+        [
+          "drops/pauses",
+          "Packet drops or flow-control pause events observed for congestion",
+          "events (or events/s over a window)",
+          true
+        ],
+        [
+          "BER",
+          "Physical-link bit error fraction over the measurement interval",
+          "dimensionless fraction",
+          true
+        ]
+      ],
+      "important": [
+        0,
+        2
+      ],
+      "why": "Queue growth and clean physical-layer BER identify congestion as the source of packet drops and pauses.",
+      "notes": [
+        "The fill-time formula assumes N > 1 and constant simultaneous senders, with equal per-sender and egress rates. Use free buffer divided by ΣR_in − R_out if the net arrival rate is positive."
+      ]
+    },
+    "case-vrm": {
+      "params": [
+        [
+          "Δt_jitter",
+          "Timing modulation induced by the selected rail ripple component",
+          "ps (peak-to-peak if ΔV is peak-to-peak)",
+          true
+        ],
+        [
+          "K_v",
+          "Measured coupling from voltage ripple to timing at the ripple frequency",
+          "ps/mV",
+          true
+        ],
+        [
+          "ΔV",
+          "Rail ripple amplitude at the sensitive circuit",
+          "mV",
+          true
+        ],
+        [
+          "TJ",
+          "Total jitter estimate at the target BER",
+          "ps peak-to-peak or UI",
+          true
+        ],
+        [
+          "DJ",
+          "Bounded deterministic jitter separation in the dual-Dirac model",
+          "ps or UI",
+          true
+        ],
+        [
+          "Q",
+          "Gaussian tail multiplier for the target error probability",
+          "dimensionless",
+          false
+        ],
+        [
+          "RJ",
+          "RMS random timing jitter",
+          "ps RMS or UI RMS",
+          true
+        ],
+        [
+          "f_ripple",
+          "Nominal output ripple repetition rate from ideal interleaving",
+          "Hz",
+          false
+        ],
+        [
+          "N",
+          "Number of active, equally phase-spaced regulator phases",
+          "dimensionless count",
+          false
+        ],
+        [
+          "f_sw",
+          "Switching frequency of each phase",
+          "Hz",
+          false
+        ]
+      ],
+      "important": [
+        0,
+        1
+      ],
+      "why": "Use the measured ripple-to-jitter coupling and target BER to allocate rail noise across regulator load states.",
+      "notes": [
+        "Keep jitter units consistent and use peak-to-peak ripple for a peak-to-peak estimate. Dual-Dirac extrapolation assumes Gaussian RJ. Uneven phase spacing, imbalance and duty cycle can leave components at f_sw or other harmonics."
+      ]
+    },
+    "pareto": {
+      "params": [
+        [
+          "share_i",
+          "Fraction of the baseline additive metric attributed to cause i",
+          "dimensionless fraction",
+          true
+        ],
+        [
+          "x_i, x",
+          "Nonnegative contribution of one cause to the additive baseline",
+          "metric units (e.g. pJ/bit or events per 10³ link·month)",
+          true
+        ],
+        [
+          "cumulative %",
+          "Running sum of shares in descending contribution order",
+          "% of baseline total",
+          false
+        ],
+        [
+          "ΔKPI",
+          "Fractional improvement relative to the additive baseline",
+          "dimensionless fraction",
+          true
+        ],
+        [
+          "reduction_i",
+          "Fraction of cause i's baseline contribution eliminated",
+          "dimensionless fraction",
+          true
+        ]
+      ],
+      "important": [
+        0,
+        2
+      ],
+      "why": "A contribution's share bounds the improvement possible from reducing it.",
+      "notes": [
+        "The displayed ΔKPI is a fractional reduction when reduction_i is positive. Multiply it by the baseline total for improvement in native KPI units. For a margin analysis use additive losses or penalties as contributors, then translate avoided loss back to dB margin."
+      ]
+    },
+    "pareto-power": {
+      "params": [
+        [
+          "E_bit, E",
+          "Electrical energy per bit for the stated optics boundary",
+          "pJ/bit",
+          true
+        ],
+        [
+          "P_i",
+          "Electrical input power of block i inside that boundary",
+          "W",
+          true
+        ],
+        [
+          "R",
+          "Aggregate delivered bit rate on the matching boundary",
+          "Tb/s",
+          true
+        ],
+        [
+          "ΔE/E",
+          "Signed fractional system energy change at fixed bit rate",
+          "dimensionless fraction",
+          true
+        ],
+        [
+          "share_i",
+          "Block i's share of baseline optics power",
+          "dimensionless fraction",
+          true
+        ],
+        [
+          "Δ_i",
+          "Signed fractional power change of block i",
+          "dimensionless fraction",
+          true
+        ],
+        [
+          "P_drive",
+          "Capacitive component of drive power",
+          "W",
+          true
+        ],
+        [
+          "C",
+          "Load capacitance switched by the driver",
+          "F",
+          true
+        ],
+        [
+          "V",
+          "Driver output swing across the switched capacitance",
+          "V",
+          true
+        ]
+      ],
+      "important": [
+        0,
+        1
+      ],
+      "why": "The energy breakdown shows whether local power savings are large enough to affect the whole switch.",
+      "notes": [
+        "The C·V² scaling holds at fixed symbol rate, activity and driver topology. Exclude double-counted savings and use the same bit-rate and operating-load basis."
+      ]
+    },
+    "pareto-rel": {
+      "params": [
+        [
+          "λ_link, λ",
+          "Link interruption rate on a specified exposure basis",
+          "events/(10³ links·month)",
+          true
+        ],
+        [
+          "λ_cause",
+          "Rate of events uniquely attributed to a cause",
+          "same unit as λ_link",
+          true
+        ],
+        [
+          "A",
+          "Steady-state availability of the modeled repairable link",
+          "dimensionless fraction",
+          true
+        ],
+        [
+          "MTBF",
+          "Mean operating time between interruptions of one link",
+          "h",
+          true
+        ],
+        [
+          "MTTR",
+          "Mean elapsed restoration time for that link",
+          "h",
+          true
+        ],
+        [
+          "Δλ/λ",
+          "Fractional baseline interruption-rate change",
+          "dimensionless fraction",
+          true
+        ],
+        [
+          "share",
+          "Fraction of baseline interruption rate attributed to each cause",
+          "dimensionless fraction",
+          true
+        ],
+        [
+          "reduction",
+          "Signed fractional rate change for each cause (negative for a reduction)",
+          "dimensionless fraction",
+          true
+        ]
+      ],
+      "important": [
+        0,
+        1,
+        2
+      ],
+      "why": "Tracking rate by attributed cause and duration per interruption quantifies both link reliability and recovery.",
+      "notes": [
+        "Count each interruption once. Common-source failures can correlate outages across links. For positive reductions r_i, signed Δλ/λ = −Σ share_i·r_i."
+      ]
+    },
+    "pareto-margin": {
+      "params": [
+        [
+          "M",
+          "Optical link margin relative to the receiver threshold",
+          "dB",
+          true
+        ],
+        [
+          "P_rx",
+          "Received average optical power or OMA at the receive plane",
+          "dBm",
+          true
+        ],
+        [
+          "S_rx",
+          "Required receive sensitivity using the same optical metric and BER condition",
+          "dBm",
+          true
+        ],
+        [
+          "penalties",
+          "Allocated sensitivity-equivalent power penalties not already included",
+          "dB",
+          true
+        ],
+        [
+          "ΔM",
+          "Signed change in optical margin",
+          "dB",
+          true
+        ],
+        [
+          "ΔP_laser",
+          "Signed change in launched optical power, or equivalent OMA change at fixed modulation",
+          "dB",
+          true
+        ],
+        [
+          "ΔIL",
+          "Signed change in total insertion loss",
+          "dB",
+          true
+        ],
+        [
+          "Δpenalties",
+          "Signed change in total additional penalties",
+          "dB",
+          true
+        ],
+        [
+          "ΔS",
+          "Sensitivity improvement, positive when required receive power falls",
+          "dB",
+          true
+        ],
+        [
+          "3 dB",
+          "Illustrative baseline optical margin",
+          "dB",
+          false
+        ],
+        [
+          "+0.6 dB",
+          "Target incremental margin from scaling the illustrative baseline by 20%",
+          "dB",
+          false
+        ]
+      ],
+      "important": [
+        0,
+        1
+      ],
+      "why": "An explicit dB balance makes the gain from lower coupling loss or better receiver sensitivity comparable with changes in laser output.",
+      "notes": [
+        "With signed sensitivity change ΔS_rx = S_rx,new − S_rx,old, use −ΔS_rx in the margin balance. A 20% increase in a 3 dB margin is a planning convention for +0.6 dB, equivalent to a linear headroom factor of 10^(0.6/10)."
+      ]
+    },
+    "pareto-plan": {
+      "params": [
+        [
+          "Δ_net",
+          "Weighted net improvement score over the chosen KPIs",
+          "dimensionless score",
+          false
+        ],
+        [
+          "w_k",
+          "Weight of KPI k after normalization",
+          "dimensionless",
+          false
+        ],
+        [
+          "ΔKPI_k",
+          "Signed normalized improvement of KPI k, with positive values favorable",
+          "dimensionless fraction",
+          true
+        ],
+        [
+          "limit",
+          "Maximum allowed normalized degradation for a KPI",
+          "dimensionless fraction",
+          true
+        ],
+        [
+          "ROI",
+          "Time- and cost-weighted lever ranking score in the displayed formula",
+          "benefit unit/(currency·time)",
+          false
+        ],
+        [
+          "benefit",
+          "Expected improvement from the lever under the stated scoring basis",
+          "normalized score or common benefit unit",
+          false
+        ],
+        [
+          "cost",
+          "Estimated investment to implement the lever",
+          "currency",
+          false
+        ],
+        [
+          "time",
+          "Estimated duration until implementation or benefit",
+          "months",
+          false
+        ]
+      ],
+      "important": [
+        1
+      ],
+      "why": "Explicit per-KPI limits prevent a link margin gain from violating power or reliability requirements.",
+      "notes": [
+        "Normalize pJ/bit, interruption rate and dB before summing. Reverse signs for lower-is-better metrics. The displayed ROI is a prioritization score with units, rather than a financial return-on-investment ratio."
+      ]
+    }
+  }
+}

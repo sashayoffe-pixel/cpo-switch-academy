@@ -1,0 +1,2978 @@
+{
+  "comp-course": {
+    "ce-blocks": {
+      "params": [
+        [
+          "N_cores",
+          "number of CPU cores contributing work",
+          "cores",
+          true
+        ],
+        [
+          "f",
+          "clock frequency",
+          "cycles/s (Hz)",
+          true
+        ],
+        [
+          "IPC",
+          "retired instructions per core per cycle",
+          "instructions/cycle",
+          true
+        ],
+        [
+          "t_cycle",
+          "duration of one clock cycle",
+          "s",
+          true
+        ],
+        [
+          "t_mem",
+          "representative main-memory access latency",
+          "s",
+          true
+        ]
+      ],
+      "important": [
+        0,
+        2
+      ],
+      "why": "Instruction throughput and the memory-versus-clock gap are core performance limits.",
+      "notes": [
+        "The first equation is ideal aggregate throughput; stalls, power limits, and workload scaling reduce realized rate."
+      ]
+    },
+    "ce-bits": {
+      "params": [
+        [
+          "N_values",
+          "number of distinct bit patterns",
+          "dimensionless count",
+          false
+        ],
+        [
+          "n",
+          "number of bits in a representation",
+          "bits",
+          false
+        ],
+        [
+          "b_i",
+          "binary digit at bit position i (0 or 1)",
+          "dimensionless",
+          false
+        ],
+        [
+          "i",
+          "bit position, with least significant bit at zero",
+          "dimensionless index",
+          false
+        ],
+        [
+          "s",
+          "floating-point sign bit",
+          "dimensionless (0 or 1)",
+          false
+        ],
+        [
+          "f",
+          "fraction/significand field in normalized binary floating point",
+          "dimensionless",
+          false
+        ],
+        [
+          "e",
+          "stored exponent field",
+          "dimensionless",
+          false
+        ],
+        [
+          "bias",
+          "exponent offset used by floating-point format",
+          "dimensionless",
+          false
+        ],
+        [
+          "GB/s",
+          "decimal byte transfer rate",
+          "bytes/s",
+          true
+        ],
+        [
+          "Gb/s",
+          "decimal bit transfer rate",
+          "bits/s",
+          true
+        ]
+      ],
+      "important": [
+        3
+      ],
+      "why": "Correct bit-to-byte conversion prevents eightfold link-bandwidth mistakes.",
+      "notes": [
+        "GB/s and Gb/s differ by a factor of eight; G is decimal here. The floating-point formula assumes normalized values and omits special encodings/subnormals."
+      ]
+    },
+    "ce-cpu": {
+      "params": [
+        [
+          "t",
+          "program execution time",
+          "s",
+          true
+        ],
+        [
+          "N_instr",
+          "number of instructions executed",
+          "instructions",
+          true
+        ],
+        [
+          "CPI",
+          "average cycles per instruction",
+          "cycles/instruction",
+          true
+        ],
+        [
+          "f",
+          "CPU clock frequency",
+          "cycles/s (Hz)",
+          true
+        ],
+        [
+          "PC",
+          "program counter: byte address of next instruction",
+          "bytes (address)",
+          false
+        ],
+        [
+          "4",
+          "instruction length in the illustrated fixed-width ISA",
+          "bytes/instruction",
+          false
+        ],
+        [
+          "data width",
+          "register/ALU operand width",
+          "bits",
+          false
+        ]
+      ],
+      "important": [
+        0
+      ],
+      "why": "Instruction count, CPI, and clock determine compute time; architectural width affects supported operations and data movement.",
+      "notes": [
+        "PC + 4 applies to a sequential 32-bit instruction fetch only; branches, compressed instructions, and other ISAs differ."
+      ]
+    },
+    "ce-isa": {
+      "params": [
+        [
+          "funct7",
+          "RISC-V function sub-opcode field",
+          "bits (7-bit field)",
+          false
+        ],
+        [
+          "rs2",
+          "second source register index",
+          "bits (5-bit field)",
+          false
+        ],
+        [
+          "rs1",
+          "first source register index",
+          "bits (5-bit field)",
+          false
+        ],
+        [
+          "funct3",
+          "RISC-V function field",
+          "bits (3-bit field)",
+          false
+        ],
+        [
+          "rd",
+          "destination register index",
+          "bits (5-bit field)",
+          false
+        ],
+        [
+          "opcode",
+          "operation class field",
+          "bits (7-bit field)",
+          false
+        ],
+        [
+          "N_registers",
+          "number of register indices representable",
+          "registers (count)",
+          false
+        ],
+        [
+          "field bits",
+          "number of bits in register-index field",
+          "bits",
+          false
+        ]
+      ],
+      "important": [],
+      "why": "",
+      "notes": [
+        "These are encoding/ISA examples; counts are discrete and dimensionless. The shown 32-register count includes the architectural zero register in the index space."
+      ]
+    },
+    "ce-pipeline": {
+      "params": [
+        [
+          "Speed-up_ideal",
+          "ideal throughput improvement over a single-stage reference",
+          "dimensionless ratio",
+          true
+        ],
+        [
+          "N_stages",
+          "number of pipeline stages",
+          "stages (count)",
+          false
+        ],
+        [
+          "CPI",
+          "average cycles per instruction",
+          "cycles/instruction",
+          true
+        ],
+        [
+          "stalls per instruction",
+          "average extra cycles caused by hazards or misses",
+          "cycles/instruction",
+          true
+        ],
+        [
+          "CPI_branch",
+          "average branch-related CPI penalty",
+          "cycles/instruction",
+          true
+        ],
+        [
+          "f_branch",
+          "fraction of instructions that are branches",
+          "dimensionless ratio",
+          true
+        ],
+        [
+          "miss rate",
+          "fraction of branches mispredicted",
+          "dimensionless ratio",
+          true
+        ],
+        [
+          "penalty",
+          "cycles lost per misprediction",
+          "cycles/misprediction",
+          true
+        ]
+      ],
+      "important": [
+        1,
+        2
+      ],
+      "why": "Pipeline stalls and branch prediction set realized instruction throughput.",
+      "notes": [
+        "Ideal speed-up assumes balanced stages and no hazards; the CPI branch term is expected cycles lost per instruction."
+      ]
+    },
+    "ce-cache": {
+      "params": [
+        [
+          "AMAT",
+          "average memory access time",
+          "s/access",
+          true
+        ],
+        [
+          "t_hit",
+          "latency for a hit at a cache level",
+          "s/access",
+          true
+        ],
+        [
+          "miss rate",
+          "fraction of accesses missing at the stated level",
+          "dimensionless ratio",
+          true
+        ],
+        [
+          "t_miss",
+          "additional miss service time at the next level",
+          "s/access",
+          true
+        ],
+        [
+          "t_L1",
+          "L1 hit latency",
+          "s/access",
+          true
+        ],
+        [
+          "m_1",
+          "L1 miss fraction",
+          "dimensionless ratio",
+          true
+        ],
+        [
+          "t_L2",
+          "L2 hit latency",
+          "s/access",
+          true
+        ],
+        [
+          "m_2",
+          "L2 miss fraction conditional on reaching L2",
+          "dimensionless ratio",
+          true
+        ],
+        [
+          "t_L3",
+          "L3 hit latency",
+          "s/access",
+          true
+        ],
+        [
+          "m_3",
+          "L3 miss fraction conditional on reaching L3",
+          "dimensionless ratio",
+          true
+        ],
+        [
+          "t_DRAM",
+          "main-memory access latency",
+          "s/access",
+          true
+        ],
+        [
+          "element size",
+          "bytes consumed per sequential element",
+          "bytes",
+          false
+        ],
+        [
+          "line size",
+          "bytes transferred per cache line",
+          "bytes",
+          false
+        ],
+        [
+          "Hit rate",
+          "fraction of accesses satisfied by cache",
+          "dimensionless ratio",
+          false
+        ]
+      ],
+      "important": [
+        0,
+        1
+      ],
+      "why": "Cache miss rates and memory latency often dominate system performance.",
+      "notes": [
+        "The nested AMAT expression treats each miss rate as conditional on reaching that cache level. The sequential hit-rate expression assumes aligned, streaming accesses and one line fill per line."
+      ]
+    },
+    "ce-multicore": {
+      "params": [
+        [
+          "S(N)",
+          "speed-up using N processors relative to one",
+          "dimensionless ratio",
+          true
+        ],
+        [
+          "N",
+          "number of processors/cores used",
+          "cores (count)",
+          true
+        ],
+        [
+          "p",
+          "parallelizable fraction of execution time",
+          "dimensionless ratio",
+          true
+        ],
+        [
+          "S_max",
+          "infinite-core speed-up limit",
+          "dimensionless ratio",
+          true
+        ],
+        [
+          "Efficiency",
+          "speed-up divided by processor count",
+          "dimensionless ratio",
+          true
+        ]
+      ],
+      "important": [
+        0,
+        1
+      ],
+      "why": "Parallel fraction bounds scaling, which affects how much compute capacity benefits the workload.",
+      "notes": [
+        "Amdahl's law assumes a fixed workload and ignores communication, synchronization, and contention, so real scaling is usually lower."
+      ]
+    },
+    "ce-io": {
+      "params": [
+        [
+          "t_transfer",
+          "end-to-end transfer duration",
+          "s",
+          true
+        ],
+        [
+          "latency",
+          "fixed startup/propagation delay for the transfer",
+          "s",
+          true
+        ],
+        [
+          "size",
+          "payload transferred",
+          "bytes",
+          true
+        ],
+        [
+          "BW",
+          "effective transfer bandwidth",
+          "bytes/s",
+          true
+        ],
+        [
+          "BW_PCIe",
+          "PCIe payload bandwidth in one direction",
+          "bytes/s",
+          true
+        ],
+        [
+          "lanes",
+          "number of PCIe serial lanes",
+          "lanes",
+          false
+        ],
+        [
+          "rate",
+          "per-lane transfer rate",
+          "transfers/s",
+          false
+        ],
+        [
+          "encoding",
+          "fraction of raw transferred bits carrying encoded payload (128/130 for Gen5)",
+          "dimensionless ratio",
+          false
+        ],
+        [
+          "CPU load",
+          "processor work spent handling I/O interrupts",
+          "CPU-seconds/s or utilization",
+          true
+        ],
+        [
+          "interrupt rate",
+          "interrupts delivered per second",
+          "interrupts/s",
+          true
+        ],
+        [
+          "cost per interrupt",
+          "CPU time required to service one interrupt",
+          "s/interrupt",
+          true
+        ]
+      ],
+      "important": [
+        0,
+        1,
+        2
+      ],
+      "why": "I/O bandwidth and fixed latency determine data movement time; interrupt work can consume CPU capacity.",
+      "notes": [
+        "PCIe Gen5 x16 example is approximately 63 GB/s in each direction after 128b/130b coding and before additional protocol overhead. GT/s is transfers/s, not bits/s."
+      ]
+    },
+    "ce-os": {
+      "params": [
+        [
+          "t_syscall",
+          "time for a user-to-kernel system-call transition and handling",
+          "s/call",
+          true
+        ],
+        [
+          "Overhead",
+          "CPU time fraction consumed by calls",
+          "dimensionless ratio",
+          true
+        ],
+        [
+          "calls/s",
+          "system-call invocation rate",
+          "calls/s",
+          true
+        ],
+        [
+          "Privilege",
+          "relative execution privilege of user and kernel modes",
+          "ordered privilege levels",
+          false
+        ]
+      ],
+      "important": [
+        0,
+        1
+      ],
+      "why": "Per-call kernel overhead can become a material CPU bottleneck at high request rates.",
+      "notes": [
+        "The quoted syscall latency is an illustrative range; actual cost depends on the call, CPU, and system state."
+      ]
+    },
+    "ce-process": {
+      "params": [
+        [
+          "Turnaround",
+          "elapsed time from process arrival to completion",
+          "s",
+          true
+        ],
+        [
+          "t_finish",
+          "process completion time",
+          "s (timestamp)",
+          false
+        ],
+        [
+          "t_arrival",
+          "process arrival time",
+          "s (timestamp)",
+          false
+        ],
+        [
+          "Overhead",
+          "fraction of scheduler time spent switching context",
+          "dimensionless ratio",
+          true
+        ],
+        [
+          "t_cs",
+          "time for one context switch",
+          "s/switch",
+          true
+        ],
+        [
+          "q",
+          "scheduler time quantum per process turn",
+          "s",
+          true
+        ],
+        [
+          "Wait_max",
+          "approximate maximum time before a process gets its next turn",
+          "s",
+          false
+        ],
+        [
+          "N",
+          "number of runnable processes sharing the CPU",
+          "processes (count)",
+          false
+        ]
+      ],
+      "important": [
+        1
+      ],
+      "why": "Context-switch overhead trades responsiveness against useful CPU time.",
+      "notes": [
+        "Wait_max assumes round-robin scheduling with N runnable processes and ignores other scheduler delays."
+      ]
+    },
+    "ce-vm": {
+      "params": [
+        [
+          "EAT",
+          "effective average address translation plus memory access time",
+          "s/access",
+          true
+        ],
+        [
+          "h",
+          "TLB hit fraction",
+          "dimensionless ratio",
+          true
+        ],
+        [
+          "t_TLB",
+          "TLB lookup latency",
+          "s",
+          true
+        ],
+        [
+          "t_m",
+          "one memory access latency",
+          "s",
+          true
+        ],
+        [
+          "L",
+          "number of page-table levels traversed on a TLB miss",
+          "levels (count)",
+          false
+        ],
+        [
+          "TLB reach",
+          "virtual address space covered by TLB entries",
+          "bytes",
+          true
+        ],
+        [
+          "entries",
+          "number of TLB entries",
+          "entries (count)",
+          false
+        ],
+        [
+          "page size",
+          "bytes mapped by each page",
+          "bytes/page",
+          false
+        ],
+        [
+          "address",
+          "virtual byte address",
+          "bytes (address)",
+          false
+        ],
+        [
+          "page number",
+          "virtual page index",
+          "pages (index)",
+          false
+        ],
+        [
+          "offset",
+          "byte offset within a page",
+          "bytes",
+          false
+        ]
+      ],
+      "important": [
+        0,
+        1
+      ],
+      "why": "Translation misses add memory accesses and can limit memory performance.",
+      "notes": [
+        "The EAT expression assumes a TLB hit needs one TLB lookup plus one memory access, while a miss needs a page-table walk of L memory accesses plus the final data access. Real walks may be cached or overlap."
+      ]
+    },
+    "ce-files": {
+      "params": [
+        [
+          "t_read",
+          "read completion time",
+          "s",
+          true
+        ],
+        [
+          "latency",
+          "fixed storage access latency",
+          "s",
+          true
+        ],
+        [
+          "size",
+          "bytes read or written",
+          "bytes",
+          true
+        ],
+        [
+          "BW",
+          "effective storage bandwidth",
+          "bytes/s",
+          true
+        ],
+        [
+          "IOPS",
+          "completed storage operations per second",
+          "I/O operations/s",
+          true
+        ],
+        [
+          "queue depth",
+          "average outstanding storage operations",
+          "operations (count)",
+          true
+        ],
+        [
+          "Life",
+          "estimated time until write endurance is consumed",
+          "s or years",
+          true
+        ],
+        [
+          "endurance (TBW)",
+          "rated total bytes written over device life",
+          "bytes",
+          false
+        ],
+        [
+          "write rate",
+          "sustained host writes to the device",
+          "bytes/s",
+          true
+        ]
+      ],
+      "important": [
+        0,
+        1,
+        2
+      ],
+      "why": "Storage latency, bandwidth, queueing, and endurance constrain data-intensive systems.",
+      "notes": [
+        "IOPS ≈ queue depth/latency follows Little's law when values are averages and the system is stable. TBW and write rate must use matching decimal/binary units."
+      ]
+    },
+    "ce-netstack": {
+      "params": [
+        [
+          "CPU cores needed",
+          "idealized CPU capacity required to process network traffic",
+          "cores",
+          true
+        ],
+        [
+          "BW",
+          "network payload rate",
+          "bytes/s",
+          true
+        ],
+        [
+          "cycles per byte",
+          "CPU cycles required to process each byte",
+          "cycles/byte",
+          true
+        ],
+        [
+          "f",
+          "CPU clock frequency per core",
+          "cycles/s (Hz)",
+          true
+        ],
+        [
+          "packets/s",
+          "packet processing rate",
+          "packets/s",
+          true
+        ],
+        [
+          "packet size",
+          "bytes per packet used in the rate estimate",
+          "bytes/packet",
+          true
+        ],
+        [
+          "t_budget",
+          "available time per packet at that arrival rate",
+          "s/packet",
+          true
+        ]
+      ],
+      "important": [
+        0,
+        1,
+        2
+      ],
+      "why": "Packet rate and per-byte CPU cost expose when host networking cannot keep up with high-speed links.",
+      "notes": [
+        "The first equation requires BW in bytes/s, whereas the example's 800 Gb/s must first be divided by eight. Packet size convention (payload versus wire size) changes packets/s."
+      ]
+    },
+    "ce-virt": {
+      "params": [
+        [
+          "Overhead_VM",
+          "virtualization performance overhead relative to a baseline",
+          "dimensionless ratio",
+          false
+        ],
+        [
+          "Density",
+          "number of instances supported by host capacity",
+          "instances/host",
+          false
+        ],
+        [
+          "host resources",
+          "available CPU, memory, and I/O capacity",
+          "resource units",
+          false
+        ],
+        [
+          "per-instance resources",
+          "resources allocated to one VM/container",
+          "resource units/instance",
+          false
+        ],
+        [
+          "N_VF",
+          "number of SR-IOV virtual functions exposed by one NIC",
+          "virtual functions (count)",
+          false
+        ]
+      ],
+      "important": [],
+      "why": "",
+      "notes": [
+        "'A few percent' is workload-dependent rather than a fixed constant. Density is bounded separately by each resource, not a single interchangeable total."
+      ]
+    },
+    "ce-perf": {
+      "params": [
+        [
+          "t",
+          "program execution time",
+          "s",
+          true
+        ],
+        [
+          "N_instr",
+          "instructions executed by the program",
+          "instructions",
+          true
+        ],
+        [
+          "CPI",
+          "average cycles per instruction",
+          "cycles/instruction",
+          true
+        ],
+        [
+          "f",
+          "processor clock frequency",
+          "cycles/s (Hz)",
+          true
+        ],
+        [
+          "S(N)",
+          "speed-up on N processors relative to one",
+          "dimensionless ratio",
+          true
+        ],
+        [
+          "N",
+          "processors/cores used",
+          "cores (count)",
+          true
+        ],
+        [
+          "p",
+          "parallelizable fraction of runtime",
+          "dimensionless ratio",
+          true
+        ],
+        [
+          "Perf",
+          "performance measure taken as reciprocal execution time",
+          "1/s or reciprocal workload time",
+          true
+        ]
+      ],
+      "important": [
+        0,
+        1,
+        2
+      ],
+      "why": "This is the central performance model: instruction count, CPI, clock, and parallel scaling set completion time.",
+      "notes": [
+        "The inverse-time performance proxy is meaningful only when comparing the same work and system boundary."
+      ]
+    },
+    "ce-power": {
+      "params": [
+        [
+          "P_dyn",
+          "dynamic switching power",
+          "W",
+          true
+        ],
+        [
+          "α",
+          "activity factor: fraction of nodes switching per clock opportunity",
+          "dimensionless ratio",
+          true
+        ],
+        [
+          "C",
+          "effective switched capacitance",
+          "F",
+          true
+        ],
+        [
+          "V",
+          "supply voltage",
+          "V",
+          true
+        ],
+        [
+          "f",
+          "clock frequency",
+          "Hz",
+          true
+        ],
+        [
+          "P",
+          "total electrical power",
+          "W",
+          true
+        ],
+        [
+          "P_leak",
+          "static leakage power",
+          "W",
+          true
+        ],
+        [
+          "f_max",
+          "maximum operating clock frequency",
+          "Hz",
+          true
+        ],
+        [
+          "V_th",
+          "transistor threshold voltage",
+          "V",
+          true
+        ],
+        [
+          "a",
+          "technology-dependent exponent in the simplified frequency model",
+          "dimensionless",
+          false
+        ],
+        [
+          "E_op",
+          "energy consumed per operation",
+          "J/op",
+          true
+        ],
+        [
+          "ops/s",
+          "operation throughput",
+          "operations/s",
+          true
+        ]
+      ],
+      "important": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "why": "Dynamic power, leakage, and energy per operation govern thermal limits and performance per watt.",
+      "notes": [
+        "P_dyn ≈ αCV²f is a first-order CMOS model; activity-factor conventions vary. The f_max relation is an empirical simplified trend, not a universal device law."
+      ]
+    },
+    "ce-tradeoffs": {
+      "params": [
+        [
+          "E/op",
+          "energy consumed per completed operation",
+          "J/op",
+          true
+        ],
+        [
+          "Throughput",
+          "completed operations per unit time",
+          "operations/s",
+          true
+        ],
+        [
+          "parallelism",
+          "concurrent operations or independent work available",
+          "operations in flight (count)",
+          true
+        ],
+        [
+          "latency",
+          "time for one operation or request",
+          "s/op",
+          true
+        ],
+        [
+          "Cost/unit",
+          "amortized cost per produced unit",
+          "currency/unit",
+          false
+        ],
+        [
+          "NRE",
+          "non-recurring engineering cost",
+          "currency",
+          false
+        ],
+        [
+          "volume",
+          "number of units over which NRE is amortized",
+          "units",
+          false
+        ],
+        [
+          "unit cost",
+          "recurring manufacturing cost per unit",
+          "currency/unit",
+          false
+        ]
+      ],
+      "important": [
+        0,
+        1
+      ],
+      "why": "Energy per operation and throughput versus latency are key hardware architecture trade-offs.",
+      "notes": [
+        "The throughput relation is Little's-law style and dimensionally requires parallelism as in-flight operations divided by latency; it is not a guarantee that adding parallelism improves throughput."
+      ]
+    },
+    "ce-switch": {
+      "params": [
+        [
+          "Data plane",
+          "forwarding workload rate",
+          "packets/s",
+          true
+        ],
+        [
+          "BW_total",
+          "aggregate switched bit rate",
+          "bits/s",
+          true
+        ],
+        [
+          "size",
+          "packet size used for rate conversion",
+          "bytes/packet",
+          true
+        ],
+        [
+          "Control plane",
+          "routing, telemetry, and management event workload",
+          "events/s",
+          false
+        ],
+        [
+          "events/s",
+          "control-plane event arrival rate",
+          "events/s",
+          false
+        ],
+        [
+          "packets/s",
+          "packet forwarding rate",
+          "packets/s",
+          true
+        ],
+        [
+          "CoPP rate",
+          "configured control-plane policing allowance",
+          "packets/s or events/s",
+          false
+        ],
+        [
+          "CPU capacity",
+          "control CPU service capacity for punted/control traffic",
+          "packets/s or events/s",
+          false
+        ]
+      ],
+      "important": [
+        0,
+        2
+      ],
+      "why": "A switch data plane must sustain line-rate packet forwarding while protecting limited CPU capacity from control traffic.",
+      "notes": [
+        "For packet rate, use BW_total in bits/s and packet size in bytes, hence factor 8. Actual wire-size accounting includes headers, framing, and interpacket gap."
+      ]
+    },
+    "apx-units": {
+      "params": [
+        [
+          "hex digit",
+          "one base-16 digit",
+          "4 bits",
+          false
+        ],
+        [
+          "GiB",
+          "gibibyte, binary byte unit",
+          "2^30 bytes",
+          false
+        ],
+        [
+          "GB",
+          "gigabyte, decimal byte unit",
+          "10^9 bytes",
+          false
+        ],
+        [
+          "n",
+          "number of bits in a signed two's-complement word",
+          "bits",
+          false
+        ]
+      ],
+      "important": [],
+      "why": "",
+      "notes": [
+        "Two's-complement signed range is −2^(n−1) through 2^(n−1)−1; the source's upper endpoint notation is correct only when the final −1 is read as part of the bound."
+      ]
+    },
+    "apx-latency": {
+      "params": [
+        [
+          "cycles",
+          "number of processor clock cycles elapsed",
+          "cycles",
+          true
+        ],
+        [
+          "t",
+          "elapsed time",
+          "s",
+          true
+        ],
+        [
+          "f",
+          "clock frequency",
+          "cycles/s (Hz)",
+          true
+        ],
+        [
+          "t_light",
+          "one-way light propagation delay in fiber",
+          "s",
+          true
+        ],
+        [
+          "distance",
+          "fiber path length",
+          "m",
+          false
+        ],
+        [
+          "latency ladder",
+          "approximate latency for each memory/storage/network hierarchy level",
+          "s",
+          false
+        ]
+      ],
+      "important": [
+        0,
+        1
+      ],
+      "why": "Converting latency to cycles and recognizing propagation delay help locate system bottlenecks.",
+      "notes": [
+        "About 5 ns/m is a typical fiber propagation estimate. 'Each level ≈10× slower' is a rough mnemonic, not a physical law."
+      ]
+    },
+    "apx-osvocab": {
+      "params": [
+        [
+          "Process",
+          "OS-scheduled program execution context",
+          "countable entity",
+          false
+        ],
+        [
+          "address space",
+          "virtual addresses visible to a process",
+          "bytes of virtual address range",
+          false
+        ],
+        [
+          "threads",
+          "execution streams within a process",
+          "threads (count)",
+          false
+        ],
+        [
+          "context switch",
+          "scheduler transition between execution contexts",
+          "event",
+          false
+        ],
+        [
+          "Context switch time",
+          "time spent changing execution context",
+          "s/event",
+          false
+        ],
+        [
+          "Page",
+          "virtual-memory allocation/mapping unit",
+          "bytes/page",
+          false
+        ]
+      ],
+      "important": [],
+      "why": "",
+      "notes": [
+        "4 KB and 2 MB are common page sizes, but page size is architecture and configuration dependent. Context-switch cost varies widely."
+      ]
+    },
+    "apx-linux": {
+      "params": [
+        [
+          "Link BW",
+          "nominal PCIe link payload bandwidth",
+          "bytes/s",
+          true
+        ],
+        [
+          "lanes",
+          "number of PCIe lanes",
+          "lanes",
+          false
+        ],
+        [
+          "GT/s",
+          "PCIe transfer rate per lane",
+          "transfers/s/lane",
+          false
+        ],
+        [
+          "encoding",
+          "payload fraction after line coding",
+          "dimensionless ratio",
+          false
+        ],
+        [
+          "Error rate",
+          "counter increment per observation interval",
+          "errors/s",
+          true
+        ],
+        [
+          "Δerrors",
+          "difference in error counter between samples",
+          "errors",
+          false
+        ],
+        [
+          "Δt",
+          "time between counter samples",
+          "s",
+          false
+        ],
+        [
+          "T",
+          "decoded temperature reading",
+          "°C",
+          false
+        ],
+        [
+          "raw",
+          "signed/unsigned sensor register value under a fixed-point encoding",
+          "sensor counts",
+          false
+        ]
+      ],
+      "important": [
+        0,
+        1
+      ],
+      "why": "Link bandwidth and error-rate telemetry are practical diagnostics for system performance and health.",
+      "notes": [
+        "PCIe rate conversion must include bits-to-bytes and line encoding. T=raw/256 is specific to some sensor formats; check the device's signedness, scale, and offset before applying."
+      ]
+    }
+  },
+  "gpu-course": {
+    "gp-server": {
+      "params": [
+        [
+          "BW_NVLink",
+          "aggregate bandwidth over the stated NVLink scope",
+          "bytes/s",
+          true
+        ],
+        [
+          "BW_C2C",
+          "aggregate chip-to-chip bandwidth",
+          "bytes/s",
+          true
+        ],
+        [
+          "BW_NIC",
+          "network-interface bandwidth",
+          "bytes/s",
+          true
+        ],
+        [
+          "t",
+          "transfer duration",
+          "s",
+          true
+        ],
+        [
+          "size",
+          "transferred payload",
+          "bytes",
+          true
+        ],
+        [
+          "latency",
+          "fixed transfer startup/propagation delay",
+          "s",
+          true
+        ],
+        [
+          "P_tray",
+          "total server tray electrical power",
+          "W",
+          true
+        ],
+        [
+          "P_GPU",
+          "power consumed by each GPU in the tray",
+          "W/GPU",
+          true
+        ],
+        [
+          "P_CPU",
+          "power consumed by each CPU in the tray",
+          "W/CPU",
+          true
+        ],
+        [
+          "P_NIC",
+          "NIC power",
+          "W",
+          true
+        ],
+        [
+          "P_misc",
+          "other tray power such as memory, fans, and conversion losses",
+          "W",
+          true
+        ]
+      ],
+      "important": [
+        0,
+        1,
+        2
+      ],
+      "why": "Interconnect bandwidth, transfer latency, and tray power define GPU system bottlenecks and operating cost.",
+      "notes": [
+        "The 1.8:0.9:0.1 TB/s figures are illustrative and scope-dependent; bandwidth directionality and aggregate versus per-device conventions must be checked."
+      ]
+    },
+    "gp-package": {
+      "params": [
+        [
+          "BW_HBM",
+          "aggregate HBM bandwidth attached to the package",
+          "bytes/s",
+          true
+        ],
+        [
+          "N_stacks",
+          "number of HBM stacks",
+          "stacks (count)",
+          false
+        ],
+        [
+          "BW_stack",
+          "bandwidth of one HBM stack",
+          "bytes/s/stack",
+          true
+        ],
+        [
+          "E_move",
+          "energy to move data across the indicated physical path",
+          "J/bit or J/byte",
+          true
+        ],
+        [
+          "distance",
+          "physical data path length",
+          "m",
+          false
+        ],
+        [
+          "Y",
+          "manufacturing yield probability for a die of stated area",
+          "dimensionless ratio",
+          false
+        ],
+        [
+          "D_0",
+          "effective defect density in the simplified yield model",
+          "defects/area",
+          false
+        ],
+        [
+          "A",
+          "die area",
+          "area units matching D_0",
+          false
+        ]
+      ],
+      "important": [
+        0,
+        1
+      ],
+      "why": "HBM bandwidth and data-movement energy are major GPU package constraints.",
+      "notes": [
+        "Y=e^(−D0A) is a simplified Poisson defect-yield model; real yield includes defect clustering, process variation, and known-good-die/package effects."
+      ]
+    },
+    "gp-hbm": {
+      "params": [
+        [
+          "BW_stack",
+          "bandwidth of one HBM stack",
+          "bytes/s",
+          true
+        ],
+        [
+          "width",
+          "aggregate data bus width per stack",
+          "bits",
+          false
+        ],
+        [
+          "rate_pin",
+          "data rate per data pin",
+          "bits/s/pin",
+          false
+        ],
+        [
+          "t_access",
+          "memory access time",
+          "s",
+          true
+        ],
+        [
+          "t_RCD",
+          "row activation to column command delay",
+          "s",
+          false
+        ],
+        [
+          "t_CL",
+          "column command to data latency",
+          "s",
+          false
+        ],
+        [
+          "t_on-chip",
+          "additional on-die/interconnect transfer latency",
+          "s",
+          false
+        ],
+        [
+          "efficiency",
+          "fraction of transferred bytes that are useful to the workload",
+          "dimensionless ratio",
+          true
+        ],
+        [
+          "useful bytes",
+          "bytes consumed by computation",
+          "bytes",
+          false
+        ],
+        [
+          "bytes transferred",
+          "all bytes moved from memory, including unused data",
+          "bytes",
+          false
+        ]
+      ],
+      "important": [
+        0,
+        1,
+        2
+      ],
+      "why": "HBM bandwidth and access latency determine whether GPU workloads are memory-bound.",
+      "notes": [
+        "The bandwidth equation assumes rate_pin is in bits/s and divides by eight to produce bytes/s; practical sustained bandwidth is below peak due to protocol and access patterns."
+      ]
+    },
+    "gp-die": {
+      "params": [
+        [
+          "t_avg",
+          "average memory access latency",
+          "s/access",
+          true
+        ],
+        [
+          "h_L1",
+          "L1 hit fraction",
+          "dimensionless ratio",
+          true
+        ],
+        [
+          "t_L1",
+          "L1 hit latency",
+          "s",
+          true
+        ],
+        [
+          "h_L2",
+          "L2 hit fraction conditional on L1 miss",
+          "dimensionless ratio",
+          true
+        ],
+        [
+          "t_L2",
+          "L2 hit latency",
+          "s",
+          true
+        ],
+        [
+          "t_HBM",
+          "HBM service latency",
+          "s",
+          true
+        ],
+        [
+          "cycles",
+          "elapsed GPU clock cycles",
+          "cycles",
+          false
+        ],
+        [
+          "t",
+          "elapsed time",
+          "s",
+          false
+        ],
+        [
+          "f_clk",
+          "GPU clock frequency",
+          "cycles/s (Hz)",
+          false
+        ],
+        [
+          "FLOPS",
+          "floating-point operations per second",
+          "FLOP/s",
+          true
+        ],
+        [
+          "N_SM",
+          "number of streaming multiprocessors",
+          "SMs (count)",
+          false
+        ],
+        [
+          "FLOP/clk/SM",
+          "peak floating-point operations issued per SM per clock",
+          "FLOP/cycle/SM",
+          true
+        ],
+        [
+          "f",
+          "GPU clock frequency",
+          "cycles/s (Hz)",
+          true
+        ]
+      ],
+      "important": [
+        0,
+        1,
+        2
+      ],
+      "why": "Memory hierarchy latency and peak compute rate help identify the GPU's limiting resource.",
+      "notes": [
+        "The stated L2 hit rate is conditional on an L1 miss. Peak FLOPS depends on operation type, precision, and supported issue rate; cycles=t×f_clk is a nominal conversion."
+      ]
+    },
+    "gp-sm": {
+      "params": [
+        [
+          "issue rate",
+          "instructions issued per SM per clock in the stated model",
+          "instructions/cycle/SM",
+          false
+        ],
+        [
+          "instr",
+          "issued instruction",
+          "instructions",
+          false
+        ],
+        [
+          "clk",
+          "one SM clock cycle",
+          "cycles",
+          false
+        ],
+        [
+          "threads_max",
+          "maximum resident threads per SM in the stated configuration",
+          "threads",
+          false
+        ],
+        [
+          "warps",
+          "resident warp count",
+          "warps",
+          false
+        ],
+        [
+          "32",
+          "threads in one NVIDIA warp",
+          "threads/warp",
+          false
+        ],
+        [
+          "occupancy",
+          "active resident warps divided by hardware maximum",
+          "dimensionless ratio",
+          true
+        ],
+        [
+          "active warps",
+          "warps currently resident and eligible on an SM",
+          "warps",
+          true
+        ]
+      ],
+      "important": [
+        2
+      ],
+      "why": "Occupancy affects latency hiding and therefore achieved throughput under memory stalls.",
+      "notes": [
+        "The 4 instructions/clock and 64-warp limit are architecture-specific examples, not universal GPU constants."
+      ]
+    },
+    "gp-warp": {
+      "params": [
+        [
+          "bytes in flight",
+          "data concurrently outstanding on a link or memory path",
+          "bytes",
+          true
+        ],
+        [
+          "latency",
+          "round-trip or service latency for the modeled path",
+          "s",
+          true
+        ],
+        [
+          "bandwidth",
+          "sustained data rate for that path",
+          "bytes/s",
+          true
+        ],
+        [
+          "warps needed",
+          "approximate concurrent warps needed to cover memory latency",
+          "warps (count)",
+          true
+        ],
+        [
+          "work per warp between loads",
+          "useful execution time between dependent memory operations for a warp",
+          "s",
+          true
+        ],
+        [
+          "800G port",
+          "network interface rate of 800 gigabits/s",
+          "bits/s",
+          false
+        ]
+      ],
+      "important": [
+        0,
+        1,
+        2
+      ],
+      "why": "Latency-bandwidth product estimates in-flight data and concurrency needed to keep high-bandwidth paths busy.",
+      "notes": [
+        "This uses Little's law and consistent byte/s units. 800 Gb/s equals 100 GB/s before protocol overhead; the 5 µs example is 500 KB in flight."
+      ]
+    },
+    "gp-tensor": {
+      "params": [
+        [
+          "FLOPs",
+          "floating-point operations for one matrix multiply",
+          "FLOPs",
+          true
+        ],
+        [
+          "M",
+          "rows of matrix A and output matrix C",
+          "elements",
+          false
+        ],
+        [
+          "N",
+          "columns of matrix B and output matrix C",
+          "elements",
+          false
+        ],
+        [
+          "K",
+          "shared inner dimension of A and B",
+          "elements",
+          false
+        ],
+        [
+          "AI",
+          "arithmetic intensity: useful operations per byte transferred",
+          "FLOP/byte",
+          true
+        ],
+        [
+          "bytes(A)",
+          "bytes read for matrix A",
+          "bytes",
+          false
+        ],
+        [
+          "bytes(B)",
+          "bytes read for matrix B",
+          "bytes",
+          false
+        ],
+        [
+          "bytes(C)",
+          "bytes written/read for output C under the assumed model",
+          "bytes",
+          false
+        ],
+        [
+          "ridge",
+          "compute peak divided by memory bandwidth; roofline crossover",
+          "FLOP/byte",
+          true
+        ],
+        [
+          "FLOPS_peak",
+          "peak compute throughput for the chosen precision",
+          "FLOP/s",
+          true
+        ],
+        [
+          "BW_HBM",
+          "peak or sustained HBM bandwidth under the same scope",
+          "bytes/s",
+          true
+        ]
+      ],
+      "important": [
+        1,
+        2
+      ],
+      "why": "Arithmetic intensity and the roofline ridge identify whether a matrix workload is compute-bound or memory-bound.",
+      "notes": [
+        "FLOPs=2MNK assumes conventional multiply-add counting as two operations. The stated 560 FLOP/B is an estimate tied to a particular peak/bandwidth configuration and precision."
+      ]
+    },
+    "gp-ladder": {
+      "params": [
+        [
+          "t",
+          "transfer time",
+          "s",
+          true
+        ],
+        [
+          "latency",
+          "fixed startup or propagation component",
+          "s",
+          true
+        ],
+        [
+          "size",
+          "message/data volume",
+          "bytes",
+          true
+        ],
+        [
+          "BW",
+          "effective bandwidth",
+          "bytes/s",
+          true
+        ],
+        [
+          "size_½",
+          "message size where fixed latency equals size/BW time",
+          "bytes",
+          true
+        ]
+      ],
+      "important": [
+        0,
+        1,
+        2
+      ],
+      "why": "The latency-bandwidth crossover shows when small messages are latency-bound and large transfers bandwidth-bound.",
+      "notes": [
+        "The crossover is latency×BW; use matching decimal/binary byte units and sustained bandwidth. The 5 µs × 100 GB/s example gives 500,000 bytes (500 kB decimal)."
+      ]
+    },
+    "gp-journey": {
+      "params": [
+        [
+          "T_answer",
+          "time from request start to final generated token",
+          "s",
+          true
+        ],
+        [
+          "RTT",
+          "request/response network round-trip latency",
+          "s",
+          true
+        ],
+        [
+          "queue",
+          "time waiting for service in queues",
+          "s",
+          true
+        ],
+        [
+          "T_prefill",
+          "prompt ingestion and initial model processing time",
+          "s",
+          true
+        ],
+        [
+          "T_KV",
+          "time to transfer required KV cache",
+          "s",
+          true
+        ],
+        [
+          "n_out",
+          "number of output tokens",
+          "tokens",
+          false
+        ],
+        [
+          "TPOT",
+          "steady-state time per output token",
+          "s/token",
+          true
+        ],
+        [
+          "TTFT",
+          "time to first generated token",
+          "s",
+          true
+        ],
+        [
+          "bytes_KV",
+          "KV cache bytes moved for this handoff",
+          "bytes",
+          true
+        ],
+        [
+          "BW_link",
+          "effective link bandwidth for the KV transfer",
+          "bytes/s",
+          true
+        ]
+      ],
+      "important": [
+        0,
+        1,
+        2
+      ],
+      "why": "End-to-end token latency combines network delay, queueing, compute, and memory movement.",
+      "notes": [
+        "The equation assumes n_out≥1 and a serial decomposition; overlap between compute and transfer can reduce total time. T_KV=size/BW alone omits fixed transfer latency unless accounted elsewhere."
+      ]
+    },
+    "gp-tokens": {
+      "params": [
+        [
+          "n_tokens",
+          "estimated token count represented by text",
+          "tokens",
+          false
+        ],
+        [
+          "characters",
+          "character count of the text",
+          "characters",
+          false
+        ],
+        [
+          "x",
+          "embedding vector for a token",
+          "dimensionless/model activation values",
+          false
+        ],
+        [
+          "token_id",
+          "integer vocabulary index of one token",
+          "index",
+          false
+        ],
+        [
+          "d",
+          "embedding vector width",
+          "elements",
+          false
+        ],
+        [
+          "bytes_embed",
+          "storage required for the embedding table",
+          "bytes",
+          true
+        ],
+        [
+          "V",
+          "vocabulary size, number of token IDs",
+          "tokens (count)",
+          false
+        ],
+        [
+          "bytes",
+          "storage bytes per embedding element",
+          "bytes/element",
+          false
+        ]
+      ],
+      "important": [
+        2
+      ],
+      "why": "Embedding-table size is a useful model memory capacity estimate.",
+      "notes": [
+        "Characters/4 is only an English-language rough estimate; tokenization varies with language, formatting, and model vocabulary. Table size omits alignment and metadata."
+      ]
+    },
+    "gp-layer": {
+      "params": [
+        [
+          "Q",
+          "query activation matrix",
+          "model elements",
+          false
+        ],
+        [
+          "K",
+          "key activation matrix",
+          "model elements",
+          false
+        ],
+        [
+          "V",
+          "value activation matrix",
+          "model elements",
+          false
+        ],
+        [
+          "d_k",
+          "key/query head dimension",
+          "elements",
+          false
+        ],
+        [
+          "softmax",
+          "row-wise normalized exponential operation",
+          "dimensionless transform",
+          false
+        ],
+        [
+          "FLOPs/token",
+          "approximate floating-point work per generated token",
+          "FLOPs/token",
+          true
+        ],
+        [
+          "params",
+          "number of model parameters contributing to a token's forward pass",
+          "parameters (count)",
+          true
+        ],
+        [
+          "all-reduces per step",
+          "number of collective reductions in one decode step",
+          "collectives/step",
+          true
+        ],
+        [
+          "layers",
+          "number of transformer layers",
+          "layers (count)",
+          false
+        ]
+      ],
+      "important": [
+        1,
+        2
+      ],
+      "why": "Per-token model work and collective count connect transformer structure to compute and network load.",
+      "notes": [
+        "FLOPs/token≈2×params is a rough dense-forward estimate; attention, embeddings, sparsity, MoE routing, and precision-specific operations change it. The collective count assumes two all-reduces per layer with tensor parallelism."
+      ]
+    },
+    "gp-prefill": {
+      "params": [
+        [
+          "T_prefill",
+          "time to process prompt and produce initial state",
+          "s",
+          true
+        ],
+        [
+          "N_params",
+          "number of model parameters",
+          "parameters (count)",
+          false
+        ],
+        [
+          "n_prompt",
+          "number of input prompt tokens",
+          "tokens",
+          true
+        ],
+        [
+          "FLOPS",
+          "available model compute throughput",
+          "FLOP/s",
+          true
+        ],
+        [
+          "MFU",
+          "model FLOP utilization, achieved fraction of nominal peak",
+          "dimensionless ratio",
+          true
+        ],
+        [
+          "T_decode step",
+          "time for one generation step",
+          "s/step",
+          true
+        ],
+        [
+          "bytes_weights",
+          "model weight bytes read for the step",
+          "bytes",
+          true
+        ],
+        [
+          "bytes_KV",
+          "KV cache bytes read/written for the step",
+          "bytes",
+          true
+        ],
+        [
+          "BW_HBM",
+          "effective HBM bandwidth",
+          "bytes/s",
+          true
+        ],
+        [
+          "AI_prefill",
+          "prefill arithmetic intensity",
+          "FLOP/byte",
+          true
+        ],
+        [
+          "AI_decode",
+          "decode arithmetic intensity",
+          "FLOP/byte",
+          true
+        ],
+        [
+          "batch",
+          "number of sequences processed together",
+          "sequences (count)",
+          true
+        ]
+      ],
+      "important": [
+        0,
+        1,
+        2
+      ],
+      "why": "Prefill tends toward compute limits while decode often hits memory bandwidth, shaping GPU capacity and network planning.",
+      "notes": [
+        "Prefill numerator approximates two FLOPs per parameter per prompt token. Weight/KV traffic depends on batch, cache reuse, precision, and implementation. MFU is dimensionless."
+      ]
+    },
+    "gp-kv": {
+      "params": [
+        [
+          "KV/token",
+          "key and value cache bytes for one token in one sequence",
+          "bytes/token",
+          true
+        ],
+        [
+          "L",
+          "number of transformer layers",
+          "layers (count)",
+          false
+        ],
+        [
+          "h_kv",
+          "number of key/value heads",
+          "heads (count)",
+          false
+        ],
+        [
+          "d_head",
+          "elements per attention head",
+          "elements/head",
+          false
+        ],
+        [
+          "bytes",
+          "storage bytes per KV element",
+          "bytes/element",
+          false
+        ],
+        [
+          "KV/seq",
+          "KV cache storage for one sequence at stated context",
+          "bytes/sequence",
+          true
+        ],
+        [
+          "context",
+          "sequence context length",
+          "tokens",
+          false
+        ],
+        [
+          "users_max",
+          "memory-limited number of concurrent sequences",
+          "sequences (count)",
+          true
+        ],
+        [
+          "HBM",
+          "memory capacity available for KV cache",
+          "bytes",
+          true
+        ],
+        [
+          "weights",
+          "memory capacity occupied by model weights",
+          "bytes",
+          true
+        ]
+      ],
+      "important": [
+        0,
+        1,
+        2
+      ],
+      "why": "KV cache capacity controls concurrent users and can determine whether inference fits on the GPU group.",
+      "notes": [
+        "Formula assumes standard multi-head K and V storage with equal head dimensions at each layer. HBM must mean usable capacity after runtime/workspace reservations; users_max is a continuous estimate that should be rounded down."
+      ]
+    },
+    "gp-decode": {
+      "params": [
+        [
+          "TPOT",
+          "time per output token after the first token",
+          "s/token",
+          true
+        ],
+        [
+          "W",
+          "model weight bytes read per decode step",
+          "bytes/step",
+          true
+        ],
+        [
+          "KV",
+          "KV cache bytes accessed per decode step for the modeled batch",
+          "bytes/step",
+          true
+        ],
+        [
+          "BW_eff",
+          "effective memory bandwidth available to this workload",
+          "bytes/s",
+          true
+        ],
+        [
+          "N_act",
+          "active model parameters participating in the decode step",
+          "parameters (count)",
+          true
+        ],
+        [
+          "B",
+          "batch size, concurrent sequences",
+          "sequences (count)",
+          true
+        ],
+        [
+          "FLOPS_eff",
+          "effective compute rate for the modeled precision/workload",
+          "FLOP/s",
+          true
+        ],
+        [
+          "tokens/s per user",
+          "per-sequence generation rate",
+          "tokens/s/user",
+          true
+        ],
+        [
+          "tokens/s total",
+          "aggregate generation throughput",
+          "tokens/s",
+          true
+        ]
+      ],
+      "important": [
+        0,
+        1,
+        2
+      ],
+      "why": "Decode speed is bounded by the slower of memory movement and compute; the maximum defines user-visible token latency.",
+      "notes": [
+        "The compute term assumes roughly two operations per active parameter per token across B sequences. W and KV must correspond to the same step and batching scope; efficiencies are already folded into BW_eff and FLOPS_eff."
+      ]
+    },
+    "gp-sample": {
+      "params": [
+        [
+          "p_i",
+          "softmax probability assigned to vocabulary token i",
+          "dimensionless probability",
+          false
+        ],
+        [
+          "z_i",
+          "model logit score for token i",
+          "model score (dimensionless convention)",
+          false
+        ],
+        [
+          "T",
+          "sampling temperature applied to logits",
+          "dimensionless",
+          false
+        ],
+        [
+          "j",
+          "index over vocabulary candidates",
+          "dimensionless index",
+          false
+        ],
+        [
+          "top-p",
+          "cumulative probability cutoff for nucleus sampling",
+          "dimensionless ratio",
+          false
+        ],
+        [
+          "logits",
+          "unnormalized model scores over vocabulary",
+          "scores",
+          false
+        ],
+        [
+          "h",
+          "final hidden-state vector",
+          "model activation values",
+          false
+        ],
+        [
+          "W_out",
+          "output projection matrix mapping hidden state to vocabulary scores",
+          "model weights",
+          false
+        ],
+        [
+          "V",
+          "vocabulary size",
+          "tokens (count)",
+          false
+        ]
+      ],
+      "important": [],
+      "why": "",
+      "notes": [
+        "Temperature must be positive for the standard formula. Top-p selects the smallest ranked candidate set reaching the requested cumulative probability; p here is a threshold, not a single-token probability."
+      ]
+    },
+    "gp-batch": {
+      "params": [
+        [
+          "throughput",
+          "aggregate generated token rate",
+          "tokens/s",
+          true
+        ],
+        [
+          "B",
+          "number of concurrent sequences in the batch",
+          "sequences (count)",
+          true
+        ],
+        [
+          "TPOT(B)",
+          "time per generated token at batch size B",
+          "s/token",
+          true
+        ],
+        [
+          "W",
+          "model weights read per decode step",
+          "bytes",
+          true
+        ],
+        [
+          "KV",
+          "KV cache traffic per sequence per decode step",
+          "bytes/sequence/step",
+          true
+        ],
+        [
+          "BW",
+          "effective bandwidth available to the batch",
+          "bytes/s",
+          true
+        ],
+        [
+          "tokens/s/W",
+          "throughput divided by GPU electrical power",
+          "tokens/J",
+          true
+        ],
+        [
+          "P_GPU",
+          "GPU electrical power",
+          "W (J/s)",
+          true
+        ]
+      ],
+      "important": [
+        0,
+        1,
+        2
+      ],
+      "why": "Batching trades aggregate token throughput against per-user latency, memory bandwidth, and energy efficiency.",
+      "notes": [
+        "In TPOT(B), the KV term is modeled as B×per-sequence traffic; the weight term assumes weights are reused across the batch. The shorthand tokens/s/W is dimensionally tokens/J, not a power-normalized rate with units W."
+      ]
+    },
+    "gp-parallel": {
+      "params": [
+        [
+          "T_all-reduce",
+          "duration of a ring all-reduce",
+          "s",
+          true
+        ],
+        [
+          "N",
+          "number of participating GPUs",
+          "GPUs (count)",
+          false
+        ],
+        [
+          "S",
+          "message size per participant under the stated ring convention",
+          "bytes",
+          true
+        ],
+        [
+          "BW",
+          "effective link bandwidth per participant",
+          "bytes/s",
+          true
+        ],
+        [
+          "α",
+          "per-hop message startup latency",
+          "s",
+          true
+        ],
+        [
+          "bytes_a2a",
+          "MoE all-to-all data volume per leg",
+          "bytes",
+          true
+        ],
+        [
+          "tokens",
+          "tokens routed in the all-to-all",
+          "tokens",
+          false
+        ],
+        [
+          "d",
+          "hidden/embedding width",
+          "elements/token",
+          false
+        ],
+        [
+          "top-k",
+          "number of expert assignments per token",
+          "assignments/token",
+          false
+        ],
+        [
+          "bytes",
+          "bytes per activation element",
+          "bytes/element",
+          false
+        ],
+        [
+          "bubble",
+          "fraction of pipeline schedule idle due to fill/drain",
+          "dimensionless ratio",
+          true
+        ],
+        [
+          "stages",
+          "number of pipeline stages",
+          "stages (count)",
+          false
+        ],
+        [
+          "microbatches",
+          "number of microbatches in the schedule",
+          "microbatches (count)",
+          false
+        ]
+      ],
+      "important": [
+        0,
+        1,
+        2
+      ],
+      "why": "Collective communication and pipeline bubbles consume time and network capacity in multi-GPU workloads.",
+      "notes": [
+        "Ring all-reduce formula assumes a common convention where S is the full tensor size per participant; factor-of-two traffic is represented by the 2(N−1)/N coefficient. All-to-all bytes may need a factor for send/receive or both legs depending on accounting convention."
+      ]
+    },
+    "gp-net": {
+      "params": [
+        [
+          "T_KV",
+          "network time to move KV cache across the fabric",
+          "s",
+          true
+        ],
+        [
+          "n_prompt",
+          "prompt token count whose KV state is transferred",
+          "tokens",
+          false
+        ],
+        [
+          "KV/token",
+          "cache bytes generated per token per sequence",
+          "bytes/token",
+          true
+        ],
+        [
+          "BW",
+          "effective network bandwidth",
+          "bytes/s",
+          true
+        ],
+        [
+          "η",
+          "fraction of nominal link bandwidth achieved by payload",
+          "dimensionless ratio",
+          true
+        ],
+        [
+          "hops",
+          "number of network hops on the path",
+          "hops (count)",
+          false
+        ],
+        [
+          "t_hop",
+          "per-hop forwarding/propagation delay",
+          "s/hop",
+          true
+        ],
+        [
+          "T_a2a",
+          "time for one all-to-all communication leg",
+          "s",
+          true
+        ],
+        [
+          "bytes_a2a",
+          "all-to-all payload per leg",
+          "bytes",
+          true
+        ],
+        [
+          "α",
+          "fixed startup latency for the collective/transfer",
+          "s",
+          true
+        ],
+        [
+          "800 Gb/s",
+          "nominal port line rate",
+          "bits/s",
+          false
+        ],
+        [
+          "100 GB/s",
+          "decimal byte rate equal to 800 Gb/s divided by eight",
+          "bytes/s",
+          false
+        ]
+      ],
+      "important": [
+        0,
+        1,
+        2
+      ],
+      "why": "KV transfer and all-to-all traffic make fabric bandwidth and hop latency part of inference throughput.",
+      "notes": [
+        "The first equation treats KV/token as per sequence and omits serialization overhead beyond η. 800 Gb/s=100 GB/s is a line-rate unit conversion, before encoding/protocol losses."
+      ]
+    },
+    "gp-budget": {
+      "params": [
+        [
+          "TPOT",
+          "time per output token",
+          "s/token",
+          true
+        ],
+        [
+          "T_compute",
+          "compute time per token",
+          "s/token",
+          true
+        ],
+        [
+          "L",
+          "number of transformer layers incurring communication",
+          "layers (count)",
+          false
+        ],
+        [
+          "n_coll",
+          "collective operations per layer per token",
+          "collectives/layer/token",
+          false
+        ],
+        [
+          "α",
+          "base latency per collective",
+          "s/collective",
+          true
+        ],
+        [
+          "Δ_slow",
+          "additional latency penalty from the slowest link/participant",
+          "s/collective",
+          true
+        ],
+        [
+          "T_answer",
+          "total time to produce the answer",
+          "s",
+          true
+        ],
+        [
+          "TTFT",
+          "time to first token",
+          "s",
+          true
+        ],
+        [
+          "n_out",
+          "number of generated tokens",
+          "tokens",
+          false
+        ]
+      ],
+      "important": [
+        0,
+        1,
+        2
+      ],
+      "why": "Per-token communication latency accumulates across layers and directly limits generated-token rate.",
+      "notes": [
+        "The numeric illustration 80×2×6 µs=0.96 ms≈1 ms ignores compute, overlap, and any additional Δ_slow; it is communication-only arithmetic. Ensure α+Δ_slow is the per-collective latency and avoid counting the same slow-path delay twice."
+      ]
+    },
+    "gp-impact": {
+      "params": [
+        [
+          "tokens/s/MW",
+          "token throughput normalized by total system power",
+          "tokens/s/MW",
+          true
+        ],
+        [
+          "tokens/s",
+          "aggregate generation throughput",
+          "tokens/s",
+          true
+        ],
+        [
+          "P_GPU",
+          "GPU electrical power",
+          "W",
+          true
+        ],
+        [
+          "P_network",
+          "network equipment power allocated to the workload",
+          "W",
+          true
+        ],
+        [
+          "P_optics",
+          "optics electrical power",
+          "W",
+          true
+        ],
+        [
+          "E_bit",
+          "optical energy per transmitted bit",
+          "J/bit",
+          true
+        ],
+        [
+          "BW",
+          "optical bit rate",
+          "bits/s",
+          true
+        ],
+        [
+          "p99 TPOT",
+          "99th percentile time per output token",
+          "s/token",
+          true
+        ],
+        [
+          "TPOT",
+          "typical/central token time",
+          "s/token",
+          true
+        ],
+        [
+          "tail of slowest message",
+          "additional delay from a straggling communication operation",
+          "s",
+          true
+        ]
+      ],
+      "important": [
+        0,
+        1,
+        2
+      ],
+      "why": "Network energy and tail latency affect inference efficiency and user experience alongside average throughput.",
+      "notes": [
+        "P_optics=E_bit×BW requires BW in bits/s and gives watts; use the optical data rate associated with the power scope. The p99 expression is qualitative: a percentile is not generally the mean plus a single-message tail without a distribution model."
+      ]
+    },
+    "apx-gpunum": {
+      "params": [
+        [
+          "cycles",
+          "elapsed GPU clock cycles",
+          "cycles",
+          false
+        ],
+        [
+          "ns",
+          "latency in nanoseconds",
+          "ns",
+          false
+        ],
+        [
+          "GHz",
+          "clock frequency in gigahertz",
+          "cycles/s",
+          false
+        ],
+        [
+          "B",
+          "byte",
+          "8 bits",
+          false
+        ],
+        [
+          "b",
+          "bit",
+          "binary digit",
+          false
+        ],
+        [
+          "Gb/s",
+          "gigabits per second, decimal",
+          "bits/s",
+          true
+        ],
+        [
+          "GB/s",
+          "gigabytes per second, decimal",
+          "bytes/s",
+          true
+        ],
+        [
+          "BDP",
+          "bandwidth-delay product, data in flight",
+          "bytes",
+          true
+        ],
+        [
+          "BW",
+          "link/data bandwidth",
+          "bytes/s",
+          true
+        ],
+        [
+          "RTT",
+          "round-trip time",
+          "s",
+          true
+        ]
+      ],
+      "important": [
+        1,
+        2
+      ],
+      "why": "Unit conversion and bandwidth-delay product are essential for sizing high-speed GPU fabrics.",
+      "notes": [
+        "cycles=ns×GHz is numerically valid because ns·GHz is dimensionless in cycle units. 800 Gb/s=100 GB/s uses decimal prefixes."
+      ]
+    },
+    "apx-infmath": {
+      "params": [
+        [
+          "W",
+          "model weight storage footprint",
+          "bytes",
+          true
+        ],
+        [
+          "params",
+          "number of model parameters",
+          "parameters (count)",
+          false
+        ],
+        [
+          "bytes",
+          "storage per parameter",
+          "bytes/parameter",
+          false
+        ],
+        [
+          "FLOPs_prefill",
+          "approximate compute work for prompt prefill",
+          "FLOPs",
+          true
+        ],
+        [
+          "N",
+          "model parameter count",
+          "parameters (count)",
+          false
+        ],
+        [
+          "n_prompt",
+          "prompt length",
+          "tokens",
+          false
+        ],
+        [
+          "TPOT",
+          "time per decode token",
+          "s/token",
+          true
+        ],
+        [
+          "N_GPU",
+          "number of GPUs sharing model work",
+          "GPUs (count)",
+          false
+        ],
+        [
+          "BW",
+          "effective bandwidth per GPU under scaling assumptions",
+          "bytes/s/GPU",
+          true
+        ],
+        [
+          "η",
+          "parallel efficiency / achieved fraction of aggregate bandwidth",
+          "dimensionless ratio",
+          true
+        ],
+        [
+          "L",
+          "number of transformer layers",
+          "layers (count)",
+          false
+        ],
+        [
+          "α",
+          "communication startup latency per collective",
+          "s/collective",
+          true
+        ]
+      ],
+      "important": [
+        0,
+        1,
+        2
+      ],
+      "why": "Weight footprint, prefill work, and communication latency provide quick inference-capacity estimates.",
+      "notes": [
+        "Weight memory omits optimizer state, metadata, and allocator overhead. TPOT equation assumes evenly sharded weight traffic across N_GPU and 2L communication startups; its scope differs if collective count or overlap differs."
+      ]
+    },
+    "apx-train": {
+      "params": [
+        [
+          "FLOPs_train",
+          "approximate total training arithmetic",
+          "FLOPs",
+          true
+        ],
+        [
+          "N",
+          "number of trainable model parameters",
+          "parameters (count)",
+          false
+        ],
+        [
+          "D",
+          "training tokens processed",
+          "tokens",
+          false
+        ],
+        [
+          "T_step",
+          "duration of one training step",
+          "s",
+          true
+        ],
+        [
+          "T_comp",
+          "compute portion of step",
+          "s",
+          true
+        ],
+        [
+          "T_comm",
+          "communication portion of step",
+          "s",
+          true
+        ],
+        [
+          "T_overlap",
+          "communication hidden by simultaneous computation",
+          "s",
+          true
+        ],
+        [
+          "bytes_grad AR",
+          "gradient all-reduce bytes per GPU per step under the stated convention",
+          "bytes/GPU/step",
+          true
+        ],
+        [
+          "bytes per GPU",
+          "gradient storage bytes per GPU",
+          "bytes/GPU",
+          false
+        ]
+      ],
+      "important": [
+        0,
+        1,
+        2
+      ],
+      "why": "Training compute and communication determine step time and cluster bandwidth demand.",
+      "notes": [
+        "6ND is a rough dense-training FLOP estimate and varies with optimizer/model architecture. Gradient all-reduce traffic convention depends on sharding and ring accounting; confirm whether factor two denotes ring send traffic or gradient read/write bytes."
+      ]
+    },
+    "apx-cuda": {
+      "params": [
+        [
+          "blocks",
+          "number of grid blocks required to cover work",
+          "blocks (count)",
+          false
+        ],
+        [
+          "work",
+          "number of work items to execute",
+          "items",
+          false
+        ],
+        [
+          "block size",
+          "work items assigned per block",
+          "items/block",
+          false
+        ],
+        [
+          "T_launch",
+          "overhead per kernel launch",
+          "s/launch",
+          true
+        ],
+        [
+          "kernels per step",
+          "kernel launches in one iteration/step",
+          "launches/step",
+          true
+        ],
+        [
+          "T_visible",
+          "communication time not hidden by computation",
+          "s",
+          true
+        ],
+        [
+          "T_comm",
+          "total communication duration",
+          "s",
+          true
+        ],
+        [
+          "T_overlap",
+          "communication duration overlapped with computation",
+          "s",
+          true
+        ]
+      ],
+      "important": [
+        1,
+        2
+      ],
+      "why": "Kernel launch overhead and exposed communication can limit short GPU workloads and distributed steps.",
+      "notes": [
+        "Blocks=ceil(work/block size) assumes uniform blocks and may require a partially filled final block. CUDA graphs reduce launch overhead in suitable workloads but do not eliminate it universally."
+      ]
+    }
+  }
+}

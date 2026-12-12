@@ -1,0 +1,4796 @@
+{
+  "cc-course": {
+    "cc-why": {
+      "params": [
+        [
+          "Oversubscription",
+          "Ratio of aggregate offered ingress rate to egress capacity",
+          "ratio",
+          true
+        ],
+        [
+          "R_in",
+          "Offered rate of one incoming flow or port",
+          "Gb/s",
+          true
+        ],
+        [
+          "C_out, C",
+          "Rate the output link can serve",
+          "Gb/s",
+          true
+        ],
+        [
+          "Q",
+          "Data waiting at the congested output",
+          "Gbit",
+          true
+        ],
+        [
+          "t",
+          "Elapsed time",
+          "s",
+          false
+        ],
+        [
+          "dQ/dt",
+          "Net rate at which the queue fills or drains",
+          "Gb/s",
+          true
+        ],
+        [
+          "T_step",
+          "Duration of one synchronized workload step",
+          "s",
+          true
+        ],
+        [
+          "T_compute",
+          "Compute portion of the step",
+          "s",
+          false
+        ],
+        [
+          "T_comm,i",
+          "Communication completion time for flow or participant i",
+          "s",
+          true
+        ],
+        [
+          "i",
+          "Flow or participant index",
+          "unitless",
+          false
+        ]
+      ],
+      "important": [
+        0,
+        1,
+        2
+      ],
+      "why": "A faster port changes both the queue buildup rate and the collective completion time.",
+      "notes": []
+    },
+    "cc-queue": {
+      "params": [
+        [
+          "t_queue",
+          "Time to serve data already ahead of the packet",
+          "s",
+          true
+        ],
+        [
+          "Q",
+          "Data ahead of the packet in the egress queue",
+          "B",
+          true
+        ],
+        [
+          "C",
+          "Egress service rate",
+          "B/s",
+          true
+        ],
+        [
+          "BDP",
+          "Bandwidth-delay product, or data needed in flight for one RTT at line rate",
+          "B",
+          true
+        ],
+        [
+          "RTT",
+          "Round-trip time of the relevant path",
+          "s",
+          true
+        ],
+        [
+          "L",
+          "Mean number of packets in the measured queue or system",
+          "packets",
+          false
+        ],
+        [
+          "λ",
+          "Mean packet arrival rate in steady state",
+          "packets/s",
+          false
+        ],
+        [
+          "W",
+          "Mean time a packet spends within the same queue or system",
+          "s",
+          false
+        ]
+      ],
+      "important": [
+        0,
+        1
+      ],
+      "why": "At a given port speed, buffer occupancy maps directly to latency and BDP sets the scale of feedback delay.",
+      "notes": [
+        "For queue and BDP calculations in bytes, divide the port rate in bit/s by 8 first."
+      ]
+    },
+    "cc-loss": {
+      "params": [
+        [
+          "T_loss",
+          "Recovery time after loss when recovery waits for a timeout",
+          "s",
+          true
+        ],
+        [
+          "RTO",
+          "Retransmission timeout",
+          "s",
+          true
+        ],
+        [
+          "resend (first line)",
+          "Time to retransmit and deliver the affected data",
+          "s",
+          true
+        ],
+        [
+          "Go-back-N resend",
+          "Data retransmitted from the missing packet through the outstanding window in the worst case",
+          "B",
+          true
+        ],
+        [
+          "window",
+          "Outstanding data, approximated by one BDP in this example",
+          "B",
+          true
+        ],
+        [
+          "C",
+          "Service rate of the path",
+          "B/s",
+          true
+        ],
+        [
+          "RTT",
+          "Round-trip time",
+          "s",
+          true
+        ],
+        [
+          "Throughput_TCP",
+          "Steady-state TCP payload rate in the loss-limited approximation",
+          "B/s",
+          false
+        ],
+        [
+          "MSS",
+          "TCP maximum segment payload size",
+          "B",
+          false
+        ],
+        [
+          "p",
+          "Probability of segment loss",
+          "fraction",
+          true
+        ]
+      ],
+      "important": [
+        0,
+        1
+      ],
+      "why": "An optical error that escapes FEC can turn into a transport recovery pause or a burst of retransmitted traffic.",
+      "notes": [
+        "A transport can recover before RTO if it detects loss sooner. The window may differ from one BDP, and selective retransmit can reduce the resend volume."
+      ]
+    },
+    "cc-pfc": {
+      "params": [
+        [
+          "Xon",
+          "Queue occupancy at which the receiving port resumes the priority",
+          "B",
+          true
+        ],
+        [
+          "Xoff",
+          "Queue occupancy at which the receiving port asks its peer to pause the priority",
+          "B",
+          true
+        ],
+        [
+          "Buffer",
+          "Usable receive buffer for this priority under the configured admission policy",
+          "B",
+          true
+        ],
+        [
+          "headroom",
+          "Buffer reserved for traffic in flight after pause is triggered",
+          "B",
+          true
+        ],
+        [
+          "Pause quantum",
+          "MAC pause timer increment corresponding to 512 bit times",
+          "s",
+          true
+        ],
+        [
+          "65535",
+          "Maximum pause timer field value",
+          "quanta",
+          false
+        ],
+        [
+          "Victim throughput",
+          "Approximate effective throughput of saturated traffic caught in the pause",
+          "bit/s",
+          true
+        ],
+        [
+          "f_paused",
+          "Fraction of time transmission for the priority is paused",
+          "fraction",
+          true
+        ],
+        [
+          "C",
+          "Link rate while transmission is enabled",
+          "bit/s",
+          true
+        ]
+      ],
+      "important": [
+        0,
+        1,
+        2
+      ],
+      "why": "PFC settings balance loss prevention against head-of-line blocking and reserve space that would otherwise be shared.",
+      "notes": []
+    },
+    "cc-ecn": {
+      "params": [
+        [
+          "p(Q)",
+          "ECN marking probability at the current queue occupancy for eligible traffic",
+          "fraction",
+          true
+        ],
+        [
+          "Q",
+          "Queue occupancy seen by the marking algorithm",
+          "B",
+          true
+        ],
+        [
+          "K_min",
+          "Queue occupancy at which probabilistic marking starts",
+          "B",
+          true
+        ],
+        [
+          "K_max",
+          "Queue occupancy at which this profile switches to full marking",
+          "B",
+          true
+        ],
+        [
+          "P_max",
+          "Marking probability approached from below K_max on the linear ramp",
+          "fraction",
+          true
+        ],
+        [
+          "X_off",
+          "PFC threshold that stops transmission of the affected priority",
+          "B",
+          true
+        ]
+      ],
+      "important": [
+        1,
+        3
+      ],
+      "why": "ECN threshold placement determines whether sources slow down soon enough to avoid PFC pauses.",
+      "notes": [
+        "The linear expression applies only from K_min up to K_max. This is one example profile. Verify the queue metric, thresholds and action programmed on the switch."
+      ]
+    },
+    "cc-dcqcn": {
+      "params": [
+        [
+          "R_C",
+          "Current transmission rate enforced by the NIC",
+          "Gb/s",
+          true
+        ],
+        [
+          "R_T",
+          "Target transmission rate retained for recovery",
+          "Gb/s",
+          true
+        ],
+        [
+          "α",
+          "Filtered estimate of congestion used to set the size of the rate cut",
+          "fraction",
+          true
+        ],
+        [
+          "g",
+          "Gain of the congestion estimate update",
+          "fraction",
+          true
+        ],
+        [
+          "R_AI",
+          "Target rate increment per additive increase step",
+          "Gb/s",
+          false
+        ],
+        [
+          "5",
+          "Fast recovery update count before entering additive increase in this example",
+          "steps",
+          false
+        ]
+      ],
+      "important": [
+        0,
+        1,
+        2
+      ],
+      "why": "CNP pacing, estimator gain and rate recovery set how long an optical fabric stays congested after a burst.",
+      "notes": [
+        "The additive update of α uses a binary congestion indication for the sampling interval. For an interval without a CNP, the update is α ← (1 − g)α."
+      ]
+    },
+    "cc-delay": {
+      "params": [
+        [
+          "t_queue",
+          "Estimated excess round-trip delay from queues",
+          "s",
+          true
+        ],
+        [
+          "RTT",
+          "Measured round-trip time",
+          "s",
+          true
+        ],
+        [
+          "RTT_base",
+          "Unloaded round-trip time on the same path",
+          "s",
+          true
+        ],
+        [
+          "U",
+          "Normalized link load including queued data",
+          "ratio",
+          true
+        ],
+        [
+          "q",
+          "Queue occupancy reported for the link",
+          "B",
+          true
+        ],
+        [
+          "C",
+          "Link capacity",
+          "B/s",
+          true
+        ],
+        [
+          "T",
+          "Reference time that converts queued data into a rate term",
+          "s",
+          true
+        ],
+        [
+          "txRate",
+          "Measured transmit data rate for the link",
+          "B/s",
+          true
+        ],
+        [
+          "W",
+          "Sender's in-flight data window",
+          "B",
+          true
+        ],
+        [
+          "η",
+          "Target utilization fraction",
+          "fraction",
+          false
+        ],
+        [
+          "U_max",
+          "Largest normalized load reported on the path",
+          "ratio",
+          true
+        ],
+        [
+          "W_AI",
+          "Additive window increment",
+          "B",
+          false
+        ]
+      ],
+      "important": [
+        0,
+        1,
+        2
+      ],
+      "why": "Delay telemetry and queue telemetry help distinguish an optical path change from a congested egress.",
+      "notes": []
+    },
+    "cc-lb": {
+      "params": [
+        [
+          "path",
+          "Selected equal-cost path index for a flow",
+          "unitless",
+          true
+        ],
+        [
+          "5-tuple",
+          "Source and destination IP addresses, transport ports and IP protocol number",
+          "identifier fields",
+          false
+        ],
+        [
+          "N",
+          "Number of eligible paths",
+          "paths",
+          true
+        ],
+        [
+          "E[paths used]",
+          "Expected number of paths carrying at least one flow",
+          "paths",
+          true
+        ],
+        [
+          "F",
+          "Number of flows hashed across those paths",
+          "flows",
+          true
+        ],
+        [
+          "gap",
+          "Interpacket idle period before the next flowlet",
+          "s",
+          true
+        ],
+        [
+          "ΔRTT_paths",
+          "Spread in measured round-trip times across candidate paths",
+          "s",
+          true
+        ]
+      ],
+      "important": [
+        0,
+        1,
+        2
+      ],
+      "why": "Hash utilization and safe flowlet rerouting bound how much capacity a topology can recover after a link flap.",
+      "notes": [
+        "The occupancy result assumes uniform independent path choices. The no-reordering condition uses the old path’s forward delay minus the new path’s forward delay. An RTT spread is a proxy whose safety depends on path symmetry and jitter."
+      ]
+    },
+    "cc-incast": {
+      "params": [
+        [
+          "T_ideal",
+          "Minimum time to serve all senders’ data through the bottleneck",
+          "s",
+          true
+        ],
+        [
+          "N",
+          "Number of senders transmitting toward the same output",
+          "senders",
+          true
+        ],
+        [
+          "S",
+          "Data sent by each sender in the burst",
+          "B",
+          true
+        ],
+        [
+          "C",
+          "Bottleneck output rate, also assumed to be each sender’s initial rate",
+          "B/s",
+          true
+        ],
+        [
+          "Q_peak",
+          "Additional queue occupancy accrued before sources react",
+          "B",
+          true
+        ],
+        [
+          "t_react",
+          "Time until the congestion response has reduced offered load",
+          "s",
+          true
+        ],
+        [
+          "k",
+          "Approximate number of congestion notification rounds needed",
+          "rounds",
+          false
+        ],
+        [
+          "T_CNP",
+          "Effective time per congestion notification round in the estimate",
+          "s/round",
+          true
+        ]
+      ],
+      "important": [
+        0,
+        1,
+        2
+      ],
+      "why": "A synchronized burst can consume the receive buffer before feedback from the switch reaches the senders.",
+      "notes": [
+        "The queue-growth estimate assumes the senders sustain their initial rates throughout the reaction interval and that the output drains at rate C."
+      ]
+    },
+    "cc-fair": {
+      "params": [
+        [
+          "J",
+          "Jain index of equality among measured flow rates",
+          "fraction",
+          true
+        ],
+        [
+          "x_i",
+          "Measured rate of flow i",
+          "Gb/s",
+          true
+        ],
+        [
+          "i",
+          "Flow index",
+          "unitless",
+          false
+        ],
+        [
+          "n",
+          "Number of competing flows",
+          "flows",
+          false
+        ],
+        [
+          "R_fair",
+          "Equal nominal share of bottleneck capacity",
+          "Gb/s",
+          true
+        ],
+        [
+          "C",
+          "Output link capacity",
+          "Gb/s",
+          true
+        ],
+        [
+          "Utilisation",
+          "Fraction of output capacity consumed",
+          "fraction",
+          true
+        ],
+        [
+          "R_i",
+          "Served data rate attributed to flow i",
+          "Gb/s",
+          true
+        ]
+      ],
+      "important": [
+        0,
+        2
+      ],
+      "why": "Track fairness and utilization together when diagnosing a hot egress that is slowing one part of a collective.",
+      "notes": []
+    },
+    "cc-buffer": {
+      "params": [
+        [
+          "H",
+          "Required PFC headroom for one port and one lossless priority",
+          "B",
+          true
+        ],
+        [
+          "d_cable",
+          "One-way propagation delay for the full cable length",
+          "s",
+          true
+        ],
+        [
+          "C",
+          "Link data rate on a byte basis",
+          "B/s",
+          true
+        ],
+        [
+          "MTU",
+          "Maximum packet-size allowance used in the headroom calculation",
+          "B",
+          true
+        ],
+        [
+          "t_resp",
+          "Combined implementation-dependent pause reaction time beyond cable propagation",
+          "s",
+          true
+        ],
+        [
+          "64 B",
+          "Illustrative fixed additional reserve",
+          "B",
+          false
+        ],
+        [
+          "H_total",
+          "Total reserved headroom for the configured ports and priorities",
+          "B",
+          true
+        ],
+        [
+          "ports",
+          "Number of ports sharing the same headroom requirement",
+          "ports",
+          true
+        ],
+        [
+          "lossless priorities",
+          "Number of priorities reserving H on each port",
+          "priorities per port",
+          true
+        ]
+      ],
+      "important": [
+        0,
+        2
+      ],
+      "why": "Longer optical paths and faster ports reserve more PFC headroom, leaving less buffer for shared traffic.",
+      "notes": [
+        "The 5 ns/m value is fiber propagation delay per unit length. Use d_cable ≈ (5 ns/m) × cable length and C in B/s in the first equation. Sum individual reserves when port rates or cable lengths differ."
+      ]
+    },
+    "cc-ecmp": {
+      "params": [
+        [
+          "P(no collision)",
+          "Probability each flow hashes to a different path",
+          "fraction",
+          true
+        ],
+        [
+          "N",
+          "Number of available equal-cost paths",
+          "paths",
+          true
+        ],
+        [
+          "F",
+          "Number of flows",
+          "flows",
+          true
+        ],
+        [
+          "E[max load]",
+          "Expected number of flows on the busiest path",
+          "flows per path",
+          true
+        ],
+        [
+          "F/N",
+          "Mean load across all paths",
+          "flows per path",
+          true
+        ],
+        [
+          "Efficiency",
+          "Mean load divided by expected maximum load as a throughput proxy",
+          "ratio",
+          true
+        ]
+      ],
+      "important": [
+        0,
+        2
+      ],
+      "why": "Uneven hashing can extend a collective even when the nominal bisection bandwidth is sufficient.",
+      "notes": [
+        "The no-collision expression assumes independent uniform hashing, with probability zero for F > N. The maximum-load approximation is asymptotic for F = N and large N. The efficiency proxy assumes equal-sized flows and equal path rates."
+      ]
+    },
+    "cc-collectives": {
+      "params": [
+        [
+          "T_ring AR",
+          "Estimated completion time of a ring all-reduce",
+          "s",
+          true
+        ],
+        [
+          "N",
+          "Number of ranks in the ring",
+          "ranks",
+          true
+        ],
+        [
+          "S",
+          "Bytes reduced by each rank before partitioning",
+          "B",
+          true
+        ],
+        [
+          "B",
+          "Usable data rate per ring edge",
+          "B/s",
+          true
+        ],
+        [
+          "α",
+          "Fixed latency of one communication step",
+          "s",
+          true
+        ],
+        [
+          "T_step",
+          "Actual synchronized training-step time",
+          "s",
+          true
+        ],
+        [
+          "T_comp",
+          "Compute time in that step",
+          "s",
+          false
+        ],
+        [
+          "k",
+          "Multiplicative slowdown of nominal communication",
+          "ratio",
+          true
+        ],
+        [
+          "T_comm",
+          "Communication time before applying the congestion multiplier",
+          "s",
+          true
+        ],
+        [
+          "overlap",
+          "Time available to hide communication behind compute",
+          "s",
+          true
+        ],
+        [
+          "Waste",
+          "Fraction of actual elapsed time attributable to the modeled slowdown",
+          "fraction",
+          false
+        ],
+        [
+          "T_ideal",
+          "Baseline step or job time for the same workload",
+          "s",
+          false
+        ],
+        [
+          "T_actual",
+          "Measured step or job time on the same basis",
+          "s",
+          true
+        ]
+      ],
+      "important": [
+        0,
+        1
+      ],
+      "why": "Per-hop latency and usable bandwidth have different effects on small and large all-reduces.",
+      "notes": [
+        "Waste is a wall-clock overhead fraction. Converting it into an idle GPU fraction requires per-GPU utilization or stall data."
+      ]
+    },
+    "cc-ib": {
+      "params": [
+        [
+          "credits",
+          "Receive buffer space advertised for the virtual lane",
+          "credit units",
+          true
+        ],
+        [
+          "packet size",
+          "Receive buffer required by the next packet, rounded to credit units",
+          "credit units",
+          true
+        ],
+        [
+          "IRD",
+          "Interpacket rate-control delay selected from the active congestion entry",
+          "s",
+          true
+        ],
+        [
+          "CCT[index]",
+          "Interpacket delay represented by the selected congestion control table entry",
+          "s",
+          true
+        ],
+        [
+          "index",
+          "Current congestion control table position",
+          "unitless",
+          false
+        ],
+        [
+          "Data_SHARP",
+          "Bytes transferred per endpoint for an in-network reduction on the selected accounting basis",
+          "B",
+          true
+        ],
+        [
+          "Data_AR",
+          "Bytes transferred per endpoint for the baseline all-reduce on the same basis",
+          "B",
+          true
+        ]
+      ],
+      "important": [
+        0,
+        1,
+        2
+      ],
+      "why": "Credits, congestion throttling and in-network reduction determine which fabric links carry traffic and when.",
+      "notes": [
+        "Compare credits and packet size in the same unit, such as 64-byte InfiniBand flow-control blocks. Decode the CCT entry before treating it as a time. The traffic reduction factor depends on the algorithm, topology and where bytes are counted."
+      ]
+    },
+    "cc-eth": {
+      "params": [
+        [
+          "path_pkt",
+          "Egress path selected for the next packet",
+          "path ID",
+          true
+        ],
+        [
+          "queue",
+          "Queue metric evaluated for each candidate path",
+          "B for occupancy",
+          true
+        ],
+        [
+          "Reorder buffer",
+          "Storage for data that arrives before earlier packets",
+          "B",
+          true
+        ],
+        [
+          "ΔRTT",
+          "Path delay spread used as a proxy for packet arrival skew",
+          "s",
+          true
+        ],
+        [
+          "C",
+          "Data arrival rate into the reorder buffer",
+          "B/s",
+          true
+        ],
+        [
+          "Trimmed size",
+          "Bytes remaining after trimming the packet payload",
+          "B",
+          false
+        ],
+        [
+          "header",
+          "Retained header and other metadata bytes required by the trimming scheme",
+          "B",
+          false
+        ]
+      ],
+      "important": [
+        0,
+        1
+      ],
+      "why": "Per-packet routing can use more optical capacity, provided endpoint reordering can absorb arrival skew.",
+      "notes": [
+        "Size reorder buffers using worst-case one-way arrival skew. RTT difference is a proxy when forward and reverse paths are characterized."
+      ]
+    },
+    "cc-cpo": {
+      "params": [
+        [
+          "P_drop",
+          "Approximate probability that a packet is dropped after an uncorrectable codeword",
+          "fraction",
+          true
+        ],
+        [
+          "FER_uncorrectable",
+          "Probability that a FEC codeword is uncorrectable on the link",
+          "fraction per codeword",
+          true
+        ],
+        [
+          "codewords per packet",
+          "Number of distinct FEC codewords carrying parts of the packet",
+          "codewords per packet",
+          true
+        ],
+        [
+          "Rehash impact",
+          "Fraction of flows whose path assignment changes after a link event",
+          "fraction",
+          true
+        ],
+        [
+          "flows moved",
+          "Flows assigned to a different path after rehashing",
+          "flows",
+          true
+        ],
+        [
+          "total flows",
+          "Flows in the affected hashing population",
+          "flows",
+          false
+        ],
+        [
+          "RTT",
+          "Round-trip delay on a model with symmetric forward and reverse paths",
+          "s",
+          true
+        ],
+        [
+          "t_prop",
+          "One-way propagation delay of a link",
+          "s",
+          true
+        ],
+        [
+          "t_switch",
+          "Forwarding delay through a switch, counted once per traversed switch",
+          "s",
+          true
+        ],
+        [
+          "t_FEC",
+          "FEC processing delay for the traversed PHY stages",
+          "s",
+          true
+        ]
+      ],
+      "important": [
+        0,
+        1,
+        2
+      ],
+      "why": "FEC events and optical flaps affect packet loss and rehashing, while PHY delay affects congestion response.",
+      "notes": [
+        "The drop expression is a first-order estimate for rare codeword errors when any affected codeword causes a drop. Sum the two directions explicitly for asymmetric routes and include queueing or endpoint delay when comparing with measured RTT."
+      ]
+    },
+    "cc-debug": {
+      "params": [
+        [
+          "marks",
+          "Packets that the device marks with an ECN congestion indication per sample interval",
+          "packets per interval",
+          true
+        ],
+        [
+          "pauses",
+          "PFC pause events observed on the affected port and priority",
+          "events per interval",
+          true
+        ],
+        [
+          "drops on lossless",
+          "Packet drops counted on traffic configured for lossless handling",
+          "packets per interval",
+          true
+        ],
+        [
+          "CRC",
+          "Frames failing the cyclic redundancy check",
+          "frames per interval",
+          true
+        ]
+      ],
+      "important": [
+        0,
+        1,
+        2
+      ],
+      "why": "Correlate switch congestion counters with CRC and FEC counters to localize the trigger for packet loss.",
+      "notes": [
+        "These are diagnostic patterns. Confirm both counter scope and time window, then correlate CRC errors with PHY telemetry and pause events with per-priority buffer occupancy."
+      ]
+    },
+    "apx-knobs": {
+      "params": [
+        [
+          "K_min",
+          "ECN marking start threshold",
+          "B",
+          true
+        ],
+        [
+          "fraction of BDP",
+          "Selected tuning multiplier for the threshold",
+          "fraction",
+          false
+        ],
+        [
+          "BDP",
+          "Link bandwidth multiplied by the relevant round-trip time",
+          "B",
+          true
+        ],
+        [
+          "g",
+          "Gain of the DCQCN congestion estimator",
+          "fraction",
+          true
+        ],
+        [
+          "H",
+          "Buffer reserved for packets still in flight after PFC triggers",
+          "B",
+          true
+        ],
+        [
+          "C",
+          "Link data rate",
+          "B/s",
+          true
+        ],
+        [
+          "cable length",
+          "One-way physical path length",
+          "m",
+          true
+        ]
+      ],
+      "important": [
+        0,
+        2
+      ],
+      "why": "Cable length changes the PFC propagation reserve and the feedback delay relevant to ECN tuning.",
+      "notes": [
+        "H scales with speed and length through its propagation component, 2C × length × delay per metre. The total also includes frame and device reaction terms."
+      ]
+    },
+    "apx-algos": {
+      "params": [
+        [
+          "cwnd",
+          "Sender congestion window before or after the update",
+          "B or segments, consistently",
+          true
+        ],
+        [
+          "α",
+          "Congestion estimate for the relevant controller, such as the filtered ECN-marked fraction in DCTCP",
+          "fraction",
+          true
+        ],
+        [
+          "R",
+          "DCQCN sending rate before or after the update",
+          "Gb/s",
+          true
+        ]
+      ],
+      "important": [
+        1,
+        2
+      ],
+      "why": "ECN-qualified traffic reacts to optical fabric congestion according to its transport controller.",
+      "notes": []
+    },
+    "apx-counters": {
+      "params": [
+        [
+          "rate",
+          "Per-second rate of the event or traffic counter",
+          "counter units/s",
+          true
+        ],
+        [
+          "Δcounter",
+          "Change in the hardware counter, accounting for wrap or reset",
+          "counter units",
+          true
+        ],
+        [
+          "Δt",
+          "Time between samples",
+          "s",
+          true
+        ],
+        [
+          "pause time",
+          "Duration represented by the advertised pause quanta",
+          "s",
+          true
+        ],
+        [
+          "quanta",
+          "Count encoded in the MAC pause timer for the affected priority",
+          "quanta",
+          true
+        ],
+        [
+          "512",
+          "Bit times per pause quantum",
+          "bits/quantum",
+          true
+        ],
+        [
+          "C",
+          "Link bit rate used for MAC pause timing",
+          "bit/s",
+          true
+        ],
+        [
+          "mark fraction",
+          "Share of sampled packets with an ECN congestion mark",
+          "fraction",
+          true
+        ],
+        [
+          "ECN marks",
+          "Number of marked packets in the sample",
+          "packets",
+          true
+        ],
+        [
+          "packets",
+          "Packet count for the same traffic scope and time window",
+          "packets",
+          true
+        ]
+      ],
+      "important": [
+        0,
+        1,
+        2
+      ],
+      "why": "Normalize FEC, ECN and PFC counters before comparing ports at different speeds and sample intervals.",
+      "notes": [
+        "The pause equation converts an advertised timer value. A later pause can refresh or clear it, so adding advertised durations can overstate elapsed pause time."
+      ]
+    },
+    "apx-ccstd": {
+      "params": [
+        [
+          "ECN codepoints",
+          "Two-bit indication of non-ECT, ECN capability or congestion encountered",
+          "2-bit field",
+          true
+        ],
+        [
+          "8 priorities",
+          "Number of priority classes that PFC can address",
+          "priorities",
+          true
+        ],
+        [
+          "per-priority pause time",
+          "Duration encoded independently for each enabled priority",
+          "quanta",
+          true
+        ],
+        [
+          "CNP rate",
+          "Congestion notification packet rate for a given flow",
+          "packets/s per flow",
+          true
+        ],
+        [
+          "T_CNP",
+          "Minimum intended interval between CNPs for that flow in the modeled configuration",
+          "s",
+          true
+        ]
+      ],
+      "important": [
+        1,
+        2
+      ],
+      "why": "PFC and CNP rate limits constrain congestion response even when the optical links have spare bandwidth.",
+      "notes": [
+        "Verify the congestion notification interval in the actual NIC configuration and interoperability profile."
+      ]
+    }
+  },
+  "factory": {
+    "factory": {
+      "params": [
+        [
+          "P_IT",
+          "Power used by all IT equipment, including the network",
+          "W",
+          false
+        ],
+        [
+          "N_GPU",
+          "Number of GPUs included in the power model",
+          "GPUs",
+          false
+        ],
+        [
+          "P_GPU",
+          "Representative power per GPU at the modeled load",
+          "W/GPU",
+          false
+        ],
+        [
+          "k_overhead",
+          "Factor accounting for IT load above GPU power",
+          "ratio",
+          false
+        ],
+        [
+          "PUE",
+          "Facility power divided by IT power on the same time basis",
+          "ratio",
+          false
+        ],
+        [
+          "P_facility",
+          "Total site input power across the PUE measurement boundary",
+          "W",
+          false
+        ],
+        [
+          "E_year",
+          "Energy consumed in a year at the modeled average load",
+          "Wh",
+          false
+        ],
+        [
+          "P",
+          "Average power used for the annual estimate",
+          "W",
+          false
+        ],
+        [
+          "8,760 h",
+          "Hours in a 365-day year",
+          "h",
+          false
+        ],
+        [
+          "efficiency",
+          "Tokens delivered per unit of input energy",
+          "tokens/J",
+          false
+        ],
+        [
+          "tokens/s",
+          "Measured model output rate for the workload",
+          "tokens/s",
+          false
+        ],
+        [
+          "W",
+          "Input power over the same operating boundary and measurement period",
+          "W",
+          false
+        ]
+      ],
+      "important": [],
+      "why": "These facility metrics put switch power in context. The per-port energy budget is the more direct CPO design input.",
+      "notes": []
+    },
+    "fabric": {
+      "params": [
+        [
+          "N_hosts,2-tier",
+          "Maximum host-facing ports in the stated two-tier leaf–spine layout",
+          "hosts",
+          true
+        ],
+        [
+          "N_hosts,3-tier",
+          "Maximum host-facing ports in the stated three-tier k-ary folded Clos layout",
+          "hosts",
+          true
+        ],
+        [
+          "k",
+          "Even switch radix, with equal-rate ports in these layouts",
+          "ports per switch",
+          true
+        ],
+        [
+          "oversubscription",
+          "Ratio of host-facing bandwidth to fabric-facing bandwidth",
+          "ratio",
+          true
+        ],
+        [
+          "BW_down",
+          "Sum of downlink capacity",
+          "Tb/s",
+          true
+        ],
+        [
+          "BW_up",
+          "Sum of uplink capacity on the same directional basis",
+          "Tb/s",
+          true
+        ],
+        [
+          "hops",
+          "Number of switches visited by a path between different leaves",
+          "switches",
+          true
+        ]
+      ],
+      "important": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "why": "Radix and uplink capacity determine optical port count, network diameter and bisection bandwidth.",
+      "notes": [
+        "The counts assume full population and equal-rate links with balanced uplinks and downlinks. Hosts on the same leaf can traverse one switch. Three traversed switches is a switch count, while link-hop counts depend on the chosen endpoints."
+      ]
+    },
+    "rack": {
+      "params": [
+        [
+          "BW_NVLink,rack",
+          "Sum of NVLink bandwidth attributed to the GPUs in the rack",
+          "TB/s",
+          false
+        ],
+        [
+          "72",
+          "GPU count in the example NVL72 rack",
+          "GPUs",
+          false
+        ],
+        [
+          "1.8 TB/s",
+          "Quoted bidirectional NVLink bandwidth per GPU",
+          "TB/s/GPU",
+          false
+        ],
+        [
+          "P_rack",
+          "Rack IT load at the chosen operating point",
+          "kW",
+          true
+        ],
+        [
+          "P_trays",
+          "Power draw of each compute tray",
+          "kW",
+          false
+        ],
+        [
+          "P_NVSwitch",
+          "Total power attributed to NVSwitch equipment",
+          "kW",
+          true
+        ],
+        [
+          "P_aux",
+          "Auxiliary load excluded from the tray and switch terms",
+          "kW",
+          false
+        ],
+        [
+          "IL_copper(f)",
+          "Frequency-dependent insertion loss of the copper route",
+          "dB",
+          true
+        ],
+        [
+          "α(f)",
+          "Copper attenuation per unit length at frequency f",
+          "dB/m",
+          true
+        ],
+        [
+          "f",
+          "Frequency at which attenuation is evaluated",
+          "Hz",
+          true
+        ],
+        [
+          "L",
+          "Length of the copper signal route",
+          "m",
+          true
+        ]
+      ],
+      "important": [
+        1,
+        2
+      ],
+      "why": "Copper reach and rack power set the conditions under which optical scale-up becomes attractive.",
+      "notes": [
+        "The bandwidth sum counts endpoint bandwidth and depends on direction convention. Copper attenuation in this estimate excludes connector, package and discontinuity losses."
+      ]
+    },
+    "tray": {
+      "params": [
+        [
+          "BW_scale-up",
+          "Advertised aggregate NVLink bandwidth per GPU",
+          "Tb/s",
+          true
+        ],
+        [
+          "BW_scale-out",
+          "Advertised data rate of one network port",
+          "Tb/s",
+          true
+        ],
+        [
+          "BW_scale-up / BW_scale-out",
+          "Ratio of the nominal advertised numbers in the example",
+          "ratio",
+          true
+        ],
+        [
+          "P_tray",
+          "Total compute tray electrical load",
+          "W",
+          false
+        ],
+        [
+          "2",
+          "Number of superchips in this compute tray example",
+          "superchips",
+          false
+        ],
+        [
+          "P_superchip",
+          "Electrical load per superchip",
+          "W/superchip",
+          false
+        ],
+        [
+          "P_NICs",
+          "Combined NIC load",
+          "W",
+          false
+        ],
+        [
+          "P_misc",
+          "Tray load outside the superchips and NICs",
+          "W",
+          false
+        ],
+        [
+          "I",
+          "Current drawn from the busbar at the stated load",
+          "A",
+          true
+        ],
+        [
+          "P",
+          "Input electrical power drawn from the busbar",
+          "W",
+          true
+        ],
+        [
+          "V",
+          "Busbar voltage at the load",
+          "V",
+          true
+        ]
+      ],
+      "important": [
+        0,
+        2
+      ],
+      "why": "Scale-up and scale-out rates motivate different link counts, and busbar current constrains power delivery in both.",
+      "notes": [
+        "The 18× example compares advertised numbers on different directional bases. For a like-for-like comparison, use unidirectional throughput for both links or sum both directions for both links."
+      ]
+    },
+    "gpu": {
+      "params": [
+        [
+          "BW_HBM",
+          "Aggregate peak HBM data rate across the installed stacks",
+          "B/s",
+          false
+        ],
+        [
+          "stacks",
+          "Number of HBM stacks contributing bandwidth",
+          "stacks",
+          false
+        ],
+        [
+          "bus width",
+          "Parallel data-lane count per stack",
+          "lanes/stack",
+          false
+        ],
+        [
+          "data rate",
+          "Effective transfer rate per data lane",
+          "bit/s/lane",
+          false
+        ],
+        [
+          "8",
+          "Bit-to-byte conversion factor",
+          "bit/B",
+          false
+        ],
+        [
+          "AI",
+          "Arithmetic intensity of the targeted work at the memory interface",
+          "FLOP/B",
+          false
+        ],
+        [
+          "FLOPs",
+          "Floating-point operations executed",
+          "FLOP",
+          false
+        ],
+        [
+          "bytes moved",
+          "Bytes read or written across the chosen memory boundary",
+          "B",
+          false
+        ],
+        [
+          "Perf",
+          "Upper bound on the kernel's attainable rate under the roofline model",
+          "FLOP/s",
+          false
+        ],
+        [
+          "Peak_FLOPS",
+          "Peak arithmetic rate for the chosen precision",
+          "FLOP/s",
+          false
+        ],
+        [
+          "BW_mem",
+          "Effective bandwidth of the memory level used to compute AI",
+          "B/s",
+          false
+        ]
+      ],
+      "important": [],
+      "why": "GPU performance limits help identify workloads where improving fabric throughput can shorten a training step.",
+      "notes": []
+    },
+    "die": {
+      "params": [
+        [
+          "Y",
+          "Probability of a die surviving the Poisson random-defect model",
+          "fraction",
+          true
+        ],
+        [
+          "D₀",
+          "Random defect density",
+          "defects/cm²",
+          true
+        ],
+        [
+          "A",
+          "Die area",
+          "cm²",
+          true
+        ],
+        [
+          "DPW",
+          "Approximate count of gross dies per wafer after edge exclusion by the geometry model",
+          "dies/wafer",
+          true
+        ],
+        [
+          "d",
+          "Wafer diameter expressed in the same length units used for die area",
+          "cm",
+          false
+        ],
+        [
+          "cost per good die",
+          "Wafer cost allocated to expected yielding dies",
+          "currency/good die",
+          true
+        ],
+        [
+          "wafer cost",
+          "Cost to process one wafer on the selected accounting basis",
+          "currency/wafer",
+          false
+        ]
+      ],
+      "important": [
+        0,
+        2
+      ],
+      "why": "ASIC and photonic die area affect known-good-die economics before optical engine assembly.",
+      "notes": [
+        "For the Poisson term, express D₀ and A in reciprocal area units. The model excludes systematic losses, and good-die cost excludes later assembly and test unless those costs are added."
+      ]
+    },
+    "sm": {
+      "params": [
+        [
+          "FLOPS_peak",
+          "Peak aggregate arithmetic rate of the GPU at the specified precision",
+          "FLOP/s",
+          false
+        ],
+        [
+          "N_SM",
+          "Number of streaming multiprocessors",
+          "SMs",
+          false
+        ],
+        [
+          "ops/clk/SM",
+          "Arithmetic work each SM can issue per clock at peak",
+          "FLOP/(cycle·SM)",
+          false
+        ],
+        [
+          "f_clk",
+          "Operating clock frequency",
+          "cycles/s",
+          false
+        ],
+        [
+          "1 FMA",
+          "A fused multiplication and addition counted as two floating-point operations",
+          "instruction",
+          false
+        ],
+        [
+          "2 FLOPs",
+          "Arithmetic operations attributed to one FMA per active element",
+          "FLOP",
+          false
+        ],
+        [
+          "occupancy",
+          "Resident active warps divided by the architectural resident warp limit",
+          "fraction",
+          false
+        ],
+        [
+          "active warps",
+          "Warps resident on an SM under the current kernel resource limits",
+          "warps",
+          false
+        ],
+        [
+          "max warps",
+          "Maximum warps that can reside on that SM",
+          "warps",
+          false
+        ]
+      ],
+      "important": [],
+      "why": "SM throughput and occupancy are inputs to workload characterization and are outside the CPO link budget.",
+      "notes": []
+    },
+    "tensor": {
+      "params": [
+        [
+          "C_ij",
+          "Output matrix element at row i and column j",
+          "scalar value",
+          false
+        ],
+        [
+          "A_ik",
+          "Left matrix element at row i and inner coordinate k",
+          "scalar value",
+          false
+        ],
+        [
+          "B_kj",
+          "Right matrix element at inner coordinate k and column j",
+          "scalar value",
+          false
+        ],
+        [
+          "i, j, k",
+          "Output row, output column and contracted dimension indices",
+          "unitless",
+          false
+        ],
+        [
+          "FLOPs_GEMM",
+          "Floating-point work for a dense matrix product counting two operations per multiply-add",
+          "FLOP",
+          false
+        ],
+        [
+          "M, N, K",
+          "Output rows, output columns and inner dimension",
+          "elements along a dimension",
+          false
+        ],
+        [
+          "FLOPs_train",
+          "Estimated training compute work for the dense transformer approximation",
+          "FLOP",
+          false
+        ],
+        [
+          "N_params",
+          "Number of model parameters participating in the estimate",
+          "parameters",
+          false
+        ],
+        [
+          "N_tokens",
+          "Number of training tokens processed",
+          "tokens",
+          false
+        ],
+        [
+          "6",
+          "Heuristic training operations per parameter per token",
+          "FLOP/(parameter·token)",
+          false
+        ]
+      ],
+      "important": [],
+      "why": "Tensor work estimates help establish the compute time available to overlap with fabric traffic.",
+      "notes": []
+    },
+    "gates": {
+      "params": [
+        [
+          "S",
+          "Full-adder sum output",
+          "bit",
+          false
+        ],
+        [
+          "A, B",
+          "Input operands of the full adder",
+          "bit each",
+          false
+        ],
+        [
+          "C_in",
+          "Carry input from the previous bit position",
+          "bit",
+          false
+        ],
+        [
+          "C_out",
+          "Carry output to the next bit position",
+          "bit",
+          false
+        ],
+        [
+          "t_ripple",
+          "Approximate time for the critical carry to traverse the word",
+          "s",
+          false
+        ],
+        [
+          "n",
+          "Number of bit positions along the carry chain",
+          "stages",
+          false
+        ],
+        [
+          "t_carry",
+          "Delay for one carry stage",
+          "s/stage",
+          false
+        ]
+      ],
+      "important": [],
+      "why": "Gate timing is background for ASIC design. Switch integration works from the ASIC's specified pipeline latency.",
+      "notes": [
+        "In the carry expression, addition denotes Boolean OR and multiplication denotes Boolean AND."
+      ]
+    },
+    "cmos": {
+      "params": [
+        [
+          "P_dyn",
+          "CMOS dynamic switching power",
+          "W",
+          true
+        ],
+        [
+          "α",
+          "Average switching activity factor under the stated clock and toggle convention",
+          "fraction",
+          true
+        ],
+        [
+          "C",
+          "Effective capacitance charged by switching",
+          "F",
+          true
+        ],
+        [
+          "V",
+          "Switching supply voltage",
+          "V",
+          true
+        ],
+        [
+          "f",
+          "Reference clock frequency",
+          "Hz",
+          true
+        ],
+        [
+          "P_leak",
+          "Approximate static leakage power on the rail",
+          "W",
+          true
+        ],
+        [
+          "I_leak",
+          "Total leakage current on the rail",
+          "A",
+          true
+        ],
+        [
+          "t_d",
+          "Characteristic gate propagation delay",
+          "s",
+          false
+        ],
+        [
+          "I_on",
+          "Effective on-state drive current charging or discharging the load",
+          "A",
+          false
+        ]
+      ],
+      "important": [
+        0,
+        1
+      ],
+      "why": "Traffic activity and rail voltage affect the ASIC thermal load next to the optical engines.",
+      "notes": []
+    },
+    "transistor": {
+      "params": [
+        [
+          "I_D,sat",
+          "Saturation drain current in the long-channel MOSFET model",
+          "A",
+          false
+        ],
+        [
+          "μ",
+          "Effective carrier mobility",
+          "m²/(V·s)",
+          false
+        ],
+        [
+          "C_ox",
+          "Oxide capacitance per channel area",
+          "F/m²",
+          false
+        ],
+        [
+          "W, L",
+          "Transistor channel width and length",
+          "m",
+          false
+        ],
+        [
+          "V_GS",
+          "Gate-to-source voltage",
+          "V",
+          false
+        ],
+        [
+          "V_th",
+          "Threshold voltage",
+          "V",
+          false
+        ],
+        [
+          "SS",
+          "Gate voltage change for one decade change in subthreshold drain current",
+          "mV/decade",
+          false
+        ],
+        [
+          "k",
+          "Boltzmann constant",
+          "J/K",
+          false
+        ],
+        [
+          "T",
+          "Absolute junction temperature",
+          "K",
+          false
+        ],
+        [
+          "q",
+          "Elementary charge magnitude",
+          "C",
+          false
+        ],
+        [
+          "I_on, I_off",
+          "Device currents at the specified on and off biases",
+          "A",
+          false
+        ],
+        [
+          "I_on / I_off",
+          "On-to-off current ratio",
+          "ratio",
+          false
+        ]
+      ],
+      "important": [],
+      "why": "Device physics supplies context for ASIC leakage and timing budgets at the system level.",
+      "notes": [
+        "The 60 mV/decade value is the ideal thermal limit near 300 K. The current model assumes long-channel saturation and does not serve as an advanced-node timing or leakage model."
+      ]
+    },
+    "networks": {
+      "params": [
+        [
+          "N_links",
+          "Estimated count of point-to-point links in the fabric",
+          "links",
+          true
+        ],
+        [
+          "N_GPU",
+          "GPU count with one participating network port per GPU",
+          "GPUs",
+          true
+        ],
+        [
+          "tiers",
+          "Number of link stages with aggregate capacity comparable to the GPU attachment stage",
+          "stages",
+          true
+        ],
+        [
+          "N_optics",
+          "Number of pluggable transceivers if each link occupies two optical ports",
+          "transceivers",
+          true
+        ],
+        [
+          "2",
+          "Two optical endpoints per point-to-point optical link",
+          "transceivers/link",
+          true
+        ],
+        [
+          "BW_bisection",
+          "One-direction capacity between two equal halves of the host population",
+          "Tb/s",
+          true
+        ],
+        [
+          "N",
+          "Total number of equal-rate host attachment ports",
+          "ports",
+          true
+        ],
+        [
+          "R_link",
+          "Rate per host attachment port in one direction",
+          "Tb/s",
+          true
+        ]
+      ],
+      "important": [
+        0,
+        1,
+        2
+      ],
+      "why": "A layout's optical endpoint count determines its transceiver, fiber and power budgets.",
+      "notes": [
+        "The link estimate assumes all counted stages are comparable in aggregate link count. Count electrical attachments separately when sizing optical endpoints. A multiport optical module may serve more than one link."
+      ]
+    },
+    "journey": {
+      "params": [
+        [
+          "t",
+          "Estimated end-to-end latency along the selected one-way path",
+          "s",
+          true
+        ],
+        [
+          "t_ser",
+          "Time to place the data on the serialized link",
+          "s",
+          true
+        ],
+        [
+          "t_prop",
+          "Propagation time along the fiber path",
+          "s",
+          true
+        ],
+        [
+          "t_switch",
+          "Switch processing time along the path",
+          "s",
+          true
+        ],
+        [
+          "t_queue",
+          "Time held in queues along the path",
+          "s",
+          true
+        ],
+        [
+          "bits",
+          "Serialized data volume, including any overhead counted in the selected rate convention",
+          "bit",
+          true
+        ],
+        [
+          "rate",
+          "Link bit rate on the same basis as the serialized volume",
+          "bit/s",
+          true
+        ],
+        [
+          "L",
+          "Total one-way fiber length",
+          "m",
+          true
+        ],
+        [
+          "n",
+          "Fiber group index for data propagation",
+          "ratio",
+          true
+        ],
+        [
+          "c",
+          "Speed of light in vacuum",
+          "m/s",
+          false
+        ],
+        [
+          "5 ns/m",
+          "Approximate propagation delay per metre",
+          "ns/m",
+          true
+        ]
+      ],
+      "important": [
+        0,
+        1,
+        2
+      ],
+      "why": "A link change can alter serialization, FEC processing and propagation terms in a latency budget.",
+      "notes": [
+        "Use t_prop ≈ (5 ns/m) × L. The displayed 5 ns/m approximates n/c. Serialization can overlap between links in cut-through paths, so sum full-frame terms only where the forwarding model requires them."
+      ]
+    },
+    "savings": {
+      "params": [
+        [
+          "E_bit",
+          "Electrical energy per transmitted bit at the chosen boundary",
+          "J/bit",
+          true
+        ],
+        [
+          "P",
+          "Power included in the energy-per-bit measurement",
+          "W",
+          true
+        ],
+        [
+          "R",
+          "Aggregate data rate on the chosen directional and overhead basis",
+          "bit/s",
+          true
+        ],
+        [
+          "ΔP",
+          "IT power saved across the modeled switch ports",
+          "W",
+          true
+        ],
+        [
+          "N_ports",
+          "Number of ports replaced by equivalent CPO ports",
+          "ports",
+          true
+        ],
+        [
+          "P_pluggable, P_CPO",
+          "Power per port for the compared systems at the same rate and load, including allocated shared components",
+          "W/port",
+          true
+        ],
+        [
+          "ΔE_year",
+          "Estimated yearly facility energy reduction",
+          "Wh",
+          false
+        ],
+        [
+          "PUE",
+          "Facility-to-IT power factor used for this estimate",
+          "ratio",
+          false
+        ],
+        [
+          "8,760 h",
+          "Hours in a 365-day year at continuous load",
+          "h",
+          false
+        ]
+      ],
+      "important": [
+        0,
+        1
+      ],
+      "why": "A fair CPO comparison holds delivered bandwidth and the accounting boundary constant and allocates the external lasers.",
+      "notes": []
+    },
+    "scale": {
+      "params": [
+        [
+          "E_bit",
+          "Electrical energy expended per delivered bit",
+          "J/bit",
+          true
+        ],
+        [
+          "distance, L",
+          "Physical link distance along the route",
+          "m",
+          true
+        ],
+        [
+          "t_prop",
+          "One-way propagation delay over the distance L",
+          "s",
+          true
+        ],
+        [
+          "v",
+          "Signal propagation velocity in the link medium",
+          "m/s",
+          true
+        ],
+        [
+          "size ratio factory : transistor",
+          "Approximate quotient of the example physical dimensions",
+          "ratio",
+          false
+        ]
+      ],
+      "important": [
+        0,
+        1
+      ],
+      "why": "Replacing a long board route with a package-scale route reduces the electrical channel loss the SerDes needs to overcome.",
+      "notes": [
+        "Energy per bit generally changes with distance, signaling method and equalization effort. A single proportionality constant does not apply across on-chip, electrical and optical links."
+      ]
+    },
+    "apx-factory": {
+      "params": [
+        [
+          "PUE",
+          "Total facility power divided by IT power",
+          "ratio",
+          false
+        ],
+        [
+          "P_facility",
+          "Power drawn at the facility boundary",
+          "W",
+          false
+        ],
+        [
+          "P_IT",
+          "Power delivered to IT equipment",
+          "W",
+          false
+        ],
+        [
+          "Q",
+          "Heat removal rate carried by the coolant",
+          "W",
+          true
+        ],
+        [
+          "ṁ",
+          "Coolant mass flow rate",
+          "kg/s",
+          true
+        ],
+        [
+          "c_p",
+          "Coolant specific heat at operating conditions",
+          "J/(kg·K)",
+          true
+        ],
+        [
+          "ΔT",
+          "Coolant temperature rise across the load",
+          "K",
+          true
+        ],
+        [
+          "λ_sys",
+          "Failure rate of a series system with independent constant failure rates",
+          "failures/h",
+          true
+        ],
+        [
+          "λ_i",
+          "Failure rate of component i at the defined operating point",
+          "failures/h",
+          true
+        ],
+        [
+          "i",
+          "Component index",
+          "unitless",
+          false
+        ],
+        [
+          "MTBF",
+          "Mean time between system failures in the constant-rate model",
+          "h",
+          true
+        ],
+        [
+          "cost_energy",
+          "Electricity cost for the modeled interval",
+          "currency",
+          false
+        ],
+        [
+          "P",
+          "Average IT load over the modeled interval",
+          "kW",
+          false
+        ],
+        [
+          "hours",
+          "Length of the modeled interval",
+          "h",
+          false
+        ],
+        [
+          "price",
+          "Energy charge per unit of electricity",
+          "currency/kWh",
+          false
+        ]
+      ],
+      "important": [
+        1,
+        2
+      ],
+      "why": "Coolant heat balance and large-population failure rates are inputs to switch qualification and fleet service planning.",
+      "notes": [
+        "The summed rate applies to independent components when any component failure counts as a system failure. Shared lasers and redundant components require a model of their actual dependency and failure coverage."
+      ]
+    },
+    "apx-topology": {
+      "params": [
+        [
+          "k",
+          "Even switch radix in the equal-rate topology model",
+          "ports per switch",
+          true
+        ],
+        [
+          "k²/2, k³/4",
+          "Maximum hosts in the specified full two-tier or three-tier fabric",
+          "hosts",
+          true
+        ],
+        [
+          "N_switch,2-tier",
+          "Total leaf and spine switches in the stated two-tier fabric",
+          "switches",
+          true
+        ],
+        [
+          "k leaves",
+          "Leaf switches with k/2 host-facing ports each",
+          "switches",
+          true
+        ],
+        [
+          "k/2 spines",
+          "Spine switches with one connection to every leaf",
+          "switches",
+          true
+        ],
+        [
+          "BW_bisection",
+          "One-direction bandwidth across two equal halves of the host population",
+          "Tb/s",
+          true
+        ],
+        [
+          "N",
+          "Total populated host ports",
+          "ports",
+          true
+        ],
+        [
+          "R",
+          "Link rate per host port in one direction",
+          "Tb/s",
+          true
+        ],
+        [
+          "oversub",
+          "Ratio of total downlink bandwidth to total uplink bandwidth",
+          "ratio",
+          true
+        ],
+        [
+          "BW_down, BW_up",
+          "Aggregate downlink and uplink bandwidth on a common directional basis",
+          "Tb/s",
+          true
+        ]
+      ],
+      "important": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "why": "Port radix translates directly into host count, switch count and optical interconnect demand.",
+      "notes": [
+        "The counts assume fully populated equal-rate designs and balanced link allocations. Actual bisection bandwidth can be lower with oversubscription or failures."
+      ]
+    },
+    "apx-gpu": {
+      "params": [
+        [
+          "Perf",
+          "Roofline upper bound on workload performance",
+          "FLOP/s",
+          false
+        ],
+        [
+          "Peak",
+          "Peak compute throughput at the workload's precision",
+          "FLOP/s",
+          false
+        ],
+        [
+          "BW",
+          "Effective bandwidth at the measured memory interface",
+          "B/s",
+          false
+        ],
+        [
+          "AI",
+          "Arithmetic operations per byte crossing that memory interface",
+          "FLOP/B",
+          false
+        ],
+        [
+          "concurrency",
+          "Mean outstanding operations in steady state",
+          "operations",
+          false
+        ],
+        [
+          "latency",
+          "Mean service-plus-wait time for an operation",
+          "s",
+          false
+        ],
+        [
+          "throughput",
+          "Mean completion rate of those operations",
+          "operations/s",
+          false
+        ],
+        [
+          "mem_train",
+          "Approximate weight, gradient and optimizer storage",
+          "B",
+          false
+        ],
+        [
+          "16 B",
+          "Illustrative mixed-precision Adam bytes per model parameter",
+          "B/parameter",
+          false
+        ],
+        [
+          "N_params",
+          "Number of model parameters represented by the memory budget",
+          "parameters",
+          false
+        ]
+      ],
+      "important": [],
+      "why": "GPU compute and memory limits distinguish local stalls from stalls introduced by the fabric.",
+      "notes": [
+        "The memory estimate depends on precision and optimizer implementation. Count activation storage, communication buffers and any distributed sharding separately."
+      ]
+    },
+    "apx-traffic": {
+      "params": [
+        [
+          "T_ring AR",
+          "Estimated ring all-reduce time",
+          "s",
+          true
+        ],
+        [
+          "N",
+          "Number of participants in the ring",
+          "ranks",
+          true
+        ],
+        [
+          "S",
+          "Input reduction bytes per rank",
+          "B",
+          true
+        ],
+        [
+          "B",
+          "Usable throughput of the bottleneck ring edge",
+          "B/s",
+          true
+        ],
+        [
+          "α",
+          "Fixed latency per ring step",
+          "s",
+          true
+        ],
+        [
+          "T_step",
+          "Synchronized training step elapsed time",
+          "s",
+          true
+        ],
+        [
+          "T_comp",
+          "Compute time in the step",
+          "s",
+          false
+        ],
+        [
+          "T_comm",
+          "Communication time in the step",
+          "s",
+          true
+        ],
+        [
+          "T_overlap",
+          "Actual time during which compute and communication overlap",
+          "s",
+          true
+        ],
+        [
+          "T_job",
+          "Elapsed time until all participating ranks finish the job",
+          "s",
+          true
+        ],
+        [
+          "time per GPU",
+          "Rank completion time measured from a common job start",
+          "s",
+          true
+        ]
+      ],
+      "important": [
+        0,
+        1,
+        2
+      ],
+      "why": "Collective completion time is sensitive to the bandwidth and latency of the slowest optical path.",
+      "notes": [
+        "The last line needs an argument to the maximum: T_job = max over GPU rank completion times. For multiple synchronized steps, account for the maximum on each step before totaling."
+      ]
+    }
+  },
+  "net-course": {
+    "nw-std-how": {
+      "params": [
+        [
+          "CFI, SG, TF, WG, SA",
+          "Call for interest, Study Group, Task Force, Working Group and Standards Association stages",
+          "process stages",
+          false
+        ],
+        [
+          "3–5 years",
+          "Illustrative development time for an IEEE 802.3 amendment",
+          "years",
+          false
+        ],
+        [
+          "shall, PICS item, test",
+          "Normative statement, Protocol Implementation Conformance Statement entry and corresponding verification",
+          "traceability items",
+          false
+        ]
+      ],
+      "important": [],
+      "why": "Standards traceability turns optical and electrical interface requirements into verifiable test cases.",
+      "notes": []
+    },
+    "nw-std-8023": {
+      "params": [
+        [
+          "Port rate",
+          "Nominal Ethernet data rate across the port lanes",
+          "Gb/s",
+          true
+        ],
+        [
+          "lanes",
+          "Number of lanes contributing to the port rate",
+          "lanes",
+          true
+        ],
+        [
+          "lane rate",
+          "Nominal data rate attributable to one lane",
+          "Gb/s/lane",
+          true
+        ],
+        [
+          "Line rate",
+          "Raw encoded bit rate of one physical lane",
+          "Gb/s",
+          true
+        ],
+        [
+          "baud",
+          "Number of transmitted symbols per second on a lane",
+          "GBd",
+          true
+        ],
+        [
+          "bits/symbol",
+          "Number of bits mapped to each symbol, two for PAM4",
+          "bit/symbol",
+          true
+        ],
+        [
+          "544, 514",
+          "Transmitted and information symbols per KP4 Reed–Solomon codeword",
+          "RS symbols/codeword",
+          true
+        ],
+        [
+          "overhead",
+          "FEC expansion factor, including the original information symbols",
+          "ratio",
+          true
+        ],
+        [
+          "256b/257b",
+          "Mapping of 256 information bits into 257 coded bits",
+          "bits per input or output block",
+          true
+        ],
+        [
+          "Coding efficiency",
+          "Fraction of encoded bits that carry the 256-bit input",
+          "fraction",
+          true
+        ]
+      ],
+      "important": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "why": "Separate nominal port rate from physical signaling rate when assigning optical engines and validating lane bandwidth.",
+      "notes": [
+        "The 544/514 value is a multiplier of about 1.058. The extra FEC bits are about 5.84% relative to the information stream."
+      ]
+    },
+    "nw-std-8021": {
+      "params": [
+        [
+          "PCP",
+          "Priority Code Point encoded in the VLAN tag",
+          "3-bit field",
+          false
+        ],
+        [
+          "8 priorities",
+          "Number of distinct PCP values",
+          "priorities",
+          true
+        ],
+        [
+          "ETS share_i",
+          "Configured bandwidth fraction of active class i in the weighted group",
+          "fraction",
+          true
+        ],
+        [
+          "w_i, Σw",
+          "Weight of class i and sum of weights in the scheduler group",
+          "relative weights",
+          true
+        ],
+        [
+          "i",
+          "Traffic class index",
+          "unitless",
+          false
+        ],
+        [
+          "ECN",
+          "Explicit Congestion Notification field in the IP header",
+          "2-bit field",
+          true
+        ]
+      ],
+      "important": [
+        1,
+        2
+      ],
+      "why": "Priority mapping and scheduling determine which queues carry lossless RDMA and where congestion marks appear.",
+      "notes": [
+        "Actual service depends on the classes with pending traffic and any strict-priority or shaping rules taking precedence."
+      ]
+    },
+    "nw-std-ai": {
+      "params": [
+        [
+          "IB port",
+          "Nominal logical bandwidth of the InfiniBand XDR port",
+          "Gb/s",
+          true
+        ],
+        [
+          "4 lanes",
+          "Count of parallel XDR lanes in this port",
+          "lanes",
+          true
+        ],
+        [
+          "lane rate",
+          "Nominal rate of one XDR lane",
+          "Gb/s/lane",
+          true
+        ],
+        [
+          "Eth, IP, UDP, BTH",
+          "Ethernet, Internet Protocol, UDP and InfiniBand Base Transport Header layers in RoCEv2",
+          "protocol headers",
+          false
+        ],
+        [
+          "4791",
+          "RoCEv2 UDP destination port identifier",
+          "port ID",
+          false
+        ],
+        [
+          "UALink lane",
+          "Nominal data rate of one UALink lane in the example",
+          "Gb/s/lane",
+          true
+        ]
+      ],
+      "important": [
+        0,
+        2
+      ],
+      "why": "Per-lane rates and mapping dictate optical engine bandwidth and breakout requirements across fabrics.",
+      "notes": [
+        "The RoCEv2 line summarizes the stack. Include ICRC, optional transport headers and link overhead when budgeting bytes."
+      ]
+    },
+    "nw-std-optics": {
+      "params": [
+        [
+          "P[dBm]",
+          "Optical power expressed relative to 1 mW",
+          "dBm",
+          true
+        ],
+        [
+          "P",
+          "Positive optical power in linear units",
+          "mW",
+          true
+        ],
+        [
+          "1 mW",
+          "Reference power for the dBm conversion",
+          "mW",
+          false
+        ],
+        [
+          "T",
+          "Temperature reported by management telemetry",
+          "°C",
+          true
+        ],
+        [
+          "raw",
+          "Signed register value using 1/256 °C steps",
+          "counts",
+          true
+        ],
+        [
+          "256",
+          "Temperature counts per degree Celsius",
+          "counts/°C",
+          false
+        ],
+        [
+          "Channel IL",
+          "Total positive optical insertion loss of the reference channel",
+          "dB",
+          true
+        ],
+        [
+          "spec",
+          "Maximum channel insertion loss allowed by the specific PMD",
+          "dB",
+          true
+        ]
+      ],
+      "important": [
+        0,
+        1,
+        2
+      ],
+      "why": "Correct telemetry decoding and PMD-specific optical losses are essential to determining usable link margin.",
+      "notes": [
+        "Use T in °C = raw / 256 for a raw signed count. Apply the loss limit for the exact PMD and wavelength, including the specified reference planes."
+      ]
+    },
+    "nw-std-comply": {
+      "params": [
+        [
+          "Coverage",
+          "Fraction of applicable normative requirements with completed verification",
+          "fraction",
+          false
+        ],
+        [
+          "verified shalls, total shalls",
+          "Verified and total applicable normative requirements in the compliance matrix",
+          "requirements",
+          false
+        ],
+        [
+          "BER",
+          "Measured bit error ratio at the specified receiver reference point",
+          "fraction",
+          true
+        ],
+        [
+          "target",
+          "Maximum BER allowed by the active receiver compliance criterion",
+          "fraction",
+          true
+        ],
+        [
+          "P_rx,min",
+          "Receiver input power required by the specified sensitivity test",
+          "dBm on specified power basis",
+          true
+        ],
+        [
+          "TDECQ",
+          "Transmitter and dispersion eye closure for PAM4 under the defined reference receiver",
+          "dB",
+          true
+        ],
+        [
+          "limit",
+          "Maximum TDECQ allowed by the specified optical PMD",
+          "dB",
+          true
+        ]
+      ],
+      "important": [
+        1,
+        2
+      ],
+      "why": "Receiver sensitivity and transmitter eye closure are acceptance criteria for an interoperable optical link.",
+      "notes": [
+        "Use the PMD's specified average power or OMA and its required stress conditions at the defined reference plane."
+      ]
+    },
+    "nw-map": {
+      "params": [
+        [
+          "t",
+          "Time required to transmit the stated data volume at the selected rate",
+          "s",
+          true
+        ],
+        [
+          "bits",
+          "Number of serialized bits for the transfer",
+          "bit",
+          true
+        ],
+        [
+          "rate",
+          "Effective data rate on the measurement basis",
+          "bit/s",
+          true
+        ],
+        [
+          "800 Gb/s, 400 kb/s",
+          "Nominal data-port and management-bus rates in the example",
+          "bit/s after conversion",
+          false
+        ],
+        [
+          "utilisation",
+          "Offered load divided by capacity, which may exceed one",
+          "ratio",
+          true
+        ],
+        [
+          "offered load",
+          "Data traffic attempting to use the bus or link",
+          "bit/s",
+          true
+        ],
+        [
+          "capacity",
+          "Bus or link service rate in the same units",
+          "bit/s",
+          true
+        ]
+      ],
+      "important": [
+        0,
+        2
+      ],
+      "why": "Serialization and load calculations let the engineer size both the optical datapath and its slower management interfaces.",
+      "notes": []
+    },
+    "nw-layers": {
+      "params": [
+        [
+          "η",
+          "Fraction of counted frame bytes attributed to payload",
+          "fraction",
+          true
+        ],
+        [
+          "payload",
+          "Bytes of upper-layer data carried by the packet",
+          "B",
+          true
+        ],
+        [
+          "Σ headers",
+          "Sum of all counted protocol overhead, including trailers if present",
+          "B",
+          true
+        ],
+        [
+          "frame",
+          "MAC frame length including its FCS",
+          "B",
+          true
+        ],
+        [
+          "Eth(14)",
+          "Untagged Ethernet MAC header length",
+          "B",
+          false
+        ],
+        [
+          "IP(20)",
+          "Base IPv4 header length without options",
+          "B",
+          false
+        ],
+        [
+          "UDP(8)",
+          "UDP header length",
+          "B",
+          false
+        ],
+        [
+          "FCS(4)",
+          "Ethernet frame check sequence trailer length",
+          "B",
+          false
+        ],
+        [
+          "MTU",
+          "Maximum network-layer packet size when using the Ethernet MTU convention",
+          "B",
+          true
+        ],
+        [
+          "upper headers",
+          "Headers and any trailers within the MTU budget",
+          "B",
+          true
+        ]
+      ],
+      "important": [
+        0,
+        2
+      ],
+      "why": "Encapsulation reduces delivered payload throughput even when a CPO port sustains its nominal data rate.",
+      "notes": [
+        "The frame expression assumes no VLAN tag, IPv4 options or padding. Add preamble and interframe gap for wire-rate efficiency. Count every encapsulation field within the selected MTU boundary."
+      ]
+    },
+    "nw-phy": {
+      "params": [
+        [
+          "R_port",
+          "Nominal port rate on one directional basis",
+          "Gb/s",
+          true
+        ],
+        [
+          "N_lanes",
+          "Number of PHY lanes contributing to the port",
+          "lanes",
+          true
+        ],
+        [
+          "R_lane",
+          "Nominal data rate attributed to each lane",
+          "Gb/s/lane",
+          true
+        ],
+        [
+          "FEC overhead",
+          "Reed–Solomon codeword expansion factor",
+          "ratio",
+          true
+        ],
+        [
+          "544, 514",
+          "KP4 transmitted and information symbol counts",
+          "RS symbols/codeword",
+          true
+        ],
+        [
+          "R_s",
+          "Symbol rate of one physical lane",
+          "GBd",
+          true
+        ],
+        [
+          "R_line",
+          "Encoded bit rate per lane, with applicable coding and FEC",
+          "Gb/s",
+          true
+        ],
+        [
+          "M",
+          "Number of distinct modulation levels",
+          "levels",
+          true
+        ],
+        [
+          "log₂M",
+          "Bits represented by one modulation symbol",
+          "bit/symbol",
+          true
+        ]
+      ],
+      "important": [
+        0,
+        1,
+        2
+      ],
+      "why": "Nominal lane rate, encoded rate and baud rate answer different questions about port capacity and channel bandwidth.",
+      "notes": [
+        "The 544/514 multiplier adds about 5.84% relative to the information stream. Include other PHY coding when converting a nominal rate to the encoded line rate."
+      ]
+    },
+    "nw-cabling": {
+      "params": [
+        [
+          "IL_fiber",
+          "Positive loss due to fiber attenuation over the link",
+          "dB",
+          true
+        ],
+        [
+          "α",
+          "Fiber attenuation coefficient at the specified wavelength",
+          "dB/km",
+          true
+        ],
+        [
+          "L",
+          "Fiber length, expressed in km for the attenuation equation",
+          "km for loss, m with ns/m",
+          true
+        ],
+        [
+          "t_prop",
+          "One-way propagation delay along the full cable",
+          "s",
+          true
+        ],
+        [
+          "5 ns/m",
+          "Approximate fiber propagation time per metre",
+          "ns/m",
+          true
+        ],
+        [
+          "reach",
+          "Maximum length supported by the simplified power budget",
+          "km",
+          true
+        ],
+        [
+          "budget",
+          "Allowed channel insertion loss on the chosen PMD basis",
+          "dB",
+          true
+        ],
+        [
+          "IL_connectors",
+          "Combined positive insertion loss of all connectors in the channel",
+          "dB",
+          true
+        ],
+        [
+          "BW",
+          "Modal bandwidth of the multimode link",
+          "MHz",
+          false
+        ],
+        [
+          "BW × L",
+          "Approximate multimode bandwidth–distance product for the specified launch and fiber",
+          "MHz·km",
+          false
+        ]
+      ],
+      "important": [
+        0,
+        1,
+        2
+      ],
+      "why": "Fiber reach is limited by the remaining loss allowance, while cable length also enters the control-loop latency budget.",
+      "notes": [
+        "Use t_prop ≈ (5 ns/m) × length in metres. The reach equation spends all residual loss on fiber. Subtract splices, other passive losses and any required margin before using it as a design limit."
+      ]
+    },
+    "nw-ethernet": {
+      "params": [
+        [
+          "wire bytes",
+          "MAC frame plus byte times spent on preamble, start delimiter and interframe gap",
+          "byte times/frame",
+          true
+        ],
+        [
+          "frame, L",
+          "MAC frame length including FCS",
+          "B",
+          true
+        ],
+        [
+          "8 preamble",
+          "Seven preamble bytes plus one start-frame delimiter byte",
+          "byte times/frame",
+          true
+        ],
+        [
+          "12 IFG",
+          "Nominal average Ethernet interframe gap",
+          "byte times/frame",
+          true
+        ],
+        [
+          "pps_max",
+          "Frame rate at a fully loaded port for the stated frame size",
+          "frames/s",
+          true
+        ],
+        [
+          "R",
+          "Nominal Ethernet port rate",
+          "bit/s",
+          true
+        ],
+        [
+          "8 (multiplier)",
+          "Bits per byte used to convert occupied byte times into bit times",
+          "bit/B",
+          true
+        ],
+        [
+          "20",
+          "Combined preamble, delimiter and interframe gap",
+          "byte times/frame",
+          true
+        ],
+        [
+          "CRC-32 FCS",
+          "Frame check sequence used to detect corrupted MAC frames",
+          "32-bit field",
+          true
+        ]
+      ],
+      "important": [
+        0,
+        1,
+        2
+      ],
+      "why": "Minimum-frame packet rates stress forwarding resources even though the port's nominal bit rate stays constant.",
+      "notes": []
+    },
+    "nw-ip": {
+      "params": [
+        [
+          "hosts per /n",
+          "Usable IPv4 host addresses under the network-and-broadcast reservation convention",
+          "addresses",
+          false
+        ],
+        [
+          "n",
+          "IPv4 network prefix length",
+          "bits",
+          false
+        ],
+        [
+          "32",
+          "IPv4 address width",
+          "bits",
+          false
+        ],
+        [
+          "path",
+          "Selected equal-cost path index",
+          "unitless",
+          true
+        ],
+        [
+          "5-tuple",
+          "Source and destination IPs, source and destination ports and IP protocol number",
+          "identifier fields",
+          true
+        ],
+        [
+          "N_paths, N",
+          "Eligible equal-cost paths available to the hash",
+          "paths",
+          true
+        ],
+        [
+          "P(collision)",
+          "Probability a selected flow shares its path with at least one other flow",
+          "fraction",
+          true
+        ],
+        [
+          "k",
+          "Total independently hashed flows including the selected flow",
+          "flows",
+          true
+        ]
+      ],
+      "important": [
+        1,
+        2
+      ],
+      "why": "Path hashing determines whether a multi-link optical bundle delivers its advertised aggregate capacity to the workload.",
+      "notes": [
+        "The host-count expression assumes IPv4 prefixes through /30. /31 point-to-point links and /32 host routes use different conventions. Collision probability assumes uniform independent path selection and refers to a selected flow."
+      ]
+    },
+    "nw-tcp": {
+      "params": [
+        [
+          "throughput, rate",
+          "TCP payload transfer rate under the respective window or loss limitation",
+          "B/s",
+          true
+        ],
+        [
+          "window",
+          "Effective maximum data allowed outstanding",
+          "B",
+          true
+        ],
+        [
+          "RTT",
+          "TCP round-trip time",
+          "s",
+          true
+        ],
+        [
+          "MSS",
+          "Maximum TCP segment payload",
+          "B",
+          false
+        ],
+        [
+          "1.22",
+          "Coefficient of the shown steady-state TCP loss approximation",
+          "ratio",
+          false
+        ],
+        [
+          "p",
+          "Loss probability per TCP segment in that approximation",
+          "fraction",
+          true
+        ],
+        [
+          "RTO",
+          "Retransmission timeout estimated by the shown model",
+          "s",
+          true
+        ],
+        [
+          "SRTT",
+          "Smoothed RTT estimate",
+          "s",
+          true
+        ],
+        [
+          "RTTVAR",
+          "Smoothed RTT variation estimate",
+          "s",
+          true
+        ],
+        [
+          "4",
+          "RTT variation multiplier in the timeout estimator",
+          "ratio",
+          false
+        ]
+      ],
+      "important": [
+        0,
+        1,
+        2
+      ],
+      "why": "Bit errors that escape link-layer correction can become loss and reduce transport goodput far beyond the original packet size.",
+      "notes": [
+        "The loss-limited rate approximates Reno-like steady-state behavior. RTO implementations also include timer granularity, minimums and backoff."
+      ]
+    },
+    "nw-rdma": {
+      "params": [
+        [
+          "t",
+          "Estimated time to complete the RDMA transfer",
+          "s",
+          true
+        ],
+        [
+          "latency",
+          "Fixed transport and endpoint portion of completion time",
+          "s",
+          true
+        ],
+        [
+          "size",
+          "Data payload transferred",
+          "B",
+          true
+        ],
+        [
+          "BW",
+          "Sustained payload bandwidth under the same measurement conditions",
+          "B/s",
+          true
+        ],
+        [
+          "BDP",
+          "Data in flight needed to keep the link occupied over an RTT",
+          "B",
+          true
+        ],
+        [
+          "RTT",
+          "Round-trip time for the transport path",
+          "s",
+          true
+        ],
+        [
+          "CPU load",
+          "CPU time attributable to copying data in the steady-state offloaded datapath",
+          "CPU time per wall time",
+          false
+        ]
+      ],
+      "important": [
+        0,
+        1
+      ],
+      "why": "Offloaded transport still depends on optical line rate, fixed latency and in-flight bytes to meet workload performance.",
+      "notes": [
+        "RDMA can offload payload copying. CPU work remains for setup, memory registration, posting and completion handling."
+      ]
+    },
+    "nw-ib": {
+      "params": [
+        [
+          "buffer",
+          "Receive storage or credit window available to absorb in-flight data",
+          "B",
+          true
+        ],
+        [
+          "BW",
+          "Link service rate on a byte basis",
+          "B/s",
+          true
+        ],
+        [
+          "RTT",
+          "Credit replenishment round-trip delay, including implementation response",
+          "s",
+          true
+        ],
+        [
+          "XDR port",
+          "Nominal bandwidth of the four-lane XDR port",
+          "Gb/s",
+          true
+        ],
+        [
+          "4, 200 Gb/s",
+          "Lane count and nominal data rate per lane in this port",
+          "lanes and Gb/s/lane",
+          true
+        ],
+        [
+          "LID",
+          "Local Identifier used to address InfiniBand subnet destinations",
+          "16-bit field",
+          false
+        ],
+        [
+          "~48k",
+          "Approximate usable unicast LID space for the stated format",
+          "addresses",
+          false
+        ]
+      ],
+      "important": [
+        0,
+        1
+      ],
+      "why": "Credit depth must grow with optical link rate or return delay to avoid stalling a lossless link.",
+      "notes": [
+        "Allow for packet and credit granularity, advertised reserve and update cadence. The BDP term is a starting point for sustaining line rate."
+      ]
+    },
+    "nw-lossless": {
+      "params": [
+        [
+          "headroom",
+          "Reserved buffer to absorb data arriving while PFC takes effect",
+          "B",
+          true
+        ],
+        [
+          "BW",
+          "Rate at which the link can deliver data to the buffer",
+          "B/s",
+          true
+        ],
+        [
+          "t_cable",
+          "One-way propagation time of the entire physical link",
+          "s",
+          true
+        ],
+        [
+          "MTU",
+          "Maximum packet-size allowance used for the two-frame reserve",
+          "B",
+          true
+        ],
+        [
+          "t_response",
+          "Pause response delay excluding cable propagation",
+          "s",
+          true
+        ],
+        [
+          "p_mark",
+          "ECN marking probability in the ramp region",
+          "fraction",
+          true
+        ],
+        [
+          "P_max",
+          "Marking probability at the top of the ramp",
+          "fraction",
+          true
+        ],
+        [
+          "Q",
+          "Queue occupancy seen by the marking algorithm",
+          "B",
+          true
+        ],
+        [
+          "K_min, K_max",
+          "Lower and upper bounds of the ECN probability ramp",
+          "B",
+          true
+        ],
+        [
+          "R",
+          "DCQCN transmit rate before or after congestion response",
+          "Gb/s",
+          true
+        ],
+        [
+          "α",
+          "DCQCN filtered congestion estimate",
+          "fraction",
+          true
+        ]
+      ],
+      "important": [
+        0,
+        1,
+        2
+      ],
+      "why": "A stable lossless fabric depends on consistent PFC reserve, timely ECN marking and effective sender rate reduction.",
+      "notes": [
+        "The marking ramp applies for K_min ≤ Q < K_max. Use the actual switch profile below and above that interval. Device-specific headroom may also require cell rounding and extra guard space."
+      ]
+    },
+    "nw-nvlink": {
+      "params": [
+        [
+          "BW_GPU",
+          "Nominal sum of bidirectional NVLink bandwidths for one GPU",
+          "TB/s/GPU",
+          true
+        ],
+        [
+          "18 links",
+          "Number of NVLinks on a GPU in the NVL72 example",
+          "links/GPU",
+          true
+        ],
+        [
+          "100 GB/s",
+          "Nominal bidirectional bandwidth attributed to one NVLink",
+          "GB/s/link",
+          true
+        ],
+        [
+          "BW_domain",
+          "Sum of GPU attachment bandwidth across the domain",
+          "TB/s",
+          true
+        ],
+        [
+          "72",
+          "GPU count in the NVL72 example",
+          "GPUs",
+          false
+        ],
+        [
+          "100 GB/s (800G NIC)",
+          "One-direction network port rate converted from 800 Gb/s",
+          "GB/s",
+          true
+        ],
+        [
+          "18×",
+          "Ratio of the advertised per-GPU and NIC numbers as written",
+          "ratio",
+          false
+        ]
+      ],
+      "important": [
+        0,
+        1
+      ],
+      "why": "Scale-up radix and per-GPU bandwidth set a different interconnect budget from scale-out networking.",
+      "notes": [
+        "The 18× example mixes bidirectional NVLink bandwidth and a one-direction NIC rate. Compare on a matched directional basis. Summing GPU attachments yields a port total, while bisection bandwidth depends on topology."
+      ]
+    },
+    "nw-pcie": {
+      "params": [
+        [
+          "BW",
+          "Per-direction PCIe aggregate byte rate under the shown encoding model",
+          "GB/s",
+          false
+        ],
+        [
+          "GT/s",
+          "Advertised effective transfer rate per PCIe lane",
+          "GT/s/lane",
+          false
+        ],
+        [
+          "lanes",
+          "PCIe lane count used by the link",
+          "lanes",
+          false
+        ],
+        [
+          "encoding",
+          "Useful-bit fraction of the PHY coding in the example generation",
+          "fraction",
+          false
+        ],
+        [
+          "8",
+          "Bit-to-byte conversion factor",
+          "bit/B",
+          false
+        ],
+        [
+          "64 GT/s",
+          "Gen6 effective transfer rate per lane over PAM4",
+          "GT/s/lane",
+          false
+        ],
+        [
+          "latency",
+          "Link and device forwarding delay per hop",
+          "ns/hop",
+          false
+        ]
+      ],
+      "important": [],
+      "why": "Host I/O can throttle end-to-end network throughput even when the optical fabric has spare capacity.",
+      "notes": [
+        "The Gen5 example uses 128b/130b coding and excludes packet overhead. The Gen6 64 GT/s value already reflects PAM4. Apply Gen6 FLIT and FEC accounting for useful payload throughput."
+      ]
+    },
+    "nw-mgmt": {
+      "params": [
+        [
+          "t_byte",
+          "Clock time of one I²C byte and its ACK or NACK bit",
+          "s",
+          true
+        ],
+        [
+          "9",
+          "SCL periods used for the byte and acknowledgement bit",
+          "cycles",
+          false
+        ],
+        [
+          "f_SCL",
+          "I²C clock frequency",
+          "Hz",
+          true
+        ],
+        [
+          "t_r",
+          "Approximate 30–70% rise time of the pull-up RC network",
+          "s",
+          true
+        ],
+        [
+          "0.8473",
+          "RC step response factor between 30% and 70% of final voltage",
+          "ratio",
+          false
+        ],
+        [
+          "R_p",
+          "Effective pull-up resistance on the bus line",
+          "Ω",
+          true
+        ],
+        [
+          "C_bus",
+          "Total bus-line capacitance",
+          "F",
+          true
+        ],
+        [
+          "R_p,max",
+          "Largest pull-up resistance that satisfies the rise-time bound",
+          "Ω",
+          true
+        ],
+        [
+          "t_r,max",
+          "Rise-time limit for the bus speed mode",
+          "s",
+          true
+        ]
+      ],
+      "important": [
+        0,
+        1,
+        2
+      ],
+      "why": "Poor management-bus timing can interrupt optical engine or external laser telemetry even while the datapath stays up.",
+      "notes": [
+        "The byte-time estimate excludes address and transfer framing, clock stretching and bus arbitration. Also use the sink-current limit to check the minimum pull-up resistance."
+      ]
+    },
+    "nw-cmis": {
+      "params": [
+        [
+          "P(mW)",
+          "Decoded linear optical power expressed in milliwatts",
+          "mW",
+          true
+        ],
+        [
+          "raw",
+          "Unsigned optical power telemetry value",
+          "counts",
+          true
+        ],
+        [
+          "0.1 µW",
+          "Optical power scale factor per raw count",
+          "µW/count",
+          true
+        ],
+        [
+          "P(dBm)",
+          "Decoded optical power relative to 1 mW",
+          "dBm",
+          true
+        ],
+        [
+          "10⁻⁴",
+          "Optical power per count in milliwatts normalized to the 1 mW reference",
+          "mW/count before normalization",
+          true
+        ],
+        [
+          "T(°C)",
+          "Decoded temperature telemetry value",
+          "°C",
+          true
+        ],
+        [
+          "raw_s16",
+          "Signed two's-complement temperature telemetry value",
+          "counts",
+          true
+        ],
+        [
+          "256",
+          "Temperature scale in counts per degree Celsius",
+          "counts/°C",
+          false
+        ]
+      ],
+      "important": [
+        0,
+        1,
+        2
+      ],
+      "why": "Monitor fields must decode to the correct units before power margin or thermal alarms can be trusted.",
+      "notes": [
+        "The first line gives power in µW. To obtain mW use P = raw × 0.0001 mW/count. Take log₁₀(P/1 mW) only for positive power. A zero count is below the linear readout resolution or indicates no reported power."
+      ]
+    },
+    "nw-oob": {
+      "params": [
+        [
+          "T_rollout",
+          "Time for sequential update batches under the stated model",
+          "s",
+          false
+        ],
+        [
+          "N",
+          "Size of the managed device fleet",
+          "devices",
+          false
+        ],
+        [
+          "batch, batch size",
+          "Device count updated concurrently in a batch",
+          "devices/batch",
+          false
+        ],
+        [
+          "t_batch",
+          "Elapsed time per batch including verification",
+          "s/batch",
+          false
+        ],
+        [
+          "A",
+          "Steady-state availability in the modeled up and down cycle",
+          "fraction",
+          true
+        ],
+        [
+          "MTBF",
+          "Mean operational time between service-affecting failures in the model",
+          "h",
+          true
+        ],
+        [
+          "MTTR",
+          "Mean time to restore service after a failure",
+          "h",
+          true
+        ],
+        [
+          "exposure",
+          "Expected affected device count per update batch under the modeled failure probability",
+          "devices/batch",
+          true
+        ],
+        [
+          "P(bad update)",
+          "Probability that the modeled update failure affects a device",
+          "fraction",
+          true
+        ]
+      ],
+      "important": [
+        1,
+        2
+      ],
+      "why": "Out-of-band recovery changes service downtime, and staging limits the fleet affected by an update defect.",
+      "notes": [
+        "Round up N/batch when the final batch is partial. A common-batch defect can affect many devices together even when the expected affected count is small."
+      ]
+    },
+    "nw-trace": {
+      "params": [
+        [
+          "t_total",
+          "Estimated end-to-end packet latency on the stated path",
+          "s",
+          true
+        ],
+        [
+          "t_ser",
+          "Serialization delay for the counted bits on a link",
+          "s",
+          true
+        ],
+        [
+          "t_switch",
+          "Switch processing time for a traversed switch",
+          "s",
+          true
+        ],
+        [
+          "t_queue",
+          "Delay waiting for the egress service opportunity",
+          "s",
+          true
+        ],
+        [
+          "t_prop",
+          "Total one-way propagation delay over all counted cable segments",
+          "s",
+          true
+        ],
+        [
+          "L (serialization)",
+          "Number of bytes serialized per frame or packet on the link",
+          "B",
+          true
+        ],
+        [
+          "8",
+          "Bit-to-byte conversion factor",
+          "bit/B",
+          true
+        ],
+        [
+          "R",
+          "Link rate used on the same accounting basis as the frame length",
+          "bit/s",
+          true
+        ],
+        [
+          "5 ns/m",
+          "Approximate one-way fiber delay per metre",
+          "ns/m",
+          true
+        ],
+        [
+          "L (propagation)",
+          "Total one-way fiber path length",
+          "m",
+          true
+        ]
+      ],
+      "important": [
+        0,
+        1,
+        2
+      ],
+      "why": "The path latency budget exposes whether cabling, forwarding, serialization or queueing accounts for a measured delay.",
+      "notes": [
+        "The symbol L means bytes in the serialization line and metres in the propagation line. Use separate names such as L_frame and L_fiber in a calculation. Cut-through forwarding can overlap serialization on successive links, and a path across three switches can have four endpoint-to-endpoint fiber segments."
+      ]
+    },
+    "nw-names": {
+      "params": [
+        [
+          "R_port",
+          "Nominal aggregate Ethernet port rate",
+          "Gb/s",
+          true
+        ],
+        [
+          "lanes",
+          "Count of lanes contributing to the port's nominal rate",
+          "lanes",
+          true
+        ],
+        [
+          "R_lane",
+          "Nominal data rate per lane",
+          "Gb/s/lane",
+          true
+        ],
+        [
+          "SR, DR, FR, LR",
+          "PMD reach families and their representative maximum fiber distances",
+          "m or km",
+          true
+        ],
+        [
+          "lanes(fiber pairs)",
+          "Number of parallel Tx/Rx fiber pairs in a DRn PMD",
+          "fiber pairs",
+          true
+        ],
+        [
+          "n",
+          "Suffix denoting the parallel optical lane count for DRn",
+          "lanes",
+          true
+        ]
+      ],
+      "important": [
+        0,
+        1,
+        2
+      ],
+      "why": "The exact PMD and breakout mode determine installed fiber count, reach and the per-engine optical lane budget.",
+      "notes": [
+        "The listed reaches are representative. Confirm distance, loss, fiber type and lane mapping for the full PMD designation."
+      ]
+    },
+    "nw-eff": {
+      "params": [
+        [
+          "η",
+          "Payload bytes divided by their occupied MAC wire byte times",
+          "fraction",
+          true
+        ],
+        [
+          "payload",
+          "Application or transport payload per packet on the declared boundary",
+          "B",
+          true
+        ],
+        [
+          "headers",
+          "Protocol overhead inside the MAC frame, including counted trailers",
+          "B",
+          true
+        ],
+        [
+          "20 B",
+          "Preamble, delimiter and nominal interframe gap",
+          "byte times/frame",
+          true
+        ],
+        [
+          "goodput",
+          "Nominal useful data throughput at full port occupancy under the stated packet mix",
+          "bit/s",
+          true
+        ],
+        [
+          "R_port",
+          "Nominal Ethernet port data rate",
+          "bit/s",
+          true
+        ],
+        [
+          "RoCEv2 headers",
+          "Example frame overhead subtotal for headers plus ICRC and FCS",
+          "B",
+          true
+        ],
+        [
+          "14, 20, 8, 12, 4, 4",
+          "Bytes for Ethernet, IPv4, UDP, BTH, ICRC and FCS, respectively",
+          "B each",
+          false
+        ]
+      ],
+      "important": [
+        0,
+        1
+      ],
+      "why": "Traffic comparisons should use delivered payload rate, especially for small messages whose framing occupies a large share of each frame.",
+      "notes": [
+        "The 62 B subtotal assumes untagged Ethernet, base IPv4 and BTH with no optional transport headers. Also count padding and any additional RoCE transport headers used by the packet type."
+      ]
+    },
+    "nw-standards": {
+      "params": [
+        [
+          "R_port",
+          "Aggregate nominal port data rate",
+          "Gb/s",
+          true
+        ],
+        [
+          "lanes",
+          "Count of equal-rate data lanes",
+          "lanes",
+          true
+        ],
+        [
+          "R_lane",
+          "Nominal per-lane data rate",
+          "Gb/s/lane",
+          true
+        ],
+        [
+          "BER_pre-FEC",
+          "Measured bit error ratio before the FEC decoder",
+          "fraction",
+          true
+        ],
+        [
+          "2.4×10⁻⁴",
+          "Illustrative pre-FEC BER threshold used for KP4 in this material",
+          "fraction",
+          true
+        ],
+        [
+          "COM",
+          "Channel Operating Margin calculated under the applicable electrical PHY model",
+          "dB",
+          true
+        ],
+        [
+          "3 dB",
+          "Example minimum COM used by the referenced electrical channel criterion",
+          "dB",
+          true
+        ]
+      ],
+      "important": [
+        0,
+        1,
+        2
+      ],
+      "why": "Lane mapping, raw error performance and electrical channel margin are core bring-up acceptance checks.",
+      "notes": [
+        "Use the limits and test conditions of the exact standard clause. A pre-FEC BER threshold alone does not guarantee post-FEC performance for bursty errors."
+      ]
+    },
+    "nw-debug": {
+      "params": [
+        [
+          "BER",
+          "Observed error fraction in line one and target upper bound in line two",
+          "fraction",
+          true
+        ],
+        [
+          "errors",
+          "Count of erroneous bits measured at the stated observation point",
+          "bits",
+          true
+        ],
+        [
+          "R",
+          "Bit rate actually observed by the error test",
+          "bit/s",
+          true
+        ],
+        [
+          "t",
+          "Observation time at that bit rate",
+          "s",
+          true
+        ],
+        [
+          "n_bits",
+          "Required number of tested bits with zero observed errors under the model",
+          "bits",
+          true
+        ],
+        [
+          "CL",
+          "Desired one-sided confidence level",
+          "fraction",
+          true
+        ],
+        [
+          "margin",
+          "Optical received power in excess of the sensitivity reference",
+          "dB",
+          true
+        ],
+        [
+          "P_rx",
+          "Measured optical input power at the receiver reference plane",
+          "dBm",
+          true
+        ],
+        [
+          "S_rx",
+          "Receiver sensitivity limit measured on the same power, BER and reference-plane basis",
+          "dBm",
+          true
+        ]
+      ],
+      "important": [
+        0,
+        1,
+        2
+      ],
+      "why": "A bit-count confidence bound and consistently measured power margin make optical qualification results interpretable.",
+      "notes": [
+        "The zero-error test duration formula approximates the independent Bernoulli result for rare errors. Bursty errors need additional characterization, and average optical power cannot be subtracted from an OMA-defined sensitivity."
+      ]
+    },
+    "apx-numbers": {
+      "params": [
+        [
+          "B, b",
+          "Byte and bit units used to specify data volume",
+          "1 B = 8 bit",
+          true
+        ],
+        [
+          "BDP",
+          "Data volume corresponding to one round trip at the specified throughput",
+          "B",
+          true
+        ],
+        [
+          "BW",
+          "Link bandwidth on a byte basis for byte BDP",
+          "B/s",
+          true
+        ],
+        [
+          "RTT",
+          "Round-trip path delay",
+          "s",
+          true
+        ],
+        [
+          "L (Little’s law)",
+          "Mean number of items in the specified steady-state system",
+          "items",
+          false
+        ],
+        [
+          "λ",
+          "Mean arrival rate to that system",
+          "items/s",
+          false
+        ],
+        [
+          "W",
+          "Mean time each item spends in that system",
+          "s",
+          false
+        ],
+        [
+          "t_ser",
+          "Time to emit the serialized bits of the frame",
+          "s",
+          true
+        ],
+        [
+          "L (serialization)",
+          "Frame length on the selected wire accounting basis",
+          "B",
+          true
+        ],
+        [
+          "R",
+          "Bit rate of the serialized stream",
+          "bit/s",
+          true
+        ],
+        [
+          "8",
+          "Conversion factor from bytes to bits",
+          "bit/B",
+          true
+        ]
+      ],
+      "important": [
+        0,
+        1,
+        3
+      ],
+      "why": "Correct conversion between bytes and bits prevents an eightfold error in buffer and timing budgets.",
+      "notes": [
+        "The two uses of L refer to different quantities, mean item count and frame length. With BW in bit/s the BDP comes out in bits and must be divided by 8 to report bytes."
+      ]
+    },
+    "apx-ethip": {
+      "params": [
+        [
+          "hosts",
+          "Usable IPv4 unicast host addresses for the standard reserved-address case",
+          "addresses",
+          false
+        ],
+        [
+          "32, n",
+          "IPv4 address width and subnet prefix length",
+          "bits",
+          false
+        ],
+        [
+          "payload_max",
+          "Largest RDMA payload carried by the stated unfragmented IP packet",
+          "B",
+          true
+        ],
+        [
+          "MTU",
+          "Maximum IP packet length at the selected link",
+          "B",
+          true
+        ],
+        [
+          "20, 8, 12, 4",
+          "Base IPv4, UDP, BTH and ICRC byte allocations, respectively",
+          "B each",
+          true
+        ],
+        [
+          "path",
+          "Path chosen by the ECMP hash",
+          "path index",
+          true
+        ],
+        [
+          "src, dst, sport, dport, proto",
+          "Source IP, destination IP, source port, destination port and IP protocol number",
+          "identifier fields",
+          false
+        ],
+        [
+          "N",
+          "Number of eligible paths in the equal-cost group",
+          "paths",
+          true
+        ]
+      ],
+      "important": [
+        1,
+        2
+      ],
+      "why": "Encapsulation and flow placement determine throughput across the port and fabric.",
+      "notes": [
+        "The address calculation uses ordinary IPv4 prefixes through /30. Derate the payload for IPv4 options, IPv6 and any additional RDMA headers present in the actual packet."
+      ]
+    },
+    "apx-ibnv": {
+      "params": [
+        [
+          "t_msg",
+          "Elapsed time from posting to observing message completion in the stated model",
+          "s",
+          true
+        ],
+        [
+          "t_post",
+          "Time to post the work request",
+          "s",
+          false
+        ],
+        [
+          "size",
+          "Message data volume",
+          "B",
+          true
+        ],
+        [
+          "BW",
+          "Usable bandwidth for the message payload",
+          "B/s",
+          true
+        ],
+        [
+          "t_wire",
+          "Remaining fixed path delay excluding the serialization counted by size/BW",
+          "s",
+          true
+        ],
+        [
+          "t_CQE",
+          "Time to produce and observe the completion queue entry",
+          "s",
+          false
+        ],
+        [
+          "data per GPU",
+          "Reduction bytes transferred in one direction per GPU on a matched accounting basis",
+          "B/GPU",
+          true
+        ],
+        [
+          "N",
+          "Participating GPUs in the ring baseline",
+          "GPUs",
+          true
+        ],
+        [
+          "S",
+          "Reduction input size per GPU",
+          "B/GPU",
+          true
+        ],
+        [
+          "msg rate",
+          "Completion rate for a serialized stream of messages",
+          "messages/s",
+          false
+        ],
+        [
+          "t_per message",
+          "Interval required for one message at that serialization depth",
+          "s/message",
+          false
+        ]
+      ],
+      "important": [
+        0,
+        1
+      ],
+      "why": "Endpoint overhead and in-network reduction affect how much optical bandwidth can improve a collective.",
+      "notes": [
+        "The SHARP traffic comparison uses a large-ring baseline and a consistent transfer direction. The fabric-wide reduction depends on where bytes are counted. Multiple outstanding messages can sustain more completions than one divided by end-to-end latency."
+      ]
+    },
+    "apx-buses": {
+      "params": [
+        [
+          "t",
+          "Ideal transaction serialization time",
+          "s",
+          true
+        ],
+        [
+          "bits",
+          "Bits serialized, including overhead charged to the transaction",
+          "bit",
+          true
+        ],
+        [
+          "rate",
+          "Bus transfer rate under the selected configuration",
+          "bit/s",
+          true
+        ],
+        [
+          "utilisation",
+          "Fraction of the observation interval occupied by transactions",
+          "fraction",
+          true
+        ],
+        [
+          "t_txn",
+          "Bus occupancy time of a transaction in that interval",
+          "s",
+          true
+        ],
+        [
+          "period",
+          "Observed or scheduled transaction period",
+          "s",
+          true
+        ],
+        [
+          "f_SPI, f_I2C",
+          "Configured clock rates of the SPI and I²C buses",
+          "Hz",
+          false
+        ]
+      ],
+      "important": [
+        0,
+        1
+      ],
+      "why": "Control-bus bandwidth constrains how often optical engines and laser modules can be polled or reconfigured.",
+      "notes": [
+        "Bus frequency comparisons depend on the selected components and modes. Account for protocol overhead and bus turnaround in throughput and utilization."
+      ]
+    }
+  },
+  "landscape": {
+    "ls-why": {
+      "params": [
+        [
+          "BW(t)",
+          "Switch bandwidth projected after elapsed time t in the illustrative trend",
+          "bit/s",
+          true
+        ],
+        [
+          "BW₀",
+          "Switch bandwidth at the starting date of the projection",
+          "bit/s",
+          false
+        ],
+        [
+          "t",
+          "Elapsed time from the baseline date",
+          "years",
+          false
+        ],
+        [
+          "2 yr",
+          "Assumed bandwidth doubling period",
+          "years",
+          false
+        ],
+        [
+          "P_I/O",
+          "Power spent on the I/O functions included in the energy boundary",
+          "W",
+          true
+        ],
+        [
+          "E_bit",
+          "Electrical energy consumed per transmitted bit by those I/O functions",
+          "J/bit",
+          true
+        ],
+        [
+          "BW",
+          "Aggregate data throughput on a consistent directional basis",
+          "bit/s",
+          true
+        ],
+        [
+          "shoreline BW",
+          "Aggregate I/O bandwidth supportable along the selected die edge",
+          "bit/s",
+          true
+        ],
+        [
+          "perimeter",
+          "Die edge length available for I/O attachment",
+          "mm",
+          true
+        ],
+        [
+          "density",
+          "Effective I/O bandwidth available per unit edge length",
+          "bit/(s·mm)",
+          true
+        ]
+      ],
+      "important": [
+        1,
+        2
+      ],
+      "why": "I/O power and usable shoreline length are first-order limits on increasing CPO switch radix.",
+      "notes": [
+        "The two-year doubling interval is an illustrative trend. Use actual product bandwidth and available edge length for a package design."
+      ]
+    },
+    "ls-options": {
+      "params": [
+        [
+          "E_bit",
+          "Total electrical energy consumed per transported bit in the compared link",
+          "J/bit",
+          true
+        ],
+        [
+          "E_electrical(reach)",
+          "Energy per bit for electrical signaling across the electrical route length",
+          "J/bit",
+          true
+        ],
+        [
+          "reach",
+          "Physical length of the electrical route being compared",
+          "m",
+          true
+        ],
+        [
+          "E_optical",
+          "Energy per bit attributed to the optical path and its allocated electrical support",
+          "J/bit",
+          true
+        ],
+        [
+          "P",
+          "Electrical power drawn per port at the specified load",
+          "W/port",
+          true
+        ],
+        [
+          "R",
+          "Data rate per port on the same accounting basis as E_bit",
+          "bit/(s·port)",
+          true
+        ],
+        [
+          "A",
+          "Steady-state service availability under the modeled repair cycle",
+          "fraction",
+          true
+        ],
+        [
+          "MTBF",
+          "Mean time in service between service-affecting failures",
+          "h",
+          true
+        ],
+        [
+          "MTTR",
+          "Mean service restoration time after failure",
+          "h",
+          true
+        ]
+      ],
+      "important": [
+        0,
+        1,
+        2
+      ],
+      "why": "Compare optics placement using matched bandwidth, power boundaries and service restoration assumptions.",
+      "notes": [
+        "Allocate shared components such as external lasers according to the evaluated configuration. Keep the Tx/Rx accounting basis consistent."
+      ]
+    },
+    "ls-eco": {
+      "params": [
+        [
+          "Y_total",
+          "Fraction of units that pass the modeled supplier and assembly sequence",
+          "fraction",
+          true
+        ],
+        [
+          "Y_supplier",
+          "Fraction of entering units that pass a given supplier stage",
+          "fraction",
+          true
+        ],
+        [
+          "cost_good",
+          "Estimated production cost per yielding unit under the stated model",
+          "currency/good unit",
+          true
+        ],
+        [
+          "Σ cost",
+          "Total modeled cost committed per attempted unit",
+          "currency/attempted unit",
+          true
+        ],
+        [
+          "R_port",
+          "Aggregate nominal port rate",
+          "Gb/s",
+          true
+        ],
+        [
+          "lanes",
+          "Count of lanes used by the port",
+          "lanes",
+          true
+        ],
+        [
+          "R_lane",
+          "Nominal capacity per lane on the same rate basis",
+          "Gb/s/lane",
+          true
+        ]
+      ],
+      "important": [
+        0,
+        1,
+        2
+      ],
+      "why": "Supplier process yields affect CPO assembly economics, while a common lane definition sets the interoperability boundary.",
+      "notes": [
+        "Multiply stage yields conditioned on the units arriving at each stage. Costs paid only after a unit survives an earlier stage need yield weighting at that stage."
+      ]
+    },
+    "ls-scaleup": {
+      "params": [
+        [
+          "BW_domain",
+          "Aggregate bandwidth at GPU attachment points across the domain",
+          "TB/s",
+          true
+        ],
+        [
+          "N_GPU",
+          "Number of GPUs attached to the domain",
+          "GPUs",
+          true
+        ],
+        [
+          "BW_GPU",
+          "Per-GPU interface bandwidth on the chosen directional basis",
+          "TB/s/GPU",
+          true
+        ],
+        [
+          "L_copper,max",
+          "Maximum electrical route length allowed by the simple attenuation budget",
+          "m",
+          true
+        ],
+        [
+          "IL_budget",
+          "Insertion loss allowance remaining for the cable or trace",
+          "dB",
+          true
+        ],
+        [
+          "α(f)",
+          "Electrical attenuation per metre at the analysis frequency",
+          "dB/m",
+          true
+        ],
+        [
+          "f",
+          "Frequency at which the attenuation and loss budget are compared",
+          "Hz",
+          true
+        ],
+        [
+          "t_prop",
+          "One-way end-to-end fiber propagation delay",
+          "s",
+          true
+        ],
+        [
+          "5 ns/m",
+          "Approximate fiber delay per unit length",
+          "ns/m",
+          true
+        ]
+      ],
+      "important": [
+        0,
+        1,
+        2
+      ],
+      "why": "Domain bandwidth and copper loss establish when scale-up links need optical reach and what latency that adds.",
+      "notes": [
+        "Use t_prop ≈ (5 ns/m) × fiber length in metres. For copper timing, use the propagation velocity of its dielectric. The bandwidth sum is an endpoint total. The topology determines bisection bandwidth."
+      ]
+    },
+    "ls-roadmap": {
+      "params": [
+        [
+          "C",
+          "Shannon capacity of the idealized band-limited additive white Gaussian noise channel",
+          "bit/s",
+          true
+        ],
+        [
+          "B",
+          "Signal bandwidth in the Shannon channel model",
+          "Hz",
+          true
+        ],
+        [
+          "SNR",
+          "Signal power divided by noise power, entered on a linear scale in the capacity equation",
+          "ratio",
+          true
+        ],
+        [
+          "lane rate",
+          "Physical bit rate per lane on a consistent coding basis",
+          "bit/s/lane",
+          true
+        ],
+        [
+          "BER",
+          "Bit error ratio at the defined point before or after correction",
+          "fraction",
+          true
+        ],
+        [
+          "P",
+          "I/O electrical power for the modeled link set",
+          "W",
+          true
+        ],
+        [
+          "E_bit",
+          "Energy used per transmitted bit at that power boundary",
+          "J/bit",
+          true
+        ],
+        [
+          "BW",
+          "Aggregate delivered data rate on the chosen rate basis",
+          "bit/s",
+          true
+        ]
+      ],
+      "important": [
+        0,
+        2
+      ],
+      "why": "A higher-speed lane changes the signal margin and the energy required to fit within switch power and thermal limits.",
+      "notes": [
+        "The +3 dB line is conditional. A 3 dB increase can offset a doubling of integrated noise bandwidth when signal power and other conditions are fixed. Doubling capacity at fixed B requires SNR_new = (1 + SNR_old)² − 1 on a linear power-ratio basis. BER at a given rate depends on modulation, coding and the channel."
+      ]
+    },
+    "ls-talk": {
+      "params": [
+        [
+          "TCO",
+          "Total ownership cost over the evaluation interval",
+          "currency",
+          false
+        ],
+        [
+          "CapEx",
+          "Up-front capital expense within the comparison boundary",
+          "currency",
+          false
+        ],
+        [
+          "OpEx",
+          "Recurring operating expense at the assumed operating point",
+          "currency/year",
+          false
+        ],
+        [
+          "years",
+          "Number of years included in the ownership estimate",
+          "years",
+          false
+        ],
+        [
+          "OpEx_power",
+          "Annual electricity expense for the modeled IT equipment",
+          "currency/year",
+          true
+        ],
+        [
+          "P",
+          "Average IT electrical load",
+          "kW",
+          true
+        ],
+        [
+          "PUE",
+          "Facility-to-IT power factor",
+          "ratio",
+          false
+        ],
+        [
+          "8,760",
+          "Operating hours in one 365-day calendar year",
+          "h/year",
+          false
+        ],
+        [
+          "price",
+          "Electricity price per unit of energy",
+          "currency/kWh",
+          false
+        ],
+        [
+          "goodput",
+          "Fraction of time available to deliver useful traffic in the shown expression",
+          "fraction",
+          true
+        ],
+        [
+          "downtime fraction",
+          "Unavailable time divided by total observation time",
+          "fraction",
+          true
+        ]
+      ],
+      "important": [
+        1,
+        2
+      ],
+      "why": "Power draw and time out of service translate engineering trade-offs into recurring cost and delivered throughput.",
+      "notes": [
+        "The last expression calculates availability, or the fraction of uptime. To estimate average goodput in bit/s with zero throughput during downtime, multiply that fraction by the useful rate while available."
+      ]
+    }
+  }
+}
