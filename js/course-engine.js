@@ -170,8 +170,34 @@
     if (!a && !eq) return null;
     const frag = document.createDocumentFragment();
     if (a) frag.appendChild(h('div', { class: 'af-simple', html: '<div class="af-simple-ic">' + a[0] + '</div><div><div class="af-simple-k">Simple analogy · ' + a[1] + '</div><div>' + a[2] + '</div></div>' }));
-    if (eq) frag.appendChild(h('details', { class: 'af-eq', open: '', html: '<summary>📐 Key equations</summary><div class="af-eq-list">' + eq.map(e => '<div class="af-eq-row"><code>' + e[0] + '</code><span>' + e[1] + '</span></div>').join('') + '</div>' }));
+    if (eq) {
+      const ps = ((window.CPO_EQ_PARAMS || {})[courseId] || {})[stepId] || [];
+      const rows = eq.map((e, i) => {
+        let spec = ps[i] || '', se = false;
+        if (spec.startsWith('★')) { se = true; spec = spec.slice(1).trim(); }
+        const items = spec ? spec.split(' ; ').map(paramItem).join('') : '';
+        return '<div class="af-eq-item' + (se ? ' se' : '') + '"><div class="af-eq-row"><code>' + (se ? '<b class="af-eq-se" title="Especially important for a system engineer">★ SE key</b>' : '') + e[0] + '</code><span>' + e[1] + '</span></div>' +
+          (items ? '<div class="af-eq-where"><i>where</i><dl>' + items + '</dl></div>' : '') + '</div>';
+      }).join('');
+      const nSE = ps.filter(x => x && x.startsWith('★')).length;
+      frag.appendChild(h('details', { class: 'af-eq', open: '', html: '<summary>📐 Key equations' + (nSE ? ' <span class="af-eq-legend">★ = especially important for a system engineer</span>' : '') + '</summary><div class="af-eq-list">' + rows + '</div>' }));
+    }
     return frag;
+  }
+  // one parameter item: 'SYM = meaning [unit]'; '_' starts a subscript, '^' a superscript in SYM
+  function symHtml(sym) {
+    return sym.split(/,\s*/).map(t => {
+      let x = C.esc(t.trim()), sup = '';
+      const c = x.indexOf('^'); if (c > 0) { sup = '<sup>' + x.slice(c + 1) + '</sup>'; x = x.slice(0, c); }
+      const u = x.indexOf('_'); if (u > 0) x = x.slice(0, u) + '<sub>' + x.slice(u + 1) + '</sub>';
+      return x + sup;
+    }).join(', ');
+  }
+  function paramItem(it) {
+    const k = it.indexOf(' = '); if (k < 0) return '';
+    let sym = it.slice(0, k).trim(), rest = it.slice(k + 3).trim(), unit = '';
+    const m = rest.match(/\s*\[([^\]]*)\]\s*$/); if (m) { unit = m[1]; rest = rest.slice(0, m.index); }
+    return '<dt>' + symHtml(sym) + '</dt><dd>' + C.esc(rest) + (unit ? ' <em class="af-eq-unit">' + (unit === '—' ? 'dimensionless' : C.esc(unit)) + '</em>' : '') + '</dd>';
   }
   const fact = (v, l, tag) => '<div class="af-fact"><b>' + v + '</b><span>' + l + (tag === null ? '' : ' ' + B(tag || 'est')) + '</span></div>';
 
