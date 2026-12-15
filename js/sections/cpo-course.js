@@ -398,7 +398,7 @@
     ['Silicon\'s index changes with temperature:', '→ ring drifts ~0.07–0.1 nm per °C', 'Ring linewidth ~0.1 nm (λ / Q)', '→ ~1 °C uncorrected ≈ a broken link', 'Heater tunes ~0.1–0.3 nm per mW'].forEach((s, i) => T(g, 576, 450 + i * 22, s, { 'font-size': 13, fill: i % 2 ? K.acc : K.text }));
     let heat = 0;
     return {
-      hot: [{ x: 40, y: 60, w: 160, h: 50, target: 'cs-wdm', label: 'Many rings, many colours', inside: true }],
+      hot: [{ x: 40, y: 60, w: 160, h: 50, target: 'cs-fiber', label: 'One ring per lane, one wavelength', inside: true }],
       update(t, dt) {
         const temp = 3 * Math.sin(t * 0.5) + 1.5 * Math.sin(t * 1.3); // °C wander
         const drift = temp * 0.012;                               // dip shift (scene units)
@@ -414,40 +414,41 @@
     };
   }
 
-  function sWdm(g) {
-    cap(g, 30, 40, 'WDM: several colours of light share one fiber', K.text);
-    L(g, 40, 330, 860, 330, { stroke: '#5c86b8', 'stroke-width': 8, 'stroke-opacity': .5 });
-    const cols = ['#ff6b3d', '#ff8a3d', '#ffa53d', '#ffc23d'];
-    const rings = [];
+  function sFiber(g) {
+    cap(g, 30, 40, 'ONE WAVELENGTH: every lane gets its own waveguide, ring and fiber', K.text);
+    // shared laser → splitter
+    R(g, 30, 140, 110, 44, { fill: '#2a1a08', stroke: K.optic, rx: 8 }); T(g, 85, 160, 'laser', { 'text-anchor': 'middle', 'font-size': 13, fill: K.optic, 'font-weight': 700 }); T(g, 85, 176, '~1310 nm', { 'text-anchor': 'middle', 'font-size': 11, fill: K.muted });
+    R(g, 160, 120, 60, 240, { fill: '#1d0e08', stroke: K.optic, rx: 8 }); T(g, 190, 236, '1:4', { 'text-anchor': 'middle', 'font-size': 13, fill: K.optic, 'font-weight': 700 }); T(g, 190, 254, 'split', { 'text-anchor': 'middle', 'font-size': 11, fill: K.muted });
+    L(g, 140, 162, 160, 162, { stroke: K.optic, 'stroke-width': 3 });
+    const rings = [], dots = [];
     for (let k = 0; k < 4; k++) {
-      const x = 200 + k * 160;
-      rings.push(O(g, x, 265, 48, { fill: 'none', stroke: cols[k], 'stroke-width': 6, 'stroke-opacity': .8 }));
-      T(g, x, 270, 'λ' + (k + 1), { 'text-anchor': 'middle', 'font-size': 14, fill: cols[k], 'font-weight': 700 });
-      L(g, x, 160, x, 216, { stroke: K.data, 'stroke-width': 3 });
-      T(g, x, 150, 'lane ' + (k + 1), { 'text-anchor': 'middle', fill: K.data, 'font-size': 12.5 });
+      const y = 150 + k * 60, x = 360 + k * 110;
+      L(g, 220, y, 860, y, { stroke: '#5c86b8', 'stroke-width': 6, 'stroke-opacity': .45 });
+      rings.push(O(g, x, y - 24, 18, { fill: 'none', stroke: K.optic, 'stroke-width': 5, 'stroke-opacity': .8 }));
+      L(g, x, 96, x, y - 44, { stroke: K.data, 'stroke-width': 2, 'stroke-opacity': .7 });
+      T(g, x, 88, 'lane ' + (k + 1), { 'text-anchor': 'middle', fill: K.data, 'font-size': 12.5 });
+      P(g, 'M860 ' + (y - 8) + ' L890 ' + (y - 5) + ' L890 ' + (y + 5) + ' L860 ' + (y + 8) + ' Z', { fill: '#1d0e08', stroke: K.optic });
+      R(g, 890, y - 7, 90, 14, { fill: '#2a0f08', stroke: K.optic, rx: 6 });
+      for (let j = 0; j < 5; j++) dots.push({ el: O(g, 0, 0, 4, { fill: K.optic }), u: j / 5 + k * 0.07, k, y, x });
     }
-    T(g, 520, 120, 'each ring is tuned to its own wavelength and only touches that colour', { 'text-anchor': 'middle', fill: K.muted, 'font-size': 13 });
-    T(g, 50, 315, 'all colours in →', { fill: K.optic, 'font-size': 13 });
-    // coupler + fiber
-    P(g, 'M860 322 L900 312 L900 348 L860 338 Z', { fill: '#1d0e08', stroke: K.optic });
-    T(g, 870, 384, 'fiber coupler', { 'text-anchor': 'middle', fill: K.optic, 'font-size': 12 });
-    R(g, 900, 318, 90, 24, { fill: '#2a0f08', stroke: K.optic, rx: 10 }); T(g, 945, 364, 'fiber', { 'text-anchor': 'middle', fill: K.optic, 'font-size': 12 });
-    const dots = []; for (let k = 0; k < 24; k++) dots.push({ el: O(g, 0, 0, 4, { fill: cols[k % 4] }), u: k / 24, c: k % 4 });
+    T(g, 935, 128, 'fibers', { 'text-anchor': 'middle', fill: K.optic, 'font-size': 12 });
+    T(g, 600, 395, 'same colour everywhere: one wavelength, split into lanes, one fiber per lane', { 'text-anchor': 'middle', fill: K.muted, 'font-size': 13 });
     R(g, 40, 420, 920, 150, { fill: K.panel, stroke: K.line, rx: 10 });
     cap(g, 60, 446, 'WHY IT MATTERS', K.text);
-    T(g, 60, 474, 'More bandwidth per fiber → fewer fibers to route out of the package and through the front panel.', { 'font-size': 13.5 });
-    T(g, 60, 498, 'Rings are naturally wavelength-selective, so modulators double as a multiplexer.', { 'font-size': 13.5 });
-    T(g, 60, 522, 'Getting light into and out of the chip (fiber coupling) costs ~1–3 dB per coupler.', { 'font-size': 13.5, fill: K.warn });
+    T(g, 60, 474, 'One lane per fiber → 8 TX + 8 RX fibers per 1.6T engine: simple optics, but many fibers to route and clean.', { 'font-size': 13.5 });
+    T(g, 60, 498, 'Lasers share one wavelength spec but differ unit to unit (±tenths of a nm, ±~1 dB): rings and budgets must absorb it.', { 'font-size': 13.5, fill: K.warn });
+    T(g, 60, 522, 'Getting light into and out of the chip (fiber coupling) costs ~1–3 dB per coupler.', { 'font-size': 13.5 });
     T(g, 60, 546, 'Silicon waveguide ~0.5 µm wide vs fiber core ~9 µm: couplers adapt the size; alignment is critical.', { 'font-size': 13.5 });
     return {
-      hot: [{ x: 896, y: 300, w: 98, h: 50, target: 'cs-rx', label: 'Receiver' }],
+      hot: [{ x: 886, y: 136, w: 98, h: 200, target: 'cs-rx', label: 'Receiver' }],
       update(t, dt) {
         dots.forEach(d => {
           d.u = (d.u + dt * 0.18) % 1;
-          const x = 40 + d.u * 940, rx = 200 + d.c * 160;
-          d.el.setAttribute('cx', Math.min(980, x)); d.el.setAttribute('cy', x > 900 ? 330 : 330);
-          const bit = PAM[(d.c * 5 + Math.floor((t - d.u * 3) * 1.6)) % PAM.length] > 1;
-          d.el.setAttribute('fill-opacity', x < rx ? 0.9 : bit ? 0.95 : 0.12);
+          let x, y;
+          if (d.u < 0.15) { x = 140 + d.u / 0.15 * 80; y = 162 + (d.y - 162) * d.u / 0.15; } else { x = 220 + (d.u - 0.15) / 0.85 * 760; y = d.y; }
+          d.el.setAttribute('cx', x); d.el.setAttribute('cy', y);
+          const bit = PAM[(d.k * 5 + Math.floor((t - d.u * 3) * 1.6)) % PAM.length] > 1;
+          d.el.setAttribute('fill-opacity', x < d.x ? 0.9 : bit ? 0.95 : 0.12);
         });
         rings.forEach((r, k) => r.setAttribute('stroke-opacity', 0.45 + 0.45 * Math.abs(Math.sin(t * (2 + k * 0.4)))));
       }
@@ -458,8 +459,9 @@
     cap(g, 30, 40, 'RECEIVER: light → current → voltage → bits', K.text);
     R(g, 20, 300, 120, 30, { fill: '#2a0f08', stroke: K.optic, rx: 12 }); T(g, 80, 290, 'fiber in', { 'text-anchor': 'middle', fill: K.optic, 'font-size': 12.5 });
     L(g, 140, 315, 330, 315, { stroke: '#5c86b8', 'stroke-width': 8, 'stroke-opacity': .5 });
-    O(g, 240, 258, 40, { fill: 'none', stroke: K.optic, 'stroke-width': 5, 'stroke-opacity': .7 });
-    T(g, 240, 200, 'drop ring picks one colour', { 'text-anchor': 'middle', fill: K.muted, 'font-size': 12.5 });
+    P(g, 'M150 300 L190 306 L190 324 L150 330 Z', { fill: '#1d0e08', stroke: K.optic });
+    T(g, 240, 262, 'one fiber = one lane:', { 'text-anchor': 'middle', fill: K.muted, 'font-size': 12.5 });
+    T(g, 240, 280, 'coupler straight to the detector', { 'text-anchor': 'middle', fill: K.muted, 'font-size': 12.5 });
     // PD
     R(g, 330, 270, 140, 90, { fill: '#26323f', stroke: K.data, 'stroke-width': 2, rx: 6 });
     T(g, 400, 308, 'Germanium', { 'text-anchor': 'middle', 'font-size': 13 }); T(g, 400, 326, 'photodetector', { 'text-anchor': 'middle', 'font-size': 13 });
@@ -569,27 +571,27 @@
       body: '<p>The voltage changes how many free electrons are in the ring\'s silicon, which changes its refractive index, which shifts the resonance by a fraction of a nanometre. It is small, fast (tens of GHz) and needs very little energy per bit.</p><p><b>The catch:</b> the resonance is extremely sharp, so the ring must be kept precisely on the laser\'s colour. Temperature moves it. That is the next level.</p>',
       facts: [['5–10 µm', 'ring radius', 'typ'], ['Q ≈ 3k–20k', 'how sharp the resonance is', 'typ'], ['8–20 nm', 'spacing between resonances (FSR)', 'typ'], ['~fJ–pJ/bit', 'modulator energy', 'typ']],
       cpoTxt: 'Ring parameters set your <b>extinction ratio and optical loss</b> (link budget), the <b>tuning power</b> (power budget), and how sensitive the link is to temperature (thermal budget). Ring-related issues are a key part of CPO bring-up and failure analysis.',
-      more: 'Why rings and not Mach-Zehnder modulators (MZMs, used in many pluggables)? Rings are ~100× smaller and need far less drive voltage, so they suit dense, low-power engines. The price is temperature sensitivity and a narrow optical bandwidth, which the lock loop and WDM design have to handle.',
+      more: 'Why rings and not Mach-Zehnder modulators (MZMs, used in many pluggables)? Rings are ~100× smaller and need far less drive voltage, so they suit dense, low-power engines. The price is temperature sensitivity and a narrow optical bandwidth, which the lock loop has to handle — including the small wavelength differences from one laser to the next.',
       links: [['architecture/mrm', 'MRM in the explorer'], ['architecture/ring-physics', 'Ring physics (deep)']] },
     { id: 'cs-ringlock', name: 'Ring lock', size: '', scene: sLock,
       title: 'Heaters and the ring-lock loop', sub: 'Keeping every ring on its laser colour, forever',
       plain: 'Warm silicon shifts the ring\'s resonance. A <b>change of about 1 °C can move it by its own width</b>, enough to break the link. So each ring has a tiny <b>heater</b>, and a <b>control loop</b> constantly measures the light and adjusts the heater to stay locked.',
-      body: '<p><b>Loop:</b> a monitor photodetector measures light → an ADC digitizes it → a controller (in the EIC or firmware) computes the correction → a DAC drives the heater → the ring moves back onto the laser.</p><p>The loop must lock at start-up (find the right resonance), track temperature changes (ASIC load changes, coolant temperature), and never lock onto the <b>wrong</b> resonance or the neighbouring wavelength.</p>',
+      body: '<p><b>Loop:</b> a monitor photodetector measures light → an ADC digitizes it → a controller (in the EIC or firmware) computes the correction → a DAC drives the heater → the ring moves back onto the laser.</p><p>The loop must lock at start-up (sweep the heater until it finds its own laser\'s line), track temperature changes (ASIC load changes, coolant temperature), and re-lock when a laser is replaced. All lasers share one nominal wavelength, but each unit is a little off, so each ring settles at its own heater setting — and the heater range must cover the worst in-spec laser.</p>',
       facts: [['~0.07–0.1 nm/°C', 'ring drift', 'typ'], ['~0.1 nm', 'ring linewidth', 'typ'], ['0.1–0.3 nm/mW', 'heater tuning', 'typ'], ['mW per ring', 'heater power', 'typ']],
       cpoTxt: 'This is a classic <b>system-engineering</b> problem: thermal design (how fast and how much the package temperature swings), firmware (lock algorithm, start-up sequence), power (total heater power across thousands of rings) and telemetry (heater codes and lock status per ring). Heater power across all rings is a real line item in the switch power budget.',
       more: 'Bring-up tip: heater settings (DAC codes) are very informative. A ring that needs much more heat than its neighbours, or that runs out of tuning range at a temperature corner, is an early warning. Logging them during temperature cycling is a standard qualification step.',
       links: [['architecture/ring-lock-loop', 'Ring-lock loop in the explorer'], ['architecture/heater', 'Heater']] },
-    { id: 'cs-wdm', name: 'WDM & fiber', size: '~1 mm', scene: sWdm,
-      title: 'Many colours in one fiber (WDM) and getting light off the chip', sub: 'Wavelength-division multiplexing and fiber coupling',
-      plain: 'Each ring is tuned to <b>its own colour</b> (wavelength), so several rings on one waveguide can each carry their own data lane. All the colours then share <b>one fiber</b>. A <b>coupler</b> squeezes the light from the tiny silicon waveguide into the much bigger fiber core.',
-      body: '<p><b>WDM</b> multiplies the bandwidth per fiber, which means fewer fibers to route and connect.</p><p><b>Coupling:</b> a silicon waveguide is ~0.5 µm wide and a single-mode fiber core is ~9 µm. Edge couplers or grating couplers adapt the light between them. Each crossing costs ~1–3 dB, and alignment must be held to about a micrometre for the life of the product.</p>',
-      facts: [['1–3 dB', 'per fiber-to-chip coupling', 'typ'], ['~9 µm', 'single-mode fiber core', 'typ'], ['0.33 dB/km', 'fiber loss at 1310 nm', 'typ'], ['Multi-λ', 'per fiber with rings', 'typ']],
+    { id: 'cs-fiber', name: 'Lanes & fiber', size: '~1 mm', scene: sFiber,
+      title: 'One wavelength, one lane per fiber, and getting light off the chip', sub: 'Parallel single-wavelength lanes, laser-to-laser variation and fiber coupling',
+      plain: 'The whole system runs on <b>one wavelength</b> (~1310 nm). Light from a laser is <b>split</b> on the chip into several lane waveguides; each lane has <b>its own ring</b> and leaves on <b>its own fiber</b>. A <b>coupler</b> squeezes the light from the tiny silicon waveguide into the much bigger fiber core.',
+      body: '<p><b>Parallel lanes:</b> a 1.6T engine has 8 lanes of 200G, so it uses 8 transmit and 8 receive fibers. The receiver needs no wavelength filter: each fiber goes straight to its own photodetector.</p><p><b>Lasers are not identical:</b> every laser is built to the same wavelength, but each unit is a little off — typically a few tenths of a nanometre — and gives slightly different power (around ±1 dB). Each ring simply heats itself onto whatever wavelength its own laser has, so the ring tuning range must cover this spread on top of fab variation and temperature, and the power budget must close with the weakest laser.</p><p><b>Coupling:</b> a silicon waveguide is ~0.5 µm wide and a single-mode fiber core is ~9 µm. Edge couplers or grating couplers adapt the light between them. Each crossing costs ~1–3 dB, and alignment must be held to about a micrometre for the life of the product.</p>',
+      facts: [['1–3 dB', 'per fiber-to-chip coupling', 'typ'], ['~9 µm', 'single-mode fiber core', 'typ'], ['0.33 dB/km', 'fiber loss at 1310 nm', 'typ'], ['1 λ', 'per fiber, one lane each', 'typ'], ['±0.3–1 nm', 'laser-to-laser λ spread', 'typ']],
       cpoTxt: 'Couplers and connectors are usually the <b>largest losses in your optical link budget</b>, and the most sensitive to manufacturing, temperature, vibration and dirt. Specifying, measuring and screening them is core system work.',
-      more: 'WDM brings its own budget items: crosstalk between neighbouring wavelengths (a ring can partly affect the next colour), and wavelength-plan rules (how far apart the colours are, and how laser and rings drift relative to each other).',
-      links: [['architecture/wdm-mux', 'WDM in the explorer'], ['architecture/fiber-coupler', 'Fiber coupler']] },
+      more: 'Laser variation as a budget item: write the laser spec as limits (min/max wavelength, min power, max RIN), size the ring heater range and start-up sweep for the full wavelength window, and close the link budget with the weakest laser, the worst splitter port and end-of-life aging. When a laser module is replaced, every ring it feeds re-locks to the new unit\'s wavelength.',
+      links: [['architecture/laser-variation', 'Laser-to-laser variation in the explorer'], ['architecture/fiber-coupler', 'Fiber coupler']] },
     { id: 'cs-rx', name: 'Receiver', size: '~100 µm', scene: sRx,
       title: 'The receiver', sub: 'Photodetector + TIA + SerDes = bits again',
-      plain: 'At the far end, a ring <b>drops</b> one colour onto a <b>germanium photodetector</b>, which turns light into a tiny current (microamps). The <b>TIA</b> amplifies it into a voltage, and the SerDes decides which level each symbol was. <b>Forward error correction (FEC)</b> fixes the rare mistakes.',
+      plain: 'At the far end, each fiber carries one lane, and its light is coupled straight onto a <b>germanium photodetector</b> (no wavelength filter needed), which turns light into a tiny current (microamps). The <b>TIA</b> amplifies it into a voltage, and the SerDes decides which level each symbol was. <b>Forward error correction (FEC)</b> fixes the rare mistakes.',
       body: '<p><b>Sensitivity</b> = the weakest light the receiver can read at the target error rate. Every dB of loss along the link eats into the margin above it.</p><p>Noise from the TIA, the laser (relative intensity noise) and crosstalk all add up. The SerDes reports <b>pre-FEC BER</b>, and if it stays below the FEC threshold (~2.4×10⁻⁴ for KP4), the link runs error-free after correction.</p>',
       facts: [['0.8–1.0 A/W', 'Ge photodetector responsivity', 'typ'], ['~2.4e-4', 'KP4 FEC pre-FEC BER limit', 'typ'], ['≤1e-13…1e-15', 'post-FEC BER target', 'typ'], ['nA', 'photodetector dark current', 'typ']],
       cpoTxt: 'You have now followed one bit from the switch chip, through a ring on a laser beam, along a fiber and back into bits. The next steps put it together: <b>the whole lane, the link budget, the power budget, the control loops</b>, and <b>what your job looks like</b>.',
@@ -600,18 +602,18 @@
   // ================================================================ one bit across a CPO link
   const JP = [
     [60, 250, 'Switch ASIC', 'e', 'down'], [160, 250, 'SerDes TX', 'e', 'down'], [260, 250, 'EIC driver', 'e', 'down'],
-    [360, 250, 'Ring modulator', 'o', 'down'], [440, 250, 'WDM mux', 'o', 'up'], [520, 250, 'Fiber coupler', 'o', 'down'],
-    [600, 250, 'Front-panel connector', 'o', 'up'], [700, 250, 'Fiber', 'o', 'down'], [780, 250, 'Far-end demux', 'o', 'up'],
+    [360, 250, 'Ring modulator', 'o', 'down'], [440, 250, 'Lane waveguide', 'o', 'up'], [520, 250, 'Fiber coupler', 'o', 'down'],
+    [600, 250, 'Front-panel connector', 'o', 'up'], [700, 250, 'Fiber', 'o', 'down'], [780, 250, 'Far-end coupler', 'o', 'up'],
     [850, 250, 'Photodetector', 'o', 'down'], [910, 180, 'TIA → SerDes RX', 'e', 'up'], [960, 110, 'ASIC / NIC', 'e', 'up']
   ];
   const JS = [
     { r: [0, 1], t: 'Bits leave the ASIC', d: 'A packet is chopped into 2-bit PAM4 symbols and launched on a <b>200G SerDes lane</b>.' },
     { r: [1, 2], t: 'A few millimetres of copper', d: 'The lane crosses the package to the optical engine\'s <b>EIC driver</b>: millimetres, not 20–30 cm of board. No retimer is needed.' },
     { r: [2, 3], t: 'Voltage → light', d: 'The driver swings the <b>ring modulator\'s</b> voltage. Steady light from the <b>external laser</b> passes or is trapped: the data is now on light.' },
-    { r: [3, 4], t: 'Join the other colours', d: 'Other rings on the same waveguide add their own lanes on other wavelengths (<b>WDM</b>).' },
+    { r: [3, 4], t: 'One lane, one waveguide', d: 'Every lane has its own waveguide, ring and fiber, all on the <b>same wavelength</b>. The light came from a laser shared by several lanes through an on-chip splitter.' },
     { r: [4, 6], t: 'Off the chip and out the front', d: 'A <b>coupler</b> moves the light from silicon into fiber (~1–3 dB). Internal fiber runs to a <b>detachable front-panel connector</b>.' },
     { r: [6, 7], t: 'Across the data hall', d: 'Metres to hundreds of metres of single-mode fiber. Light loses only ~0.33 dB per km, so connectors matter far more than distance.' },
-    { r: [7, 9], t: 'Light → current', d: 'At the far end (another CPO switch or a NIC transceiver) a ring drops this colour onto a <b>photodetector</b>: microamps of current.' },
+    { r: [7, 9], t: 'Light → current', d: 'At the far end (another CPO switch or a NIC transceiver) the fiber is coupled straight onto a <b>photodetector</b>: microamps of current. No wavelength filter is needed.' },
     { r: [9, 11], t: 'Current → bits, errors fixed', d: 'The <b>TIA</b> amplifies, the SerDes decides each level, and <b>FEC</b> corrects the rare mistakes. If pre-FEC BER < ~2.4e-4, the output is effectively error-free.' }
   ];
 
@@ -619,13 +621,13 @@
   function linkBudget(p) {
     const rows = [
       ['laser', 'Laser power per lane into the engine', 4, 16, 0.5, 11, 'dBm', 'est', +1],
-      ['cin', 'Laser → engine: connector + coupler', 0.5, 5, 0.1, 2, 'dB', 'typ', -1],
+      ['lvar', 'Weakest laser vs nominal (laser-to-laser spread)', 0, 3, 0.1, 1, 'dB', 'typ', -1],
+      ['cin', 'Laser → engine: connector + coupler + splitter excess', 0.5, 5, 0.1, 2.5, 'dB', 'typ', -1],
       ['mod', 'Modulator loss + extinction penalty', 1, 8, 0.1, 4, 'dB', 'est', -1],
-      ['mux', 'Waveguides + WDM mux on chip', 0, 4, 0.1, 1.5, 'dB', 'est', -1],
       ['cout', 'Chip → fiber coupler', 0.5, 4, 0.1, 1.5, 'dB', 'typ', -1],
       ['conn', 'Connectors along the link (front panel, patch)', 0, 4, 0.1, 1.5, 'dB', 'typ', -1],
       ['km', 'Fiber length', 0, 2, 0.05, 0.1, 'km', 'typ', 0],
-      ['rx', 'Far end: coupler + demux', 0.5, 6, 0.1, 3, 'dB', 'est', -1],
+      ['rx', 'Far end: fiber-to-chip coupler', 0.5, 6, 0.1, 2, 'dB', 'est', -1],
       ['sens', 'Receiver sensitivity (at FEC threshold)', -12, -2, 0.5, -7, 'dBm', 'est', 0]
     ];
     const inputs = {};
@@ -641,7 +643,7 @@
     p.appendChild(h('div', { class: 'af-calc' }, left, h('div', { class: 'card' }, svg, verdict)));
     function upd() {
       const v = {}; for (const k in inputs) { v[k] = +inputs[k][0].value; inputs[k][1].textContent = v[k] + ' ' + inputs[k][2]; }
-      const steps = [['Laser', v.laser], ['− in', -v.cin], ['− modulator', -v.mod], ['− mux', -v.mux], ['− out coupler', -v.cout], ['− connectors', -v.conn], ['− fiber', -0.33 * v.km], ['− far end', -v.rx]];
+      const steps = [['Laser', v.laser], ['− weakest', -v.lvar], ['− in', -v.cin], ['− modulator', -v.mod], ['− out coupler', -v.cout], ['− connectors', -v.conn], ['− fiber', -0.33 * v.km], ['− far end', -v.rx]];
       const rxP = steps.reduce((a, s) => a + s[1], 0), margin = rxP - v.sens;
       const Y = dbm => 20 + (18 - dbm) * 10; // 18 dBm top .. -11.5 floor
       svg.innerHTML = '';
@@ -731,7 +733,7 @@
             ctx.resumeId && ctx.resumeId !== 'start' && ctx.resumeId !== 'done' ? h('button', { class: 'btn', onclick: () => ctx.goId(ctx.resumeId) }, 'Resume where you left off') : null)));
         p.appendChild(h('div', { class: 'grid2' },
           h('div', { class: 'card', html: '<h3 style="margin-top:0">The route</h3><ol class="af-route">' +
-            '<li><b>Inside the switch, 12 steps:</b> network → why CPO → switch box → package → ASIC → SerDes → optical engine → laser source → ring modulator → ring lock → WDM & fiber → receiver.</li>' +
+            '<li><b>Inside the switch, 12 steps:</b> network → why CPO → switch box → package → ASIC → SerDes → optical engine → laser source → ring modulator → ring lock → lanes & fiber → receiver.</li>' +
             '<li><b>Put it together, 5 steps:</b> one bit across a link, the optical link budget, the power budget, control loops & telemetry, and your job as system engineer.</li>' +
             '<li><b>Appendix, 5 chapters:</b> photonics basics, signal integrity & FEC, packaging/power/thermal, reliability/test/bring-up, and a day-1 cheat sheet.</li></ol>' }),
           h('div', { class: 'card', html: '<h3 style="margin-top:0">Before you start</h3><p>If you haven\'t yet, the <a href="#factory">AI Factory course</a> explains the bigger picture: why AI needs these switches at all. This course assumes nothing about optics: every term is explained when it first appears, and you can hover any dotted abbreviation for its meaning.</p><p class="muted" style="margin:0">Every level has a green <b style="color:var(--accent)">"In plain words"</b> box and an orange box <b style="color:var(--optic)">"What this means for you as system engineer"</b>.</p>' })));
@@ -813,7 +815,7 @@
           h('h1', { html: 'You followed a bit from the <em>switch chip</em> through a <em>ring of light</em> and back' }),
           h('ul', { class: 'af-takeaways', html:
             '<li><b>Why CPO:</b> replace 20–30 cm of lossy board trace, a DSP and per-module lasers with a millimetre link to an optical engine: 3.5× power efficiency, 63× signal integrity, 10× resiliency, 4× fewer lasers ' + B('nv') + '.</li>' +
-            '<li><b>The light path:</b> external laser (steady light) → ring modulator (adds the data) → WDM → coupler → fiber → far-end photodetector + TIA → SerDes → FEC.</li>' +
+            '<li><b>The light path:</b> external laser (steady light) → ring modulator (adds the data) → its own lane waveguide → coupler → fiber → far-end photodetector + TIA → SerDes → FEC.</li>' +
             '<li><b>Rings are tiny and efficient but temperature-sensitive</b>: every ring needs a heater and a lock loop.</li>' +
             '<li><b>Your core tools:</b> the link budget (dB), the power budget (pJ/bit), the thermal budget, the reliability budget, and the interface specs between teams.</li>' +
             '<li><b>Your daily signals:</b> pre-FEC BER, FEC histograms, optical power, laser current, heater codes, temperatures.</li>' }),

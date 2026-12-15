@@ -133,7 +133,6 @@
       ['AEC · active copper', 0.5, 5, '#e3a35a', 'copper + retimer chip; a few metres'],
       ['SR · multimode fiber', 3, 60, '#22d3ee', 'VCSEL lasers on OM4 fiber; short reach'],
       ['DR · single-mode, 500 m', 3, 500, K.optic, 'one fiber pair per lane; CPO-class'],
-      ['FR · single-mode, 2 km', 3, 2000, '#ffa53d', 'several wavelengths per fiber'],
       ['LR · single-mode, 10 km', 3, 10000, '#ffc23d', 'campus / between buildings']];
     const ds = [];
     rows.forEach(([n, a, b2, c, d], i) => {
@@ -589,7 +588,7 @@
   // ================================================================ interactive: port names & efficiency
   function decoder(p) {
     const rate = h('select', null, ['100', '200', '400', '800', '1.6T'].map(v => h('option', { value: v, selected: v === '800' }, v === '1.6T' ? '1.6 Tb/s' : v + ' Gb/s')));
-    const reach = h('select', null, [['CR', 'copper cable (CR)'], ['SR', 'multimode fiber, short (SR)'], ['DR', 'single-mode, 500 m (DR)'], ['FR', 'single-mode, 2 km (FR)'], ['LR', 'single-mode, 10 km (LR)']].map(([v, l]) => h('option', { value: v, selected: v === 'DR' }, l)));
+    const reach = h('select', null, [['CR', 'copper cable (CR)'], ['SR', 'multimode fiber, short (SR)'], ['DR', 'single-mode, 500 m (DR)'], ['LR', 'single-mode, 10 km (LR)']].map(([v, l]) => h('option', { value: v, selected: v === 'DR' }, l)));
     const lpl = h('select', null, [[100, '100 Gb/s per lane'], [200, '200 Gb/s per lane']].map(([v, l]) => h('option', { value: v, selected: v === 200 }, l)));
     const out = h('div', { class: 'callout' });
     p.appendChild(h('div', { class: 'grid2' },
@@ -597,11 +596,11 @@
         h('div', { class: 'slider-row' }, h('label', null, 'Port speed'), rate, h('span')),
         h('div', { class: 'slider-row' }, h('label', null, 'Medium / reach'), reach, h('span')),
         h('div', { class: 'slider-row' }, h('label', null, 'Lane speed'), lpl, h('span')), out),
-      h('div', { class: 'card', html: '<h3 style="margin-top:0">How to read the name</h3><div class="eq">800GBASE-DR4\n│    │    ││ └ number of lanes (fiber pairs or wavelengths)\n│    │    │└── R = uses the 64b/66b-family coding + FEC\n│    │    └─── reach / medium: C copper, S short MMF,\n│    │          D 500 m SMF, F 2 km, L 10 km, E 40 km\n│    └──────── BASE = baseband signalling\n└───────────── MAC data rate</div><p class="muted" style="margin:0;font-size:13px">InfiniBand uses generation names instead: HDR (200G/port), NDR (400G), XDR (800G). Exact names and reaches depend on the standard revision ' + B('typ') + '.</p>' })));
+      h('div', { class: 'card', html: '<h3 style="margin-top:0">How to read the name</h3><div class="eq">800GBASE-DR4\n│    │    ││ └ number of lanes (fiber pairs)\n│    │    │└── R = uses the 64b/66b-family coding + FEC\n│    │    └─── reach / medium: C copper, S short MMF,\n│    │          D 500 m SMF, L 10 km\n│    └──────── BASE = baseband signalling\n└───────────── MAC data rate</div><p class="muted" style="margin:0;font-size:13px">InfiniBand uses generation names instead: HDR (200G/port), NDR (400G), XDR (800G). Exact names and reaches depend on the standard revision ' + B('typ') + '.</p>' })));
     function upd() {
       const r = rate.value, rv = r === '1.6T' ? 1600 : +r, l = +lpl.value, n = Math.max(1, Math.round(rv / l)), m = reach.value;
       const name = (r === '1.6T' ? '1.6T' : r + 'G') + 'BASE-' + m + n;
-      const what = { CR: 'twinax copper cable, ~1–2 m at 200G/lane, inside the rack', SR: 'multimode fiber with VCSEL lasers, tens of metres', DR: 'single-mode fiber, one fiber pair per lane, up to ~500 m (CPO-class links)', FR: 'single-mode, wavelengths combined on fiber, up to ~2 km', LR: 'single-mode, up to ~10 km' }[m];
+      const what = { CR: 'twinax copper cable, ~1–2 m at 200G/lane, inside the rack', SR: 'multimode fiber with VCSEL lasers, tens of metres', DR: 'single-mode fiber, one fiber pair per lane, up to ~500 m (CPO-class links)', LR: 'single-mode, up to ~10 km' }[m];
       out.innerHTML = '<div style="font-family:var(--mono);font-size:22px;color:var(--accent);margin-bottom:4px">' + name + '</div>' + rv + ' Gb/s = <b>' + n + ' × ' + l + ' Gb/s</b> lanes · ' + what + '.' + (m === 'CR' && l === 200 && rv >= 800 ? ' <i>(copper at this speed is very short)</i>' : '');
     }
     [rate, reach, lpl].forEach(e => e.addEventListener('change', upd)); upd();

@@ -120,7 +120,7 @@
       '<tr><td><b>VNA</b></td><td>S-parameters (insertion / return loss vs frequency)</td><td>channels, connectors, cables</td></tr>' +
       '<tr><td><b>TDR</b></td><td>impedance along a path</td><td>locating discontinuities</td></tr>' +
       '<tr><td><b>BERT</b></td><td>bit-error ratio with test patterns</td><td>link margin, jitter tolerance</td></tr>' +
-      '<tr><td><b>Optical power meter / OSA</b></td><td>optical power / spectrum</td><td>laser output, wavelengths, link loss</td></tr>' +
+      '<tr><td><b>Optical power meter / OSA</b></td><td>optical power / spectrum</td><td>laser output and wavelength, link loss</td></tr>' +
       '<tr><td><b>Thermal camera</b></td><td>surface temperature map</td><td>hot spots at power-on</td></tr></table>' +
       '<div class="callout">Probe with care: a long ground lead on a scope probe adds inductance and creates fake ringing. Ripple measurements need a short ground spring and the right bandwidth limit.</div>' +
       '<h3>2 · Formula sheet</h3>' +

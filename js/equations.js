@@ -291,10 +291,11 @@ window.CPO_EQUATIONS = {
       ['N<sub>fibers</sub> = 2 × N<sub>links</sub> × (1 + tiers)', 'Tx + Rx, per tier'],
       ['Bend radius ≥ ~10 × cable diameter', 'Typical installation rule']
     ],
-    'fo-wdm': [
-      ['Δf = c · Δλ / λ²', '1 nm at 1310 nm ≈ 175 GHz'],
+    'fo-iface': [
+      ['Δf = c · Δλ / λ²', '1 nm at 1310 nm ≈ 175 GHz: how far a laser is off nominal, in frequency'],
       ['bit rate = baud × bits/symbol', 'PAM4: 113 GBd × 2 ≈ 226 Gb/s line rate'],
-      ['Capacity = N<sub>λ</sub> × rate per λ', 'WDM scaling']
+      ['N<sub>fiber</sub> = 2 × N<sub>lanes</sub>', 'One wavelength, one lane per fiber (TX + RX)'],
+      ['Δλ<sub>worst</sub> ≈ μ ± σ·√(2 ln N)', 'Expected worst laser of N units from a spread σ']
     ],
     'sp-budget': [
       ['Budget = P<sub>tx</sub> − S<sub>rx</sub>', 'Available dB'],
@@ -324,8 +325,8 @@ window.CPO_EQUATIONS = {
     ],
     'apx-bands': [
       ['f = c / λ', '1310 nm ≈ 229 THz'],
-      ['CWDM spacing = 20 nm', '1271, 1291, 1311, 1331 nm'],
-      ['DWDM: f = 193.1 THz + n × 50/100 GHz', 'ITU grid anchor']
+      ['E = hc / λ', '1310 nm photon ≈ 0.95 eV'],
+      ['λ<sub>laser</sub> = λ<sub>nom</sub> ± Δλ<sub>spec</sub>', 'Every CPO laser shares one nominal λ inside a spec window']
     ],
     'apx-materials': [
       ['n<sub>Si</sub> ≈ 3.48, n<sub>SiO₂</sub> ≈ 1.44', 'High contrast → tight confinement'],
@@ -611,10 +612,10 @@ window.CPO_EQUATIONS = {
       ['P<sub>heater</sub> = Δλ / η<sub>tune</sub>', 'Heater power for a shift (η<sub>tune</sub> in nm/mW)'],
       ['f<sub>loop</sub> ≫ f<sub>disturbance</sub>', 'Lock loop must be faster than the thermal changes']
     ],
-    'cs-wdm': [
-      ['Δf = c · Δλ / λ²', 'At 1310 nm, 1 nm ≈ 175 GHz'],
-      ['BW<sub>fiber</sub> = N<sub>λ</sub> × R<sub>λ</sub>', 'Capacity of one fiber with N colours'],
-      ['IL<sub>total</sub> = IL<sub>mux</sub> + IL<sub>coupler</sub> + IL<sub>demux</sub>', 'WDM and coupling losses in the budget']
+    'cs-fiber': [
+      ['P<sub>lane</sub> = P<sub>laser</sub> − 10 log₁₀(N<sub>split</sub>) − IL<sub>split</sub>', 'One laser shared by N lanes'],
+      ['Δλ<sub>tune</sub> ≥ Δλ<sub>fab</sub> + (dλ/dT)·ΔT + Δλ<sub>laser</sub>', 'Ring heater range must also cover laser-to-laser spread'],
+      ['P<sub>lane,min</sub> = P<sub>lane,nom</sub> − ΔP<sub>laser</sub> − ΔP<sub>imbalance</sub>', 'Close the budget with the weakest laser and splitter port']
     ],
     'cs-rx': [
       ['I<sub>ph</sub> = ℜ · P<sub>in</sub>', 'Photocurrent (ℜ ≈ 0.8–1 A/W for Ge)'],
@@ -1278,10 +1279,10 @@ window.CPO_EQUATIONS = {
       ['RL = −10 log₁₀(P<sub>refl</sub> / P<sub>in</sub>)', 'Dirt also increases reflections'],
       ['margin<sub>new</sub> = margin<sub>old</sub> − ΔIL', 'Why one port went near the FEC limit']
     ],
-    'case-xtalk': [
-      ['X(dB) = 10 log₁₀(P<sub>xt</sub> / P<sub>sig</sub>)', 'Crosstalk ratio'],
-      ['X<sub>total</sub> = Σ X<sub>i</sub> (linear)', 'All aggressors add'],
-      ['SNR<sub>eff</sub>⁻¹ = SNR⁻¹ + X<sub>total</sub>', 'Crosstalk behaves like extra noise']
+    'case-lasvar': [
+      ['Δλ<sub>tune</sub> ≥ Δλ<sub>fab</sub> + (dλ/dT)·ΔT + Δλ<sub>laser</sub>', 'Heater range needed per ring'],
+      ['P<sub>h</sub> = Δλ / η<sub>h</sub>', 'Heater power for that tuning'],
+      ['M = M<sub>nom</sub> − (ΔP<sub>laser</sub> − allowance)', 'Margin lost by a laser weaker than the budget allowance']
     ],
     'case-incast': [
       ['dQ/dt = Σ R<sub>in</sub> − R<sub>out</sub>', 'Queue growth'],

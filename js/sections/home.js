@@ -5,13 +5,12 @@
 
   CPO.addGlossary({
     'CPO': { full: 'Co-Packaged Optics', def: 'Optical engines placed on the same package substrate as the switch ASIC, replacing long electrical traces and pluggable modules.', cat: 'system' },
-    'ELS': { full: 'External Laser Source', def: 'Front-panel-serviceable laser module that supplies continuous-wave light over fiber to the optical engines.', cat: 'optics' },
+    'ELS': { full: 'External Laser Source', def: 'Front-panel-serviceable laser module that supplies continuous-wave light at one nominal wavelength over fiber to the optical engines.', cat: 'optics' },
     'MRM': { full: 'Micro-Ring Modulator', def: 'Compact silicon ring resonator whose resonance is shifted electrically to modulate a CW laser.', cat: 'optics' },
     'COUPE': { full: 'Compact Universal Photonic Engine', def: 'TSMC silicon-photonics engine platform using SoIC 3D stacking of an electronic IC on a photonic IC.', cat: 'optics' },
     'DSP': { full: 'Digital Signal Processor', def: 'Retimer/equalizer chip inside pluggable modules that cleans up the electrical signal; a major power and latency contributor.', cat: 'electrical' },
     'SerDes': { full: 'Serializer/Deserializer', def: 'High-speed electrical I/O block of the switch ASIC (here 200 Gb/s-per-lane class).', cat: 'electrical' },
-    'PAM4': { full: '4-level Pulse Amplitude Modulation', def: 'Modulation with 4 amplitude levels, 2 bits per symbol; 200G/lane runs about 106-113 GBd.', cat: 'electrical' },
-    'WDM': { full: 'Wavelength Division Multiplexing', def: 'Several wavelengths carried on one fiber.', cat: 'optics' }
+    'PAM4': { full: '4-level Pulse Amplitude Modulation', def: 'Modulation with 4 amplitude levels, 2 bits per symbol; 200G/lane runs about 106-113 GBd.', cat: 'electrical' }
   });
 
   const PLAN = [

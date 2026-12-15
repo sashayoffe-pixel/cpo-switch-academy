@@ -51,7 +51,6 @@
     XSR: { full: 'Extra-Short-Reach SerDes', def: 'Low-power SerDes class for millimetre-scale in-package links.', cat: 'data' },
     DSP: { full: 'Digital Signal Processor', def: 'In pluggables: retimer/equalizer chip that re-times the electrical lanes.', cat: 'data' },
     IL: { full: 'Insertion Loss', def: 'Loss of optical power through a component, in dB.', cat: 'optics' },
-    CWDM: { full: 'Coarse Wavelength Division Multiplexing', def: '20 nm-spaced wavelength grid (e.g. 1271–1331 nm).', cat: 'optics' },
     DFE: { full: 'Decision-Feedback Equalizer', def: 'Equalizer using past decisions; one wrong decision can cause error bursts.', cat: 'data' },
     EOL: { full: 'End Of Life', def: 'Worst-case condition after aging.', cat: 'optics' },
     CDU: { full: 'Coolant Distribution Unit', def: 'Pumps/heat-exchanger serving a liquid-cooled rack row.', cat: 'thermal' }
@@ -233,18 +232,19 @@
   const shared = { margin: null };
 
   // ================================================================ TAB 1: optical link budget
-  const LINK_DEF = { laser: 15, elsFiber: 1.0, cplIn: 1.5, splitE: 2, splitX: 0.5, route: 1.0, mrmIL: 1.5, er: 4.5, pam4: 1.0, bus: 0.5, cplOut: 1.5, nConn: 2, connL: 0.3, km: 0.05, alpha: 0.35, cplRx: 1.5, demux: 1.0, irn: 4, resp: 0.85, isi: 1.5, xt: 0.5, rin: 0.3, ber: 2.4e-4 };
+  const LINK_DEF = { laser: 15, elsFiber: 1.0, cplIn: 1.5, splitE: 2, splitX: 0.5, route: 1.0, mrmIL: 1.5, er: 4.5, pam4: 1.0, lvar: 1.0, cplOut: 1.5, nConn: 2, connL: 0.3, km: 0.05, alpha: 0.35, cplRx: 1.5, rxwg: 0.5, irn: 4, resp: 0.85, isi: 1.5, xt: 0.5, rin: 0.3, ber: 2.4e-4 };
   const LINK_PRESETS = [
     { id: 'sr', l: 'CPO short reach', v: {} },
-    { id: 'km2', l: '2 km (DR/FR-like)', v: { nConn: 4, connL: 0.5, km: 2, alpha: 0.40, isi: 2.3, rin: 0.5 } },
-    { id: 'eol', l: 'End-of-life corner', v: { laser: 14, cplIn: 2.5, cplOut: 2.5, cplRx: 2.5, mrmIL: 2.2, er: 3.5, pam4: 1.5, nConn: 4, connL: 0.5, km: 2, alpha: 0.4, isi: 2.8, xt: 0.8, rin: 0.6, irn: 5, resp: 0.75 } }
+    { id: 'km2', l: '2 km (DR-like)', v: { nConn: 4, connL: 0.5, km: 2, alpha: 0.40, isi: 2.3, rin: 0.5 } },
+    { id: 'eol', l: 'End-of-life corner', v: { laser: 14, cplIn: 2.5, cplOut: 2.5, cplRx: 2.5, lvar: 1.5, mrmIL: 2.2, er: 3.5, pam4: 1.5, nConn: 4, connL: 0.5, km: 2, alpha: 0.4, isi: 2.8, xt: 0.8, rin: 0.6, irn: 5, resp: 0.75 } }
   ];
   const linkSt = Object.assign({}, LINK_DEF);
   function linkCompute(st) {
     const N = Math.pow(2, st.splitE), r = Math.pow(10, st.er / 10);
     const conv = 10 * Math.log10(2 * (r - 1) / (r + 1));
     const steps = [
-      { n: 'ELS laser / λ', d: st.laser, abs: true },
+      { n: 'ELS laser (nominal)', d: st.laser, abs: true },
+      { n: 'Weakest laser (spread)', d: -st.lvar },
       { n: 'ELS fiber+conn', d: -st.elsFiber },
       { n: 'Coupler (laser in)', d: -st.cplIn },
       { n: 'Split 1:' + N, d: -(10 * Math.log10(N) + (N > 1 ? st.splitX : 0)) },
@@ -252,12 +252,11 @@
       { n: 'MRM IL @bias', d: -st.mrmIL },
       { n: 'ER → OMA', d: conv },
       { n: 'PAM4 compression', d: -st.pam4 },
-      { n: 'WDM bus', d: -st.bus },
       { n: 'Coupler (Tx out)', d: -st.cplOut },
       { n: st.nConn + '× connector', d: -st.nConn * st.connL },
       { n: 'Fiber ' + (st.km < 1 ? Math.round(st.km * 1000) + ' m' : st.km + ' km'), d: -st.km * st.alpha },
       { n: 'Coupler (Rx in)', d: -st.cplRx },
-      { n: 'Demux', d: -st.demux }
+      { n: 'Rx waveguide → PD', d: -st.rxwg }
     ];
     let lv = 0; for (const x of steps) { lv = x.abs ? x.d : lv + x.d; x.lv = lv; }
     const sig = st.irn * 1e-6;
@@ -323,7 +322,8 @@
     const ctrl = h('div', { class: 'card' },
       h('div', { class: 'bd-row' }, h('b', null, 'Presets'), presets),
       grp('Source & transmit PIC'),
-      sl('laser', { label: 'ELS output per λ', min: 6, max: 22, step: 0.5, unit: 'dBm', badge: 'typ' }),
+      sl('laser', { label: 'ELS output per laser (nominal, one λ)', min: 6, max: 22, step: 0.5, unit: 'dBm', badge: 'typ' }),
+      sl('lvar', { label: 'Weakest laser vs nominal (laser-to-laser spread)', min: 0, max: 3, step: 0.1, unit: 'dB', badge: 'typ' }),
       sl('elsFiber', { label: 'ELS→OE fiber + connectors', min: 0, max: 4, step: 0.1, unit: 'dB', badge: 'typ' }),
       sl('cplIn', { label: 'Fiber→PIC coupler (laser in)', min: 0.5, max: 4, step: 0.1, unit: 'dB', badge: 'typ' }),
       sl('splitE', { label: 'Power splitter 1:N', min: 0, max: 4, step: 1, fmt: v => '1:' + Math.pow(2, v) }),
@@ -333,7 +333,6 @@
       grp('Modulation'),
       sl('er', { label: 'Extinction ratio ER', min: 2, max: 9, step: 0.1, unit: 'dB', badge: 'typ' }),
       sl('pam4', { label: 'PAM4 level compression (ring nonlinearity)', min: 0, max: 3, step: 0.1, unit: 'dB', badge: 'est' }),
-      sl('bus', { label: 'WDM bus (other rings off-res.)', min: 0, max: 2, step: 0.1, unit: 'dB', badge: 'est' }),
       grp('Channel'),
       sl('cplOut', { label: 'PIC→fiber coupler (Tx out)', min: 0.5, max: 4, step: 0.1, unit: 'dB', badge: 'typ' }),
       sl('nConn', { label: 'Connectors (count)', min: 0, max: 8, step: 1, fmt: v => v + '×' }),
@@ -341,13 +340,13 @@
       sl('km', { label: 'Fiber length', min: 0, max: 10, step: 0.05, fmt: v => v < 1 ? Math.round(v * 1000) + ' m' : v.toFixed(2) + ' km' }),
       sl('alpha', { label: 'Fiber attenuation (O-band)', min: 0.3, max: 0.5, step: 0.01, unit: 'dB/km', badge: 'typ' }),
       sl('cplRx', { label: 'Fiber→PIC coupler (Rx in)', min: 0.5, max: 4, step: 0.1, unit: 'dB', badge: 'typ' }),
-      sl('demux', { label: 'Demux (drop ring / filter)', min: 0, max: 3, step: 0.1, unit: 'dB', badge: 'est' }),
+      sl('rxwg', { label: 'Rx waveguide to photodiode', min: 0, max: 2, step: 0.1, unit: 'dB', badge: 'est' }),
       grp('Receiver sensitivity'),
       sl('resp', { label: 'Ge PD responsivity R', min: 0.5, max: 1.0, step: 0.01, unit: 'A/W', badge: 'typ' }),
       sl('irn', { label: 'TIA input-referred noise σ', min: 1, max: 8, step: 0.1, unit: 'µA', badge: 'typ' }),
       h('div', { class: 'slider-row bd-sl' }, h('label', null, 'Target pre-FEC BER'), berSel, h('span')),
       sl('isi', { label: 'TDECQ / ISI + dispersion penalty', min: 0, max: 5, step: 0.1, unit: 'dB', badge: 'est' }),
-      sl('xt', { label: 'WDM crosstalk penalty', min: 0, max: 2, step: 0.1, unit: 'dB', badge: 'est' }),
+      sl('xt', { label: 'Lane crosstalk penalty (optical + electrical)', min: 0, max: 2, step: 0.1, unit: 'dB', badge: 'est' }),
       sl('rin', { label: 'RIN / MPI penalty', min: 0, max: 2, step: 0.1, unit: 'dB', badge: 'est' })
     );
     const kRx = kpi('Received OMAouter'), kS = kpi('Sensitivity @ BER'), kM = kpi('Link margin'), kL = kpi('Laser for 3 dB margin');
@@ -370,7 +369,7 @@
         eq('ER = P1/P0  (linear),  ER_dB = 10·log10(P1/P0)\nP_avg = (P1+P0)/2,   OMA = P1 − P0 = 2·P_avg·(ER−1)/(ER+1)\nPAM4: adjacent-level spacing = OMAouter/3  → each eye 1/3 of NRZ (−4.77 dB)\nBER_PAM4 ≈ ¾·Q( R·OMAouter / (6·σ_n) )   (Gray code, Gaussian σ_n)\n⇒ OMA_sens = 6·σ_n·Q⁻¹(4/3·BER) / R\nMargin = OMA_rx − (OMA_sens + Σ penalties)'),
         h('p', { html: '<b>Why OMA:</b> the decision circuit only sees the swing between levels; average power sitting in the "0" level is wasted. A micro-ring driven over a small voltage swing yields modest ER (3–6 dB ' + B('typ') + '), so biasing and drive swing trade IL against ER.' }),
         h('p', { html: '<b>TDECQ</b> (PAM4 Tx quality, dB): with a reference receiver (Bessel-Thomson filter + reference FFE), how much less noise the measured eye can tolerate than an ideal eye at the reference SER (≈4.8e-4, i.e. 2× the KP4 BER threshold). It folds bandwidth, ISI, level skew and dispersion into one penalty.' }),
-        h('p', { html: '<b>Other penalties:</b> ' + C.tip('MPI') + ' from connector reflections, laser ' + C.tip('RIN') + ', WDM crosstalk from neighbouring rings, chromatic dispersion on ' + C.tip('CWDM') + ' channels away from the zero-dispersion wavelength, polarisation-dependent coupler loss.' }))
+        h('p', { html: '<b>Other penalties:</b> ' + C.tip('MPI') + ' from connector reflections, laser ' + C.tip('RIN') + ', crosstalk from neighbouring lanes, chromatic dispersion if the laser sits away from the fiber\'s zero-dispersion wavelength, polarisation-dependent coupler loss. <b>Laser-to-laser variation:</b> all lasers share one nominal wavelength but differ in power (±~1 dB) and wavelength (±tenths of a nm); the budget must close with the weakest unit, and the ring heaters must cover the wavelength spread.' }))
     ));
 
     let pts = [], parts = [], segL = [], total = 0;
@@ -386,7 +385,7 @@
       kS.set(r.sens.toFixed(2) + ' dBm', null, 'ideal ' + r.sensIdeal.toFixed(1) + ' + ' + r.pen.toFixed(1) + ' dB pen.; NRZ would be ' + r.sensNRZ.toFixed(1));
       kM.set(sg(r.margin, 2) + ' dB', r.margin < 0 ? 'bad' : r.margin < 3 ? 'warn' : 'good', r.margin < 0 ? 'LINK FAILS at this BER' : r.margin < 3 ? 'below 3 dB guard band' : 'closes with guard band');
       const lreq = st.laser - (r.margin - 3);
-      kL.set(lreq.toFixed(1) + ' dBm', null, fmt(dBm2mW(lreq), 3) + ' mW per λ (now ' + fmt(dBm2mW(st.laser), 3) + ' mW)');
+      kL.set(lreq.toFixed(1) + ' dBm', null, fmt(dBm2mW(lreq), 3) + ' mW per laser (now ' + fmt(dBm2mW(st.laser), 3) + ' mW)');
       clear(tbody);
       r.steps.forEach(x => tbody.appendChild(h('tr', null, h('td', null, x.n), h('td', { class: 'n' }, x.abs ? '—' : sg(x.d, 2)), h('td', { class: 'n' }, x.lv.toFixed(2)), h('td', { class: 'n' }, fmt(dBm2mW(x.lv), 3)))));
       tbody.appendChild(h('tr', null, h('td', null, h('b', null, 'Sensitivity (OMAouter)')), h('td', { class: 'n' }, '—'), h('td', { class: 'n' }, r.sens.toFixed(2)), h('td', { class: 'n' }, fmt(dBm2mW(r.sens), 3))));
@@ -514,7 +513,7 @@
   }
 
   // ================================================================ TAB 3: power budget
-  const PWR_DEF = { bw: 102.4, lane: 200, asic: 300, mgmt: 60, cCool: 40, pCool: 160, cSer: 2.5, cDrv: 1.2, cTia: 1.0, rings: 2, tune: 1.0, heff: 0.2, ctrl: 0.4, oeCap: 1.6, lasDbm: 15, split: 4, wpe: 15, pSer: 4.5, pDsp: 9.0, pOpt: 4.0, pMisc: 1.0, eP: 96, eI: 97.5, eV: 90 };
+  const PWR_DEF = { bw: 102.4, lane: 200, asic: 300, mgmt: 60, cCool: 40, pCool: 160, cSer: 2.5, cDrv: 1.2, cTia: 1.0, rings: 1, tune: 1.0, heff: 0.2, ctrl: 0.4, oeCap: 1.6, lasDbm: 15, split: 4, wpe: 15, pSer: 4.5, pDsp: 9.0, pOpt: 4.0, pMisc: 1.0, eP: 96, eI: 97.5, eV: 90 };
   const pwrSt = Object.assign({ view: 'cpo' }, PWR_DEF);
   function chain(list, st) {
     let A = 0, Bn = 0, ic = 0, load = 0;
@@ -613,11 +612,11 @@
       sl('cSer', { label: 'SerDes ASIC→OE', min: 0.5, max: 5, step: 0.1, unit: 'pJ/b', badge: 'est' }),
       sl('cDrv', { label: 'MRM driver', min: 0.2, max: 3, step: 0.1, unit: 'pJ/b', badge: 'est' }),
       sl('cTia', { label: 'TIA', min: 0.2, max: 3, step: 0.1, unit: 'pJ/b', badge: 'est' }),
-      sl('rings', { label: 'Rings per lane (Tx MRM + Rx)', min: 1, max: 4, step: 1, dec: 0 }),
-      sl('tune', { label: 'Avg heater tuning per ring', min: 0, max: 5, step: 0.1, unit: 'nm', badge: 'est' }),
+      sl('rings', { label: 'Rings per lane (Tx MRM; Rx has no ring)', min: 1, max: 4, step: 1, dec: 0 }),
+      sl('tune', { label: 'Avg heater tuning per ring (incl. laser-to-laser spread)', min: 0, max: 5, step: 0.1, unit: 'nm', badge: 'est' }),
       sl('heff', { label: 'Heater efficiency', min: 0.05, max: 0.5, step: 0.01, unit: 'nm/mW', badge: 'typ' }),
       sl('ctrl', { label: 'Control per 1.6T OE', min: 0, max: 2, step: 0.05, unit: 'W', badge: 'est' }),
-      sl('lasDbm', { label: 'ELS optical power per λ', min: 8, max: 22, step: 0.5, unit: 'dBm', badge: 'typ' }),
+      sl('lasDbm', { label: 'ELS optical power per laser', min: 8, max: 22, step: 0.5, unit: 'dBm', badge: 'typ' }),
       sl('split', { label: 'Lanes per laser (split)', min: 1, max: 16, step: 1, dec: 0, badge: 'est' }),
       sl('wpe', { label: 'ELS wall-plug efficiency (incl. TEC/driver)', min: 5, max: 40, step: 1, unit: '%', badge: 'typ' }),
       sl('cCool', { label: 'Liquid-cooling pumps (share)', min: 0, max: 200, step: 5, unit: 'W', badge: 'est' }),
@@ -731,7 +730,7 @@
         eq('T_j = T_coolant,local + P_ASIC·(R_jc + R_TIM + R_cp)\nΔT_coolant = P_loop / (ṁ·c_p),   ṁ = ρ·V̇    (1 L/min water = 0.0167 kg/s)\n  e.g. 1 kW, 2 L/min water → 1000/(0.0333·4180) = 7.2 K\nT_coolant,local ≈ T_in + ½·ΔT_coolant (mid-plate)\nT_OE = T_local + P_OE·R_OE + k·(T_case − T_local)\nΔλ_ring = (dλ/dT)·ΔT ≈ (λ/n_g)·(∂n_eff/∂T)·ΔT ≈ 0.07–0.1 nm/K\nTuning needed = min(FSR, 2·Δλ_fab + Δλ_thermal);  P_heater = Δλ / η_heater\nFWHM = λ / Q_L   (1310 nm / 8000 = 164 pm)')),
       h('div', { class: 'card bd-expl' }, h('h3', null, 'Why different limits'),
         h('p', { html: '<b>ASIC</b> CMOS tolerates Tj ≈ 105 °C ' + B('typ') + ' (reliability/leakage). <b>Optical engines</b> want lower and, above all, <i>stable</i> temperature: ring resonances move ~80 pm/K while the ring linewidth is only ~100–300 pm, Ge PD dark current doubles every ~10 K, driver/TIA bandwidth degrades (~85 °C ' + B('typ') + '). <b>Lasers</b> lose efficiency and lifetime fast with temperature (~70 °C ' + B('typ') + ') — one reason NVIDIA moved them to front-panel ELS modules ' + B('nv') + '.' }),
-        h('p', { html: 'Heaters can only red-shift a ring, so rings are designed blue of the laser grid and heated into lock; the hottest operating point must still leave tuning range, and the coldest consumes the most heater power.' }))));
+        h('p', { html: 'Heaters can only red-shift a ring, so rings are designed blue of the laser and heated into lock; the hottest operating point with the bluest in-spec laser must still leave tuning range, and the coldest consumes the most heater power.' }))));
 
     let calToe = null, hAdj = 0, full = null, Tmax = 100;
     function update() {

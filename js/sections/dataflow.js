@@ -8,7 +8,6 @@
     'CPO': { full: 'Co-Packaged Optics', def: 'Optical engines placed on the switch package next to the ASIC, replacing front-panel pluggable transceivers.', cat: 'optics' },
     'MRM': { full: 'Micro-Ring Modulator', def: 'Resonant silicon ring whose resonance is shifted by carrier depletion to modulate CW light.', cat: 'optics' },
     'ELS': { full: 'External Laser Source', def: 'Front-panel serviceable laser module feeding CW light to the optical engines over fiber.', cat: 'optics' },
-    'WDM': { full: 'Wavelength-Division Multiplexing', def: 'Several wavelengths (lanes) share one fiber; rings act as mux/demux filters.', cat: 'optics' },
     'TIA': { full: 'Transimpedance Amplifier', def: 'Converts photodiode current into a voltage with low input-referred noise.', cat: 'optics' },
     'CDR': { full: 'Clock and Data Recovery', def: 'Extracts the symbol clock from the data stream and retimes the samples.', cat: 'data' },
     'ADC': { full: 'Analog-to-Digital Converter', def: 'Samples the received analog waveform (typ. 6–8 bit) for DSP equalization.', cat: 'data' },
@@ -101,11 +100,11 @@
     const delta = cpo ? 0.08 * detK : 0;                 // nm resonance drift (0.08 nm/K)
     const FWHM = 1310 / 8000;                            // loaded Q 8k → ~0.16 nm
     const eta = 1 / (1 + Math.pow(2 * delta / FWHM, 2)); // modulation-efficiency loss from detuning
-    const demuxXL = cpo ? dB(1 + Math.pow(2 * delta / 0.6, 2)) : 0;
-    const Plaunch = (cpo ? 6 : 0) - laserDrop;           // dBm per λ: ELS at OE input | EML launch
-    const ILtx = cpo ? 4.0 + 1.0 + 1.5 : 0;              // MRM + mux + coupler
+    const lvar = cpo ? 1.0 : 0;                          // dB: weakest laser vs nominal (laser-to-laser power spread) [typ]
+    const Plaunch = (cpo ? 6 - lvar : 0) - laserDrop;    // dBm per lane: ELS at OE input (one wavelength, split to lanes) | EML launch
+    const ILtx = cpo ? 4.0 + 1.0 + 1.5 : 0;              // MRM + splitter excess/imbalance + coupler
     const link = 1.0 + 0.33e-3 * p.fiberL + extra;       // connectors + fiber + injected
-    const ILrx = cpo ? 1.5 + 1.0 + demuxXL : 0.5;
+    const ILrx = cpo ? 1.5 + 0.5 : 0.5;                  // coupler + waveguide to PD (one lane per fiber: no filter)
     const Prx = Plaunch - ILtx - link - ILrx;            // dBm average per lane
     const ER = cpo ? 4.5 : 4.0, r = unDB(ER);
     const Pavg = unDB(Prx) * 1e-3;
@@ -114,7 +113,7 @@
     const sTh = 16e-12 * Math.sqrt(BW);
     const sSh = Math.sqrt(2 * 1.602e-19 * Iavg * BW);
     const sRin = Iavg * Math.sqrt(unDB(-150) * BW);
-    const xtEff = xt + (cpo ? demuxXL : 0);
+    const xtEff = xt;
     const sXt = A * SQ2 * Math.pow(10, xtEff / 20);
     const sig = Math.sqrt(sTh * sTh + sSh * sSh + sRin * sRin + sXt * sXt);
     const snrRx = (A * A) / (sig * sig);
@@ -126,7 +125,7 @@
     const berOpt = los ? 0.5 : berFromSnr(snrOpt, M);
     const berHost = berFromSnr(unDB(snrHostDb), M);
     const ber = Math.min(0.5, berOpt + berHost);
-    return { cpo, M, line, baud, BW, delta, FWHM, eta, demuxXL, Plaunch, ILtx, link, ILrx, Prx, ER, r, Pavg, OMA, R, Iavg, A,
+    return { cpo, M, line, baud, BW, delta, FWHM, eta, lvar, Plaunch, ILtx, link, ILrx, Prx, ER, r, Pavg, OMA, R, Iavg, A,
       sTh, sSh, sRin, sXt, sig, snrRx, snrImplDb, snrHostDb, snrOpt, los, berOpt, berHost, ber, xtEff,
       xRx: Math.sqrt(snrRx) / (M - 1), xTot: Math.sqrt(snrOpt) / (M - 1), nLam: 800 / p.rate };
   }
@@ -161,10 +160,10 @@
       rep: 'Optical mode converted from 9 µm fiber core to sub-µm Si waveguide',
       what: 'An edge coupler (spot-size converter) or grating coupler matches the fiber mode to the silicon waveguide. Typical loss 1–3 dB; edge couplers are broadband and polarization-tolerant-ish, gratings are alignment-friendly.',
       lat: () => 0.01, pj: () => 0, fail: 'Misalignment / epoxy creep / thermal warp → dB-level loss drift.', mon: 'Inferred from RX power trend vs. ELS output.' },
-    { id: 'demux', row: 0, grp: 'ingoe', dom: 'optics', lanes: true, label: 'WDM demux\nring filters', sig: 'spectrum', rs: 'Light per λ',
-      rep: 'Optical intensity per wavelength (drop port of each ring)',
-      what: 'A cascade of add-drop rings (or a ring-assisted filter) drops each wavelength to its own photodiode. Each drop ring must stay locked to its channel: heaters + monitor PD feedback track temperature (≈0.08 nm/K).',
-      lat: () => 0.02, pj: () => 0, fail: 'Ring drift → drop loss + adjacent-channel crosstalk.', mon: 'Heater lock loop maximising drop-port photocurrent.' },
+    { id: 'rxwg', row: 0, grp: 'ingoe', dom: 'optics', lanes: true, label: 'RX lane\nwaveguide', sig: 'optical', rs: 'Light per lane',
+      rep: 'Optical intensity of one lane (each fiber carries one lane)',
+      what: 'The system uses one wavelength and one lane per fiber, so each RX fiber\'s light goes straight from its coupler through a short waveguide to its own photodiode — no wavelength filter and nothing to tune on the receive side.',
+      lat: () => 0.02, pj: () => 0, fail: 'Coupler/waveguide loss drift; neighbouring-lane optical crosstalk.', mon: 'Average photocurrent per lane (RX power).' },
     { id: 'pd', row: 0, grp: 'ingoe', dom: 'data', lanes: true, label: 'Ge\nphotodiode', sig: 'current', rs: 'Photocurrent',
       rep: 'Photocurrent I = R·P (A/W × W), plus shot noise',
       what: 'A waveguide-coupled Ge PIN photodiode absorbs O-band light (responsivity ~0.9 A/W). Bandwidth >50 GHz, dark current nA-level. Shot noise √(2qIB) appears here.',
@@ -238,10 +237,10 @@
       rep: 'Optical intensity: CW light from ELS modulated by ring resonance shift',
       what: 'Reverse-biased PN junction in a ~5–10 µm-radius ring: voltage changes carrier density → refractive index → resonance shifts (tens of pm/V). The laser sits on the resonance slope, so the through-port intensity follows the drive. Narrow resonance (Q≈8k, FWHM≈0.16 nm) means ~1 K of uncompensated drift is already a large penalty.',
       lat: () => 0.02, pj: (p) => (p.path === 'cpo' ? 0.6 : 2.5), fail: 'Thermal drift off-resonance → OMA/ER collapse; self-heating bistability.', mon: 'Heater + monitor-PD lock loop (dither or power-tap based).' },
-    { id: 'mux', row: 2, grp: 'egoe', dom: 'optics', label: 'WDM mux', sig: 'spectrum', rs: 'WDM light',
-      rep: 'WDM optical: n λ multiplexed onto one waveguide/fiber',
-      what: 'With rings, each modulator only touches its own wavelength, so a single bus waveguide carries all λ: modulators double as the mux. Spacing set by ring FSR and heater range.',
-      lat: () => 0.01, pj: () => 0, fail: 'Inter-ring thermal crosstalk, FSR mismatch.', mon: 'Per-λ monitor taps.' },
+    { id: 'txwg', row: 2, grp: 'egoe', dom: 'optics', label: 'TX lane\nwaveguide', sig: 'optical', rs: 'Modulated lane',
+      rep: 'Optical intensity of one modulated lane in its own waveguide',
+      what: 'One wavelength for the whole system: the laser light is split on-chip into lane waveguides, each with its own ring, and each lane leaves on its own fiber. Lasers differ slightly unit to unit (wavelength and power), so each ring locks to its own laser and the weakest laser sets the lane margin.',
+      lat: () => 0.01, pj: () => 0, fail: 'Splitter imbalance, weak laser unit, inter-ring thermal crosstalk.', mon: 'Laser-input tap PDs, per-ring monitor PDs.' },
     { id: 'cplout', row: 2, grp: 'egoe', dom: 'optics', label: 'Chip→fiber\ncoupler', sig: 'optical', rs: 'Fiber mode',
       rep: 'Optical mode into SMF; detachable fiber connector',
       what: 'Waveguide-to-fiber coupling into a detachable fiber array connector, then routed to the front panel.',
@@ -254,8 +253,8 @@
       lat: () => 0, pj: () => 0, fail: '—', mon: '—' }
   ];
   const ELS = { id: 'els', grp: 'egoe', dom: 'optics', label: 'External laser\nsource (CW)', sig: 'cw', rs: 'CW light', path: 'cpo',
-    rep: 'Continuous-wave light, one line per λ (no data)',
-    what: 'NVIDIA uses front-panel, serviceable external laser sources: CW lasers sit away from the hot ASIC and feed the engines over fiber; one laser can be split to several modulators (4× fewer lasers claimed ' + 'vs pluggables). Laser power drop (aging, connector) lowers every downstream OMA.',
+    rep: 'Continuous-wave light at one nominal wavelength (no data)',
+    what: 'NVIDIA uses front-panel, serviceable external laser sources: CW lasers sit away from the hot ASIC and feed the engines over fiber; one laser at the system\'s single wavelength is split to several modulators (4× fewer lasers claimed ' + 'vs pluggables). Lasers are not identical: unit-to-unit wavelength and power spread is absorbed by the ring lock loops and a ~1 dB weakest-laser allowance in the budget. Laser power drop (aging, connector) lowers every downstream OMA.',
     lat: () => 0, pj: () => 1.4, fail: 'Laser aging, connector dirt, back-reflection → power drop / RIN.', mon: 'APC loop on laser bias, monitor PD, ELS telemetry.' };
   const ALL = STAGES.concat([ELS]);
   const BYID = {}; ALL.forEach(s => { BYID[s.id] = s; });
@@ -269,7 +268,7 @@
   };
   const PATH_LABEL = { mrm: { plug: 'EML / MZM\nmodulator' }, cdr: { plug: 'CDR / CTLE' } };
   const labelOf = (s, p) => (PATH_LABEL[s.id] && PATH_LABEL[s.id][p.path]) || s.label;
-  const LAMC = ['#ff4d4d', '#ff9a1f', '#ffd23f', '#ff5cc8', '#ff6b3d', '#ffb37a', '#e2405f', '#ffe08a'];
+  const LAMC = ['#ffb24a'];
   const SPU = 16;               // samples per UI for scope waveforms
 
   // ------------------------------------------------------------------ render
@@ -296,7 +295,7 @@
     const linkBanner = h('div', { class: 'df-banner' });
     stageCard.appendChild(h('div', { class: 'df-legend' },
       h('span', null, h('i', { class: 'df-sw', style: { background: COL.data } }), 'electrical data'),
-      h('span', null, h('i', { class: 'df-sw df-sw-l' }), 'light (false colour per λ)'),
+      h('span', null, h('i', { class: 'df-sw df-sw-l' }), 'light (one wavelength)'),
       h('span', null, h('i', { class: 'df-sw', style: { background: COL.warn } }), 'ECN-marked'),
       h('span', null, h('i', { class: 'df-sw', style: { background: COL.violet } }), 'PFC pause / credit'),
       h('span', null, h('i', { class: 'df-sw', style: { background: COL.bad } }), 'drop / error'),
@@ -335,7 +334,7 @@
       h('summary', null, h('b', null, 'How this is computed'), h('span', { class: 'muted' }, ' — link budget → SNR → SER/BER → RS(544,514) statistics')),
       h('div', { class: 'grid2' },
         h('div', { html:
-          '<div class="eq">P_rx [dBm] = P_laser − IL_tx(MRM 4 + mux 1 + coupler 1.5) − (connectors 1 + 0.33 dB/km·L + extra) − IL_rx(coupler 1.5 + demux 1 + Δdemux)\n' +
+          '<div class="eq">P_rx [dBm] = P_laser(6) − weakest-laser allowance 1 − IL_tx(MRM 4 + splitter excess 1 + coupler 1.5) − (connectors 1 + 0.33 dB/km·L + extra) − IL_rx(coupler 1.5 + waveguide 0.5)\n' +
           'OMA = 2·P_avg·(r−1)/(r+1) · η(δ),   r = 10^(ER/10),   η = 1 / (1 + (2δ/FWHM)²),   δ = 0.08 nm/K · ΔT\n' +
           'A = R·OMA/2   (peak photocurrent swing, R = 0.9 A/W)\n' +
           'σ² = σ_th² + σ_shot² + σ_RIN² + σ_xt²\n' +
@@ -401,7 +400,7 @@
       ['Laser aging −3 dB', { laserDrop: 3 }],
       ['Ring lock lost +1.2 K', { detuneK: 1.2 }],
       ['Dirty connector +6 dB', { extraLoss: 6 }],
-      ['WDM crosstalk −25 dB', { xt: -25 }]
+      ['Lane crosstalk −25 dB', { xt: -25 }]
     ].map(([n, o]) => h('button', { class: 'btn df-preset', onclick: () => { Object.assign(st, o); syncControls(); paramsChanged(); } }, n));
     ctlCard.appendChild(h('div', { class: 'df-ctlgrid' },
       h('div', { class: 'df-ctlcol' },
@@ -423,7 +422,7 @@
         slider('Laser power drop', 'laserDrop', 0, 8, 0.1, v => '−' + v.toFixed(1) + ' dB'),
         slider('Ring detuning ΔT (uncompensated)', 'detuneK', 0, 2.5, 0.05, v => '+' + v.toFixed(2) + ' K'),
         slider('Extra fiber/connector loss', 'extraLoss', 0, 12, 0.1, v => v.toFixed(1) + ' dB'),
-        slider('Crosstalk (adjacent λ / lane)', 'xt', -45, -12, 0.5, v => v.toFixed(1) + ' dB'),
+        slider('Crosstalk (adjacent lane)', 'xt', -45, -12, 0.5, v => v.toFixed(1) + ' dB'),
         h('div', { class: 'df-presets' }, presets))));
     function syncControls() {
       for (const k in sliders) { sliders[k].inp.value = st[k]; sliders[k].set(); }
@@ -626,7 +625,7 @@
     }
     let hover = null;
     function nodeAt(mx, my) { return nodes.find(n => Math.abs(mx - n.x) <= n.w / 2 && Math.abs(my - n.y) <= n.h / 2) || null; }
-    function lamCol(l) { return LAMC[l % LAMC.length]; }
+    function lamCol() { return LAMC[0]; } // one wavelength for every lane
     function drawMain(t) {
       const c = ctx;
       c.clearRect(0, 0, W, H);
@@ -694,7 +693,7 @@
         // status tint
         let warn = false;
         if (s.id === 'tm' && q.q > KMIN) warn = true;
-        if ((s.id === 'mrm' || s.id === 'demux') && st.detuneK > 0.3 && st.path === 'cpo') warn = true;
+        if (s.id === 'mrm' && st.detuneK > 0.3 && st.path === 'cpo') warn = true;
         if (s.id === 'els' && st.laserDrop > 1.5) warn = true;
         if ((s.id === 'fibin' || s.id === 'fibout') && st.extraLoss > 2) warn = true;
         if (s.id === 'fecd' && L.fec.pFail > 1e-12) warn = true;
@@ -767,8 +766,8 @@
     }
     function dimFiber(i) {
       const id = nodes[i] && nodes[i].s.id;
-      if (id === 'fibin' || id === 'cplin' || id === 'demux') return C.clamp(Math.pow(10, -(st.extraLoss + st.laserDrop) / 14), 0.25, 1);
-      if (id === 'mrm' || id === 'mux' || id === 'cplout' || id === 'fibout') return C.clamp(Math.pow(10, -st.laserDrop / 14) * L.eta, 0.25, 1);
+      if (id === 'fibin' || id === 'cplin' || id === 'rxwg') return C.clamp(Math.pow(10, -(st.extraLoss + st.laserDrop) / 14), 0.25, 1);
+      if (id === 'mrm' || id === 'txwg' || id === 'cplout' || id === 'fibout') return C.clamp(Math.pow(10, -st.laserDrop / 14) * L.eta, 0.25, 1);
       return 1;
     }
     function fmtNs(v) { return v < 1 ? (v * 1000).toFixed(0) + ' ps' : v < 1000 ? v.toFixed(v < 10 ? 1 : 0) + ' ns' : (v / 1000).toFixed(2) + ' µs'; }
@@ -935,32 +934,6 @@
       lab.forEach((l, i) => txt(c, l, w - 8, 30 + i * 14, cfg.color, '11px Consolas, monospace', 'right'));
       txt(c, NUI + ' UI = ' + (NUI / L.baud * 1000).toFixed(0) + ' ps', 8, hh - 6, COL.muted);
     }
-    function drawSpectrum(c, w, hh, t, isMux) {
-      const n = L.nLam, sp = n > 4 ? 0.8 : 1.6, lo = 1310 - sp * (n / 2 + 0.6), hi = 1310 + sp * (n / 2 + 0.6);
-      const X = l => (l - lo) / (hi - lo) * w, Y = v => hh - 26 - v * (hh - 60);
-      // ring responses
-      const fw = isMux ? L.FWHM : 0.6 * 0.5;
-      for (let k = 0; k < n; k++) {
-        const lc = 1310 + (k - (n - 1) / 2) * sp, lr = lc + L.delta;
-        c.strokeStyle = lamCol(k); c.globalAlpha = 0.5; c.lineWidth = 1.2; c.beginPath();
-        for (let i = 0; i <= 200; i++) {
-          const l = lo + (hi - lo) * i / 200; const v = 1 / (1 + Math.pow(2 * (l - lr) / fw, 2));
-          if (i === 0) c.moveTo(X(l), Y(v)); else c.lineTo(X(l), Y(v));
-        }
-        c.stroke(); c.globalAlpha = 1;
-        // laser line
-        const mod = 0.55 + 0.45 * Math.sin(t * 9 + k * 1.7) * L.eta;
-        const p = Math.pow(10, -(st.laserDrop + st.extraLoss * (isMux ? 0 : 1)) / 10) * (isMux ? mod : mod / (1 + Math.pow(2 * L.delta / fw, 2)));
-        c.save(); c.shadowColor = lamCol(k); c.shadowBlur = 12; c.strokeStyle = lamCol(k); c.lineWidth = 3;
-        c.beginPath(); c.moveTo(X(lc), Y(0)); c.lineTo(X(lc), Y(C.clamp(p, 0, 1))); c.stroke(); c.restore();
-        txt(c, 'λ' + k, X(lc), hh - 10, lamCol(k), '10px Consolas, monospace', 'center');
-      }
-      c.strokeStyle = 'rgba(255,255,255,0.15)'; c.beginPath(); c.moveTo(0, Y(0)); c.lineTo(w, Y(0)); c.stroke();
-      txt(c, isMux ? 'Ring resonances (thin) vs laser lines; each ring modulates only its λ' : 'Drop-ring passbands (thin) vs incoming λ; detuning shifts the filters', 8, 16, COL.optic);
-      txt(c, (lo).toFixed(1) + ' nm', 6, hh - 30, COL.muted); txt(c, hi.toFixed(1) + ' nm', w - 6, hh - 30, COL.muted, null, 'right');
-      txt(c, 'drift +' + (L.delta * 1000).toFixed(0) + ' pm  (ΔT ' + st.detuneK.toFixed(2) + ' K × 80 pm/K)' + (isMux ? '' : '  drop loss +' + L.demuxXL.toFixed(2) + ' dB'), w - 8, 32, L.delta > 0.05 ? COL.warn : COL.muted, null, 'right');
-      txt(c, 'XT_eff ' + L.xtEff.toFixed(1) + ' dB · ' + n + ' λ × ' + st.rate + 'G', w - 8, 46, COL.muted, null, 'right');
-    }
     function drawRing(c, w, hh, t) {
       const hw = w * 0.42;
       const lo = -0.45, hi = 0.45, X = d => 10 + (d - lo) / (hi - lo) * (hw - 20), Y = v => 30 + (1 - v) * (hh - 70);
@@ -994,7 +967,7 @@
       const lvl = 0.5 * Math.pow(10, -st.laserDrop / 10) + 0.2;
       for (let i = 0; i < w; i += 2) { const v = lvl + 0.01 * C.randn(); if (i) c.lineTo(i, y(v)); else c.moveTo(i, y(v)); }
       c.stroke(); c.restore();
-      txt(c, 'CW power per λ into engine: ' + p.toFixed(1) + ' dBm (' + Math.pow(10, p / 10).toFixed(2) + ' mW)', 8, 18, COL.optic);
+      txt(c, 'CW power per lane into engine (one λ): ' + p.toFixed(1) + ' dBm (' + Math.pow(10, p / 10).toFixed(2) + ' mW)', 8, 18, COL.optic);
       txt(c, 'RIN ≈ −150 dB/Hz (tiny ripple) · no data yet — the ring imprints it', 8, 34, COL.muted);
       txt(c, 'APC loop holds power; aging → slider "laser power drop"', 8, hh - 10, COL.muted);
     }
@@ -1174,7 +1147,6 @@
         case 'header': drawHeader(c, w, hh, t, s.id); break;
         case 'queue': drawQueueChart(c, w, hh, true); break;
         case 'sched': drawSched(c, w, hh, t); break;
-        case 'spectrum': drawSpectrum(c, w, hh, t, s.id === 'mux'); break;
         case 'ring': drawRing(c, w, hh, t); break;
         case 'cw': drawCW(c, w, hh, t); break;
         default: drawAnalog(c, w, hh, waveCfg(s.id), s);

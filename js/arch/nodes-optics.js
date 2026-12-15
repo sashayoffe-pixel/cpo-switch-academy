@@ -1,7 +1,7 @@
 /* CPO Switch Academy — Optics subtree of the architecture explorer (Agent B).
  * Nodes: optical-engine, eic (+ mrm-driver, driver-circuit, tia, eic-cdr, eic-3d-stack), pic (+ mrm, ring-physics,
- * mrm-junction, ring-lock-loop, heater, waveguide, wdm-mux, photodetector, pd-band-diagram, fiber-coupler),
- * external-laser (+ laser-diode, laser-qw), fiber-plant (+ fiber-connector, smf-fiber).
+ * mrm-junction, ring-lock-loop, heater, waveguide, photodetector, pd-band-diagram, fiber-coupler),
+ * external-laser (+ laser-diode, laser-qw, laser-variation), fiber-plant (+ fiber-connector, smf-fiber).
  * Self-contained: own <defs>, own flow/plot/slider helpers. Only depends on CPO core + api.loop/api.color/api.go
  * (with fallbacks). See CONTRACT.md. */
 (function () {
@@ -12,9 +12,10 @@
   const RM = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const MS = RM ? 0.3 : 1; // motion scale
 
-  // per-wavelength colours (λ1 shortest … λ8 longest); O-band 200 GHz-ish grid around 1310 nm [typical]
-  const WL = ['#ff3d6e', '#ff7a2a', '#ffb21f', '#e9f23f', '#6dff5c', '#2ef0c8', '#3fb4ff', '#b07cff'];
-  const WLNM = WL.map((_, i) => (1306.0 + i * 1.14).toFixed(1));
+  // single-wavelength system: every laser and lane runs at the same nominal O-band wavelength (~1310 nm),
+  // so light is drawn in one colour everywhere. (Lasers still differ slightly from unit to unit — see laser-variation.)
+  const LAS = '#ffb24a';
+  const WL = [LAS, LAS, LAS, LAS, LAS, LAS, LAS, LAS];
 
   const FALL = {
     optic: '#ff6b3d', data: '#22d3ee', power: '#facc15', ctrl: '#a78bfa', therm: '#ff5a36', sense: '#f472b6',
@@ -354,7 +355,7 @@
   CPO.addGlossary({
     OE: { full: 'Optical Engine', def: 'Co-packaged silicon-photonics transceiver (EIC + PIC + fiber interface) placed next to the switch ASIC.', cat: 'optics' },
     EIC: { full: 'Electronic Integrated Circuit', def: 'CMOS die with modulator drivers, TIAs, control DACs/ADCs; 3D-stacked on the PIC.', cat: 'optics' },
-    PIC: { full: 'Photonic Integrated Circuit', def: 'Silicon-on-insulator die carrying waveguides, ring modulators, WDM filters, photodetectors and couplers.', cat: 'optics' },
+    PIC: { full: 'Photonic Integrated Circuit', def: 'Silicon-on-insulator die carrying waveguides, splitters, ring modulators, photodetectors and couplers.', cat: 'optics' },
     MRM: { full: 'Micro-Ring Modulator', def: 'Resonant silicon ring with a PN junction; voltage shifts the resonance to modulate one wavelength.', cat: 'optics' },
     TIA: { full: 'Trans-Impedance Amplifier', def: 'Converts photodiode current to voltage with low noise; set by feedback resistor Rf.', cat: 'optics' },
     CDR: { full: 'Clock and Data Recovery', def: 'Extracts the sampling clock from the data stream and retimes it.', cat: 'data' },
@@ -362,7 +363,6 @@
     SoIC: { full: 'System on Integrated Chips (TSMC)', def: 'TSMC 3D stacking with bumpless Cu-Cu hybrid bonding (µm-scale pitch).', cat: 'optics' },
     ELS: { full: 'External Laser Source', def: 'Front-panel laser module supplying CW light by fiber to co-packaged optical engines.', cat: 'optics' },
     DFB: { full: 'Distributed FeedBack laser', def: 'Semiconductor laser with a Bragg grating along the cavity giving single-longitudinal-mode output.', cat: 'optics' },
-    WDM: { full: 'Wavelength-Division Multiplexing', def: 'Several wavelengths, each carrying a lane, share one fiber/waveguide.', cat: 'optics' },
     FSR: { full: 'Free Spectral Range', def: 'Wavelength spacing between adjacent resonances of a ring/cavity: λ²/(n_g·L).', cat: 'optics' },
     PD: { full: 'PhotoDetector', def: 'Converts light to current (Ge-on-Si PIN in silicon photonics).', cat: 'optics' },
     FAU: { full: 'Fiber Array Unit', def: 'Precision block (V-grooves) holding a row of fibers aligned to on-chip couplers.', cat: 'optics' },
@@ -409,15 +409,16 @@
     id: 'optical-engine', parent: 'switch-package', domain: 'optics', level: 3,
     title: 'Optical Engine (OE)',
     subtitle: '1.6T-class silicon-photonics engine — EIC 3D-stacked on PIC',
-    summary: 'The optical engine is a transceiver without a module: a silicon photonic chip (PIC) carrying micro-ring modulators, WDM filters and germanium photodetectors, with a CMOS electronic chip (EIC) stacked on top. It sits on the switch package millimetres from the ASIC, receives CW laser light by fiber from the front-panel external lasers, imprints the ASIC\'s 200G PAM4 lanes onto several wavelengths, and converts incoming light back into electrical lanes.',
-    what: '<p>Each engine handles <b>~1.6 Tb/s</b> ' + B('nv') + ' — e.g. 8 lanes × 200G PAM4 ' + B('typ') + '. The transmit side is a <b>bus waveguide</b> fed with CW light from the ' + tip('ELS') + '. Along it sit ' + tip('MRM') + 's, each resonant at one wavelength: a ring only "sees" its own colour, so each ring modulates one lane while the others pass — the modulators double as the WDM multiplexer. The modulated comb leaves via a coupler into the ' + tip('FAU') + '.</p>' +
-      '<p>The receive side mirrors this: <b>drop rings</b> each pick one wavelength into a Ge photodetector; the photocurrent (tens of µA) is amplified by a ' + tip('TIA') + ' in the EIC and returned to the ASIC SerDes.</p>' +
+    summary: 'The optical engine is a transceiver without a module: a silicon photonic chip (PIC) carrying micro-ring modulators and germanium photodetectors, with a CMOS electronic chip (EIC) stacked on top. It sits on the switch package millimetres from the ASIC, receives CW laser light by fiber from the front-panel external lasers, imprints the ASIC\'s 200G PAM4 lanes onto that light — one lane per fiber, all at the same wavelength — and converts incoming light back into electrical lanes.',
+    what: '<p>Each engine handles <b>~1.6 Tb/s</b> ' + B('nv') + ' — e.g. 8 lanes × 200G PAM4 ' + B('typ') + '. The system uses a <b>single wavelength</b>: CW light from the ' + tip('ELS') + ' (one nominal O-band line, ~1310 nm) enters the PIC and an on-chip <b>power splitter</b> divides it into 8 lane waveguides. Each lane waveguide passes one ' + tip('MRM') + ' that imprints that lane\'s PAM4 data, and leaves through its <b>own TX fiber</b> via the ' + tip('FAU') + ' — parallel single-mode, no multiplexing.</p>' +
+      '<p>The receive side is simpler still: each <b>RX fiber</b> carries one lane straight to its own coupler and Ge photodetector — no wavelength filters to tune. The photocurrent (tens of µA) is amplified by a ' + tip('TIA') + ' in the EIC and returned to the ASIC SerDes.</p>' +
       '<p>The EIC is <b>3D-stacked on the PIC</b> with TSMC ' + tip('COUPE') + ' / ' + tip('SoIC') + ' ' + B('nv') + '. Hybrid-bond parasitics are a few fF instead of ~100+ fF for wire-bonds ' + B('typ') + ', enabling sub-pJ/bit drivers. Each ring also needs a <b>heater + monitor PD + lock loop</b>, because 1 K moves a ring ~0.08 nm — comparable to its linewidth.</p>' +
-      '<p>The exact NVIDIA lane→wavelength→fiber mapping is not public; the drawing shows an 8-λ ring-WDM arrangement typical of MRM engines ' + B('typ') + '.</p>' +
+      '<p><b>Laser-to-laser variation:</b> all lasers are specified at the same wavelength, but no two are identical — each unit sits a little off nominal (fab spread, TEC set-point, aging) and delivers slightly different power. Every ring locks to <i>whatever</i> wavelength its own laser actually has, so the heater range and the power budget must cover the laser spread, not just the nominal value (see ' + tip('ELS') + ' → laser variation).</p>' +
+      '<p>The exact NVIDIA lane-to-fiber mapping is not public; the drawing shows 8 parallel lanes, one per fiber ' + B('typ') + '.</p>' +
       '<div class="callout">Why co-package? It removes ~15–25 cm of lossy PCB trace and the retimer/DSP needed to drive it. NVIDIA quotes <b>3.5× better power efficiency</b> and <b>63× better signal integrity</b> vs pluggables ' + B('nv') + '.</div>',
     needs: [
-      'Stable, low-noise CW laser light at the right wavelengths and TE polarization from the ELS via PM fiber',
-      'Ring resonances locked to the laser comb within a few pm despite ASIC heat',
+      'Stable, low-noise CW laser light at the nominal wavelength and TE polarization from the ELS via PM fiber',
+      'Each ring resonance locked within a few pm of its own laser\'s actual wavelength, despite ASIC heat and laser-to-laser spread',
       'Very low EIC↔PIC parasitics (hybrid bonds, few fF) to keep driver energy < 1 pJ/bit',
       'Low-loss fiber attach (1–3 dB per coupler), stable over temperature cycling and life',
       'Clean supplies and a good thermal path to the cold plate',
@@ -425,8 +426,8 @@
     ],
     interfaces: [
       { with: 'switch-asic SerDes', type: 'electrical', detail: '8 × 200G PAM4 (~106–113 GBd) per direction over package-substrate traces' },
-      { with: 'external-laser (ELS)', type: 'optical', detail: 'CW multi-wavelength O-band light via polarization-maintaining fiber' },
-      { with: 'fiber-plant', type: 'optical', detail: 'TX/RX single-mode fibers via FAU → detachable connector → front panel' },
+      { with: 'external-laser (ELS)', type: 'optical', detail: 'CW single-wavelength O-band light via polarization-maintaining fiber, split on-chip to 8 lanes' },
+      { with: 'fiber-plant', type: 'optical', detail: '8 TX + 8 RX single-mode fibers (one lane each) via FAU → detachable connector → front panel' },
       { with: 'control-plane / CMIS', type: 'mgmt', detail: 'Lock status, monitor PDs, temperatures, alarms' },
       { with: 'power-delivery', type: 'power', detail: 'EIC rails (~0.75–1.8 V) and heater supply [typical]' },
       { with: 'thermal-system', type: 'thermal', detail: 'Shares the liquid-cooled cold plate with the ASIC' }
@@ -440,10 +441,11 @@
       { name: 'Fiber-to-chip loss', value: '1–3 dB / coupler', tag: 'typ' },
       { name: 'Engines per 115T switch', value: '≈72', tag: 'est', note: '115.2 Tb/s ÷ 1.6 Tb/s' }
     ],
-    physics: '<div class="eq">Lane optical budget (one λ):\n P_rx = P_laser − IL(ELS→chip) − IL(bus) − IL(MRM) − IL(coupler) − IL(link) − IL(demux) − IL(coupler)\n OMA = 2·P_avg·(ER−1)/(ER+1)   (ER linear)\nEnergy/bit ≈ (P_laser,elec + P_drivers + P_TIA + P_heaters + P_ctrl) / bit-rate</div>' +
-      '<p>The ring is tiny (R ≈ 5 µm) with low capacitance, and driver energy scales as C·V². The price is <b>resonance sensitivity</b>: temperature, nm-scale fab variation and carrier density all move the resonance, so the engine depends on its wavelength-locking control.</p>',
+    physics: '<div class="eq">Lane optical budget (one lane, one fiber):\n P_rx = P_laser − IL(ELS→chip) − 10·log10(N_split) − IL(MRM) − IL(coupler) − IL(link) − IL(coupler)\n worst case uses the weakest laser:  P_laser,min = P_laser,nom − ΔP_laser-to-laser − ΔP_aging\n OMA = 2·P_avg·(ER−1)/(ER+1)   (ER linear)\nEnergy/bit ≈ (P_laser,elec + P_drivers + P_TIA + P_heaters + P_ctrl) / bit-rate</div>' +
+      '<p>The ring is tiny (R ≈ 5 µm) with low capacitance, and driver energy scales as C·V². The price is <b>resonance sensitivity</b>: temperature, nm-scale fab variation and carrier density all move the resonance, so the engine depends on its wavelength-locking control. The ring tracks its laser, so the lock range must also absorb the laser-to-laser wavelength spread.</p>',
     failures: [
-      'Ring loses lock (thermal transient, laser hop) → lane BER burst → re-acquire; FEC rides short events',
+      'Ring loses lock (thermal transient, laser hop, laser replaced by a unit at a slightly different wavelength) → lane BER burst → re-acquire; FEC rides short events',
+      'Weakest laser in the population + splitter imbalance → lowest-power lane sets the margin',
       'Fiber-attach creep / adhesive aging → +0.5–1 dB loss → reduced OMA margin',
       'EIC driver/TIA damage (ESD, EOS) → dead lane → lane remap or board replacement',
       'ASIC load steps → many rings drift together → lock loops need bandwidth and range',
@@ -457,66 +459,71 @@
     ],
     scene(g, api) {
       const c = mk(g, api);
-      title(g, 'Optical engine — top view (schematic)', 'TX: CW comb → ring modulators → fiber.   RX: fiber → drop-ring demux → Ge PDs → TIAs.   EIC drawn ghosted (stacked on top of the PIC).');
+      title(g, 'Optical engine — top view (schematic)', 'TX: CW (one λ) → 1:8 splitter → 8 ring modulators → 8 TX fibers.   RX: 8 fibers → 8 Ge PDs → TIAs.   EIC drawn ghosted (stacked on top).');
       R(g, 160, 92, 690, 362, { fill: '#0c121b', stroke: '#3b4b60', sw: 1.5, rx: 6, dom: 'optics' });
       R(g, 160, 92, 690, 362, { fill: c.url('grid'), rx: 6, op: 0.7 });
-      T(g, 170, 110, 'PIC (SOI silicon photonics)', { size: 11, fill: cv('optic'), weight: 600, dom: 'optics' });
+      T(g, 170, 106, 'PIC (SOI silicon photonics)', { size: 11, fill: cv('optic'), weight: 600, dom: 'optics' });
       R(g, 16, 92, 120, 362, { fill: '#10151d', stroke: '#2a3646', rx: 6, dom: 'data' });
       T(g, 76, 116, 'ASIC SerDes', { anchor: 'middle', size: 12, weight: 600, fill: cv('data') });
       T(g, 76, 132, '200G PAM4 lanes', { anchor: 'middle', size: 10, fill: cv('muted') });
       T(g, 76, 255, 'TX lanes ►', { anchor: 'middle', size: 10, fill: cv('data') });
       T(g, 76, 433, '◄ RX lanes', { anchor: 'middle', size: 10, fill: cv('data') });
-      const rx = i => 330 + i * 44, rrx = i => 345 + i * 44;
+      const rx = i => 330 + i * 44, rrx = i => 345 + i * 44, ty = i => 150 + i * 12, ry = i => 322 + i * 7;
       wire(c, g, [[120, 262], [rx(7), 262]], { speed: 60 });
       for (let i = 0; i < 8; i++) wire(c, g, [[rx(i), 248], [rx(i), 262]], { anim: false, op: 0.6 });
       wire(c, g, [[rrx(7), 440], [120, 440]], { speed: 60 });
-      const lasIn = [[1000, 130], [850, 130], [250, 130], [222, 140], [214, 165], [222, 190], [250, 200], [850, 200], [1000, 200]];
-      beam(c, g, lasIn.slice(0, 8), { color: '#ffd9b0', w: 2.6, speed: 70 });
-      Pa(g, ptsD([[850, 200], [1000, 200]]), { stroke: cv('optic'), sw: 2.5, op: 0.6, dom: 'optics' });
+      // CW feed (one wavelength) → 1:8 splitter
+      const feed = [[1000, 116], [240, 116], [214, 126], [206, 150]];
+      beam(c, g, feed, { color: LAS, w: 2.6, speed: 70 });
+      R(g, 190, 140, 96, 104, { fill: '#1a1410', stroke: LAS, sw: 1.2, rx: 6, dom: 'optics' });
+      T(g, 238, 186, '1:8', { anchor: 'middle', size: 12, weight: 700, fill: LAS });
+      T(g, 238, 201, 'splitter', { anchor: 'middle', size: 10, fill: cv('muted') });
       const rings = [], lev = [0.18, 0.45, 0.72, 1];
       for (let i = 0; i < 8; i++) {
-        rings.push(ringG(c, g, rx(i), 182, 13, WL[i], { w: 4 }));
-        heaterZig(g, rx(i) - 12, 161, 24, { n: 6, a: 2 });
-        Ci(g, rx(i) + 16, 167, 3, { fill: cv('sense'), dom: 'sensing' });
-        T(g, rx(i), 151, 'λ' + (i + 1), { anchor: 'middle', size: 10, fill: WL[i], mono: true });
+        Pa(g, ptsD([[286, ty(i)], [846, ty(i)]]), { stroke: LAS, sw: 1.6, op: 0.5, dom: 'optics' });
+        rings.push(ringG(c, g, rx(i), ty(i) - 5.5, 4.5, LAS, { w: 2 }));
+        Ci(g, rx(i) + 9, ty(i) - 6, 1.8, { fill: cv('sense'), dom: 'sensing' });
         Pa(g, 'M' + (rx(i) - 7) + ',248L' + (rx(i) + 7) + ',248L' + rx(i) + ',236Z', { fill: '#0d1a22', stroke: cv('data'), sw: 1.2, dom: 'data' });
-        Ln(g, rx(i), 236, rx(i), 196, { stroke: cv('data'), sw: 1, op: 0.45, dom: 'data' });
       }
       for (let k = 0; k < 8; k++) {
-        const prev = [];
-        flow(c, g, lasIn, {
-          n: 7, r: 2.6, color: WL[k], speed: 115, phase: k / 8, dom: 'optics',
+        const prev = [], path = feed.concat([[238, 192], [286, ty(k)], [846, ty(k)], [1000, ty(k)]]);
+        flow(c, g, path, {
+          n: 6, r: 2.4, color: LAS, speed: 115, phase: k / 8, dom: 'optics',
           fn(dot, i, q, f) {
             if (prev[i] != null && f < prev[i]) dot._s = pam4();
             prev[i] = f;
-            const after = q[1] > 195 && q[0] > rx(k) + 4;
+            const after = q[1] > 140 && q[0] > rx(k) + 4;
             dot.setAttribute('opacity', after ? lev[dot._s == null ? 3 : dot._s] : 0.95);
           }
         });
       }
-      beam(c, g, [[1000, 345], [300, 345]], { color: '#ffd9b0', w: 2.4, speed: 70 });
+      Pa(g, ptsD([[900, 192], [1000, 192]]), { stroke: cv('optic'), sw: 5, op: 0.35, dom: 'optics' });
+      // RX: one fiber per lane straight into its own Ge PD — no filters
       for (let k = 0; k < 8; k++) {
-        ringG(c, g, rrx(k), 362, 11, WL[k], { w: 3.5 }).set(0.7);
-        R(g, rrx(k) - 8, 388, 16, 12, { fill: '#3a3f2a', stroke: '#c6d86a', sw: 1, rx: 2, dom: 'optics' });
+        const pts = [[1000, 346], [900, 346], [846, ry(k)], [rrx(k), ry(k)], [rrx(k), 390]];
+        Pa(g, ptsD(pts.slice(2)), { stroke: LAS, sw: 1.4, op: 0.45, dom: 'optics' });
+        R(g, rrx(k) - 8, 390, 16, 12, { fill: '#3a3f2a', stroke: '#c6d86a', sw: 1, rx: 2, dom: 'optics' });
         Pa(g, 'M' + (rrx(k) - 6) + ',428L' + (rrx(k) + 6) + ',428L' + rrx(k) + ',416Z', { fill: '#0d1a22', stroke: cv('data'), sw: 1.1, dom: 'data' });
-        Ln(g, rrx(k), 400, rrx(k), 416, { stroke: cv('data'), sw: 1, op: 0.6, dom: 'data' });
+        Ln(g, rrx(k), 402, rrx(k), 416, { stroke: cv('data'), sw: 1, op: 0.6, dom: 'data' });
         Ln(g, rrx(k), 428, rrx(k), 440, { stroke: cv('data'), sw: 1, op: 0.6, dom: 'data' });
-        flow(c, g, [[1000, 345], [rrx(k), 345], [rrx(k), 373], [rrx(k), 390]], { n: 4, r: 2.6, color: WL[k], speed: 110, phase: k / 8, dom: 'optics' });
+        flow(c, g, pts, { n: 4, r: 2.4, color: LAS, speed: 110, phase: k / 8, dom: 'optics' });
       }
-      T(g, 712, 397, 'Ge PDs', { size: 10.5, fill: '#c6d86a' });
+      Pa(g, ptsD([[900, 346], [1000, 346]]), { stroke: LAS, sw: 5, op: 0.3, dom: 'optics' });
+      T(g, 712, 399, 'Ge PDs', { size: 10.5, fill: '#c6d86a' });
       T(g, 712, 427, 'TIAs', { size: 10.5, fill: cv('data') });
-      T(g, 676, 246, '◄ PAM4 drivers', { size: 10.5, fill: cv('data') });
-      T(g, 676, 166, 'heaters / mon-PDs', { size: 10.5, fill: cv('therm') });
-      T(g, 676, 222, 'modulated comb ►', { size: 10.5, fill: cv('optic') });
+      T(g, 676, 252, '◄ PAM4 drivers (in EIC)', { size: 10.5, fill: cv('data') });
+      T(g, 560, 134, 'ring + heater + mon-PD per lane', { size: 10.5, fill: cv('therm') });
+      T(g, 676, 312, 'one lane per fiber', { size: 10.5, fill: cv('optic') });
       R(g, 300, 142, 420, 304, { fill: 'rgba(34,211,238,0.05)', stroke: cv('data'), sw: 1.2, dash: '6 5', rx: 8, dom: 'data' });
       T(g, 510, 290, 'EIC (CMOS) on top: drivers · TIAs · heater DACs · lock controller', { anchor: 'middle', size: 11, fill: cv('data'), op: 0.9 });
       T(g, 510, 306, 'hybrid-bonded (SoIC) — a few fF per connection', { anchor: 'middle', size: 10, fill: cv('muted') });
       R(g, 846, 104, 54, 270, { fill: '#1a2230', stroke: '#6b7f99', sw: 1.4, rx: 4, dom: 'mechanical' });
       T(g, 873, 392, 'FAU', { anchor: 'middle', size: 11, weight: 600, fill: cv('mech') });
-      [130, 200, 345].forEach(y => Ci(g, 873, y, 5, { fill: '#0b0f14', stroke: '#9fb4cc', sw: 1.2 }));
-      T(g, 906, 122, 'CW in (PMF)', { size: 10, fill: '#ffd9b0' });
-      T(g, 906, 192, 'TX out (SMF)', { size: 10, fill: cv('optic') });
-      T(g, 906, 337, 'RX in (SMF)', { size: 10, fill: cv('optic') });
+      Ci(g, 873, 116, 5, { fill: '#0b0f14', stroke: '#9fb4cc', sw: 1.2 });
+      for (let i = 0; i < 8; i++) { Ci(g, 873, 150 + i * 12, 3, { fill: '#0b0f14', stroke: '#9fb4cc', sw: 1 }); Ci(g, 873, 322 + i * 7, 2.6, { fill: '#0b0f14', stroke: '#9fb4cc', sw: 1 }); }
+      T(g, 906, 110, 'CW in (PMF, one λ)', { size: 10, fill: '#ffd9b0' });
+      T(g, 906, 184, 'TX: 8 SMF', { size: 10, fill: cv('optic') });
+      T(g, 906, 338, 'RX: 8 SMF', { size: 10, fill: cv('optic') });
       let acc = 0;
       c.loop(dt => { acc += dt; if (acc > 0.11 / MS) { acc = 0; for (let i = 0; i < 8; i++) rings[i].set(1 - lev[pam4()] * 0.8); } });
       const yb = 470;
@@ -542,14 +549,13 @@
       wire(c, g, [[130, yb + 95], [200, yb + 95]], { speed: 30 });
     },
     hotspots: [
-      { target: 'mrm', x: 305, y: 145, w: 350, h: 50, label: 'Micro-ring modulators' },
-      { target: 'wdm-mux', x: 320, y: 328, w: 360, h: 50, label: 'Ring WDM demux' },
-      { target: 'photodetector', x: 330, y: 384, w: 340, h: 22, label: 'Ge photodetectors' },
+      { target: 'mrm', x: 305, y: 140, w: 350, h: 100, label: 'Micro-ring modulators (one per lane)' },
+      { target: 'photodetector', x: 330, y: 386, w: 340, h: 20, label: 'Ge photodetectors' },
       { target: 'fiber-coupler', x: 844, y: 100, w: 60, h: 280, label: 'Fiber coupler / FAU' },
-      { target: 'waveguide', x: 200, y: 115, w: 95, h: 100, label: 'Si waveguide' },
+      { target: 'waveguide', x: 188, y: 138, w: 100, h: 108, label: 'Splitter / Si waveguides' },
       { target: 'eic', x: 255, y: 492, w: 390, h: 32, label: 'EIC (drivers, TIAs, control)' },
       { target: 'pic', x: 175, y: 524, w: 610, h: 34, label: 'PIC' },
-      { target: 'external-laser', x: 905, y: 108, w: 95, h: 30, label: 'From external laser' },
+      { target: 'external-laser', x: 905, y: 98, w: 95, h: 26, label: 'From external laser' },
       { target: 'fiber-plant', x: 905, y: 180, w: 95, h: 175, label: 'Fiber plant' }
     ]
   });
@@ -1142,16 +1148,16 @@
   add({
     id: 'pic', parent: 'optical-engine', domain: 'optics', level: 4,
     title: 'Photonic IC (PIC)',
-    subtitle: 'SOI silicon photonics: waveguides, rings, WDM, Ge PDs, couplers, heaters',
-    summary: 'The PIC is a silicon-on-insulator chip in which light is guided in 220 nm-thick silicon wires surrounded by glass. It carries every optical function of the engine: couplers to get light on and off the chip, waveguides to route it, micro-ring modulators and filters, germanium photodetectors, and small heaters that tune each ring onto its wavelength.',
+    subtitle: 'SOI silicon photonics: couplers, splitters, waveguides, rings, Ge PDs, heaters',
+    summary: 'The PIC is a silicon-on-insulator chip in which light is guided in 220 nm-thick silicon wires surrounded by glass. It carries every optical function of the engine: couplers to get light on and off the chip, a splitter that shares one laser\'s light between lanes, waveguides to route it, micro-ring modulators, germanium photodetectors, and small heaters that tune each ring onto the laser wavelength.',
     what: '<p><b>Platform:</b> 220 nm Si device layer on ~2 µm buried oxide (' + tip('BOX') + '), oxide top cladding, partial-etch (rib) and full-etch (strip) waveguides, several implant levels (P, P+, P++, N, N+, N++) for modulators, epitaxial Ge for detectors, a resistive heater layer (TiN or doped Si), and a Cu/Al BEOL — manufactured on 300 mm CMOS-style lines ' + B('typ') + '.</p>' +
-      '<p><b>Signal flow:</b> CW comb enters (edge coupler) → bus waveguide → MRM row (modulate + multiplex) → output coupler. RX: input coupler → drop-ring demux → Ge PD. Taps and monitor PDs sit at key points for the control loops.</p>' +
-      '<p><b>Design reality:</b> ±10 nm Si thickness / width variation shifts ring resonances by several nm across a wafer (dλ/dw ≈ 1 nm per nm of width for narrow waveguides) ' + B('typ') + ' — far more than the channel spacing — so every ring must be heated into place and the design must budget tuning power for worst-case process + temperature.</p><p>Silicon is TE-polarization-centric, and the O-band (~1310 nm) is used because fiber dispersion is near zero there and Si/Ge absorb well/poorly in the right places ' + B('typ') + '.</p>',
+      '<p><b>Signal flow:</b> single-wavelength CW light enters (edge coupler) → 1:N splitter → one waveguide per lane → that lane\'s MRM → output coupler → its own TX fiber. RX: each fiber → input coupler → Ge PD directly (no wavelength filter). Taps and monitor PDs sit at key points for the control loops.</p>' +
+      '<p><b>Design reality:</b> ±10 nm Si thickness / width variation shifts ring resonances by several nm across a wafer (dλ/dw ≈ 1 nm per nm of width for narrow waveguides) ' + B('typ') + ' — far more than a ring linewidth (~0.1 nm) — so every ring must be heated onto its laser and the design must budget tuning power for worst-case process + temperature + <b>laser-to-laser wavelength spread</b>.</p><p>Silicon is TE-polarization-centric, and the O-band (~1310 nm) is used because fiber dispersion is near zero there and Si/Ge absorb well/poorly in the right places ' + B('typ') + '.</p>',
     needs: ['Low-loss waveguides (strip 1–3 dB/cm, rib < 1 dB/cm)', 'Tight CD/thickness control (resonance placement)', 'High-quality Ge epitaxy (low dark current, high responsivity)', 'Efficient, isolated heaters', 'Low-loss, alignment-tolerant fiber couplers'],
     interfaces: [{ with: 'eic', type: 'electrical', detail: 'Hybrid-bond pads to junctions, PDs, heaters' }, { with: 'fiber-plant / external-laser', type: 'optical', detail: 'Edge or grating couplers to FAU' }, { with: 'thermal-system', type: 'thermal', detail: 'Heat from EIC and heaters flows through PIC to cold plate' }],
     kpis: [
       { name: 'Si thickness', value: '220 nm', tag: 'typ' }, { name: 'BOX', value: '~2 µm', tag: 'typ' },
-      { name: 'Strip WG loss', value: '1–3 dB/cm', tag: 'typ' }, { name: 'Ring radius', value: '5–10 µm', tag: 'typ' },
+      { name: 'Strip WG loss', value: '1–3 dB/cm', tag: 'typ' }, { name: 'Ring radius', value: '5–10 µm', tag: 'typ' }, { name: '1:8 splitter excess loss / imbalance', value: '~0.5–1 dB / ±0.3–0.5 dB', tag: 'typ' },
       { name: 'Ge PD responsivity', value: '0.8–1.0 A/W', tag: 'typ' }, { name: 'Coupler loss', value: '1–3 dB', tag: 'typ' }
     ],
     physics: '<div class="eq">Index contrast: n_Si ≈ 3.50, n_SiO2 ≈ 1.45 @1310 nm  → Δn ≈ 2 → tight bends (µm radius)\nThermo-optic: dn_Si/dT ≈ 1.8e-4 /K  → Δλ/ΔT ≈ (λ/n_g)·Γ·dn/dT ≈ 0.07–0.1 nm/K\nPlasma dispersion (Soref–Bennett, 1550 nm): Δn = −8.8e-22·ΔN_e − 8.5e-18·ΔN_h^0.8   (cm⁻³)</div>',
@@ -1173,24 +1179,24 @@
       Ln(g, 110, 240, 110, 432, { stroke: O, dash: '2 3', op: 0.5 }); Ln(g, 250, 240, 250, 432, { stroke: '#c6d86a', dash: '2 3', op: 0.5 });
       // device flow
       const X0 = 520;
-      chip(c, g, X0, 90, 110, 46, 'Edge coupler', { color: O, sub: 'CW comb in', dom: 'optics' });
-      chip(c, g, X0 + 170, 90, 110, 46, 'Waveguide', { color: O, sub: 'strip / rib', dom: 'optics' });
-      chip(c, g, X0 + 340, 90, 120, 46, 'MRM row', { color: O, sub: 'mod + mux', dom: 'optics', glow: true });
+      chip(c, g, X0, 90, 110, 46, 'Edge coupler', { color: O, sub: 'CW in (one λ)', dom: 'optics' });
+      chip(c, g, X0 + 170, 90, 110, 46, '1:8 splitter', { color: O, sub: 'waveguides', dom: 'optics' });
+      chip(c, g, X0 + 340, 90, 120, 46, 'MRM per lane', { color: O, sub: 'modulate', dom: 'optics', glow: true });
       chip(c, g, X0 + 340, 190, 120, 46, 'Heaters', { color: cv('therm'), sub: 'tune each ring', dom: 'thermal' });
       chip(c, g, X0 + 170, 190, 110, 46, 'Ring lock', { color: cv('ctrl'), sub: 'mon-PD feedback', dom: 'control' });
-      chip(c, g, X0 + 340, 290, 120, 46, 'Output coupler', { color: O, sub: '→ TX fiber', dom: 'optics' });
-      chip(c, g, X0, 400, 110, 46, 'Input coupler', { color: O, sub: '← RX fiber', dom: 'optics' });
-      chip(c, g, X0 + 170, 400, 110, 46, 'WDM demux', { color: O, sub: 'drop rings', dom: 'optics', glow: true });
-      chip(c, g, X0 + 340, 400, 120, 46, 'Ge PD array', { color: '#c6d86a', sub: '→ TIAs', dom: 'optics' });
+      chip(c, g, X0 + 340, 290, 120, 46, 'Output couplers', { color: O, sub: '→ 8 TX fibers', dom: 'optics' });
+      chip(c, g, X0, 400, 110, 46, 'Input couplers', { color: O, sub: '← 8 RX fibers', dom: 'optics' });
+      chip(c, g, X0 + 170, 400, 110, 46, 'Waveguides', { color: O, sub: 'one per lane', dom: 'optics' });
+      chip(c, g, X0 + 340, 400, 120, 46, 'Ge PD array', { color: '#c6d86a', sub: '→ TIAs', dom: 'optics', glow: true });
       beam(c, g, [[X0 + 110, 113], [X0 + 170, 113]], { color: '#ffd9b0' }); beam(c, g, [[X0 + 280, 113], [X0 + 340, 113]], { color: '#ffd9b0' });
       beam(c, g, [[X0 + 400, 136], [X0 + 400, 150], [X0 + 470, 150], [X0 + 470, 313], [X0 + 460, 313]], { color: O });
       Ln(g, X0 + 400, 190, X0 + 400, 136, { stroke: cv('therm'), sw: 1.5, end: c.arrow(cv('therm')), dom: 'thermal' });
       Ln(g, X0 + 280, 213, X0 + 340, 213, { stroke: cv('ctrl'), sw: 1.5, end: c.arrow(cv('ctrl')), dom: 'control' });
       Ln(g, X0 + 380, 136, X0 + 260, 190, { stroke: cv('sense'), sw: 1.2, dash: '3 3', end: c.arrow(cv('sense')), dom: 'sensing' });
-      beam(c, g, [[X0 + 110, 423], [X0 + 170, 423]], { color: '#ffd9b0' }); beam(c, g, [[X0 + 280, 423], [X0 + 340, 423]], { color: O });
+      beam(c, g, [[X0 + 110, 423], [X0 + 170, 423]], { color: LAS }); beam(c, g, [[X0 + 280, 423], [X0 + 340, 423]], { color: LAS });
       for (let k = 0; k < 8; k++) flow(c, g, [[X0 + 110, 423], [X0 + 170, 423], [X0 + 225, 423], [X0 + 340, 423 - 14 + k * 4]], { n: 3, color: WL[k], r: 2.4, speed: 70, phase: k / 8 });
       for (let k = 0; k < 8; k++) flow(c, g, [[X0 + 110, 113], [X0 + 340, 113], [X0 + 400, 113], [X0 + 400, 150], [X0 + 470, 150], [X0 + 470, 313], [X0 + 460, 313]], { n: 5, color: WL[k], r: 2.4, speed: 90, phase: k / 8 });
-      eqbox(g, 520, 490, 440, ['n_Si 3.50 · n_SiO2 1.45 · dn/dT(Si) 1.8e-4 /K', 'resonance drift ≈ 0.07–0.1 nm/K  ⇒  every ring is actively locked'], { size: 11.5 });
+      eqbox(g, 520, 490, 440, ['n_Si 3.50 · n_SiO2 1.45 · dn/dT(Si) 1.8e-4 /K', 'resonance drift ≈ 0.07–0.1 nm/K  ⇒  every ring is actively locked to its laser'], { size: 11.5 });
     },
     hotspots: [
       { target: 'fiber-coupler', x: 515, y: 85, w: 120, h: 56, label: 'Edge coupler' },
@@ -1198,7 +1204,7 @@
       { target: 'mrm', x: 855, y: 85, w: 130, h: 56, label: 'Micro-ring modulator' },
       { target: 'heater', x: 855, y: 185, w: 130, h: 56, label: 'Heater' },
       { target: 'ring-lock-loop', x: 685, y: 185, w: 120, h: 56, label: 'Lock loop' },
-      { target: 'wdm-mux', x: 685, y: 395, w: 120, h: 56, label: 'WDM demux' },
+      { target: 'waveguide', x: 685, y: 395, w: 120, h: 56, label: 'RX waveguides' },
       { target: 'photodetector', x: 855, y: 395, w: 130, h: 56, label: 'Photodetector' },
       { target: 'mrm-junction', x: 40, y: 212, w: 140, h: 30, label: 'PN junction' }
     ]
@@ -1208,11 +1214,11 @@
   add({
     id: 'mrm', parent: 'pic', domain: 'optics', level: 5,
     title: 'Micro-ring modulator (MRM)',
-    subtitle: 'Resonant PN-junction ring: modulator, WDM filter and wavelength selector in one',
+    subtitle: 'Resonant PN-junction ring that imprints one lane on the laser light',
     summary: 'A micro-ring is a ~5–10 µm-radius loop of silicon waveguide placed a couple of hundred nanometres from a straight bus. Light whose wavelength fits an integer number of times around the loop builds up inside it and is absorbed/cancelled, carving a sharp dip in the bus transmission. A PN junction in the ring changes its refractive index with voltage, sliding the dip back and forth across the laser line — that is modulation.',
     what: '<p><b>Structure:</b> rib waveguide ring (w ≈ 400–500 nm, slab ~90 nm) with a lateral or interleaved PN junction around most of its circumference; P++/N++ contacts on inner/outer slab; a heater (TiN or doped Si) over or inside the ring; an optional drop port / tap with a monitor PD for locking ' + B('typ') + '. Gap to bus ~150–250 nm sets coupling.</p>' +
       '<p><b>Operation:</b> in <b>depletion mode</b> the junction is reverse biased; more reverse voltage widens the depletion region, removes free carriers from the optical mode, raises n_eff (plasma dispersion) and <b>red-shifts</b> the resonance by ~20–50 pm/V. With the laser parked on the slope of the notch, the through-port power follows the voltage. Depletion is fast (RC- and photon-lifetime-limited, ~50+ GHz) because no minority carriers must recombine.</p>' +
-      '<p><b>WDM for free:</b> each ring only interacts with wavelengths near its own resonance, so N rings with staggered resonances on one bus modulate N wavelengths independently — the modulator array is also the multiplexer ' + B('typ') + '.</p><p><b>Bandwidth limits:</b> photon lifetime τ = Q·λ/(2πc) (Q = 10k → 7 ps → ~23 GHz cavity BW!) and junction RC. 200G PAM4 therefore pushes toward lower loaded Q (3–6k), peaking from the cavity dynamics, and driver FFE.</p>',
+      '<p><b>One ring per lane, one wavelength for all:</b> in this system every lane waveguide carries the same nominal laser wavelength, so all rings are designed to the same target and each is heater-tuned onto <i>its own</i> laser\'s actual line. Because lasers vary slightly unit to unit, two neighbouring rings fed by different lasers may sit at slightly different heater settings ' + B('typ') + '.</p><p><b>Bandwidth limits:</b> photon lifetime τ = Q·λ/(2πc) (Q = 10k → 7 ps → ~23 GHz cavity BW!) and junction RC. 200G PAM4 therefore pushes toward lower loaded Q (3–6k), peaking from the cavity dynamics, and driver FFE.</p>',
     needs: ['Resonance aligned to laser within a few pm (heater + lock loop)', 'Loaded Q balanced between modulation efficiency and photon-lifetime bandwidth', 'Low-loss doping profile (free carriers absorb light)', 'Laser power below self-heating / two-photon-absorption bistability limits (~mW inside ring)'],
     interfaces: [{ with: 'mrm-driver', type: 'electrical', detail: 'PAM4 reverse-bias drive (1–2 Vpp)' }, { with: 'heater / ring-lock-loop', type: 'thermal', detail: 'Heater power sets resonance; monitor PD feeds controller' }, { with: 'waveguide (bus)', type: 'optical', detail: 'Evanescent coupling across ~200 nm gap' }],
     kpis: [
@@ -1222,7 +1228,7 @@
       { name: 'Dynamic ER', value: '4–6 dB', tag: 'typ' }
     ],
     physics: '<div class="eq">Resonance: m·λ_res = n_eff·L,  L = 2πR        FSR = λ²/(n_g·L)\nThrough port (all-pass): T = (a² − 2ar·cosφ + r²)/(1 − 2ar·cosφ + a²r²),  φ = 2π·n_eff·L/λ\nQ_loaded ≈ π·n_g·L·√(ra)/(λ·(1−ra))      Finesse F = FSR/FWHM\nCritical coupling r = a → T(res) = 0</div>',
-    failures: ['Thermal runaway / bistability at high optical power (self-heating red-shifts ring toward laser)', 'Resonance outside heater range (fab variation) → dead channel or barrel shift', 'Junction leakage / breakdown at high reverse bias', 'Adjacent-ring thermal crosstalk'],
+    failures: ['Thermal runaway / bistability at high optical power (self-heating red-shifts ring toward laser)', 'Resonance outside heater range (fab variation + laser-to-laser spread + temperature) → lane cannot lock → dead lane', 'Junction leakage / breakdown at high reverse bias', 'Adjacent-ring thermal crosstalk'],
     monitoring: ['Drop/tap monitor PD per ring → lock loop', 'Heater resistance & code', 'Lane BER/SNR from host'],
     scene(g, api) {
       const c = mk(g, api);
@@ -1474,23 +1480,23 @@
     id: 'ring-lock-loop', parent: 'mrm', domain: 'control', level: 6,
     title: 'Wavelength-lock loop (ring tuning control)',
     subtitle: 'Monitor PD → ADC → controller (dither / PI) → heater DAC → ring',
-    summary: 'Every ring must sit a fixed few tens of pm from its laser line while the ASIC next door swings by many kelvin. A small feedback loop per ring measures how much light the ring is dropping (monitor PD), estimates which side of the resonance the laser is on (dither), and nudges a heater to hold the detuning. On power-up it sweeps the heater to find a resonance ("acquisition"); if a ring cannot reach its own wavelength it may lock to a neighbour and the lanes are re-mapped.',
+    summary: 'Every ring must sit a fixed few tens of pm from its laser line while the ASIC next door swings by many kelvin. A small feedback loop per ring measures how much light the ring is dropping (monitor PD), estimates which side of the resonance the laser is on (dither), and nudges a heater to hold the detuning. On power-up it sweeps the heater to find the resonance ("acquisition"). With a single-wavelength system there is only one laser line to find — but that line is wherever this particular laser actually emits, which differs slightly from laser to laser.',
     what: '<p><b>Sensing:</b> a drop-port or tap monitor PD gives P_mon ∝ Lorentzian(λ_L − λ_r). Its peak tells you "on resonance" but not which side you are on. A small <b>dither</b> on the heater (or using the data modulation itself) and lock-in demodulation gives the derivative dP/dλ — a signed error usable by a PI controller. Alternatives: minimum/maximum seeking on average power, bit-statistics-based (count of PAM4 levels), or ratio of two PDs ' + B('typ') + '.</p>' +
-      '<p><b>Actuator:</b> heater only <i>red-shifts</i> (it can only add heat). Rings are therefore designed to be blue of their target at the coldest condition and pulled red by the heater — the tuning range must cover fab variation + full temperature range: e.g. ±1.5 nm fab + 50 K·0.08 nm/K = 4 nm → ~13–40 mW at 0.1–0.3 nm/mW ' + B('typ') + '. If that exceeds one channel spacing, it is cheaper to let ring i lock to whatever comb line it reaches first (<b>barrel shift</b> / wavelength re-assignment) and permute lanes digitally.</p>' +
-      '<p><b>Dynamics:</b> heater thermal time constant ~1–10 µs; loop bandwidth ~10–100 kHz is enough to track ASIC power steps (ms-scale thermal transients at the package) ' + B('typ') + '. <b>Thermal crosstalk</b>: neighbouring heaters leak ~5–20% into each other, so N loops are coupled — controllers either run slow enough to stay stable or decouple with a crosstalk-matrix inverse. <b>FSR hopping:</b> if a ring is pushed beyond its range it falls to the next resonance order (one FSR away) — the controller must re-acquire.</p>',
-    needs: ['Monitor PD with enough dynamic range and low offset', 'Heater DAC resolution ≪ 1 pm (e.g. 12–16 bit)', 'Startup sequencing: laser on → sweep → identify channel → lock → enable data', 'Channel-ID mechanism (ordered sweep, pilot tones or data correlation)'],
+      '<p><b>Actuator:</b> heater only <i>red-shifts</i> (it can only add heat). Rings are therefore designed to be blue of their target at the coldest condition and pulled red by the heater — the tuning range must cover <b>ring fab variation + temperature range + laser-to-laser wavelength spread</b>: e.g. ±0.75 nm ring fab + 50 K·0.08 nm/K + ±0.5 nm laser spread ≈ 6.5 nm → ~22–65 mW at 0.1–0.3 nm/mW ' + B('typ') + '. Corner case: the reddest ring at the hottest condition fed by the bluest laser — the ring is already red of the laser and the heater cannot help. A useful escape: if the heater range exceeds one FSR, the ring can always reach <i>some</i> resonance order, because every order is equally good with only one wavelength to track.</p>' +
+      '<p><b>Dynamics:</b> heater thermal time constant ~1–10 µs; loop bandwidth ~10–100 kHz is enough to track ASIC power steps (ms-scale thermal transients at the package) ' + B('typ') + '. <b>Thermal crosstalk</b>: neighbouring heaters leak ~5–20% into each other, so N loops are coupled — controllers either run slow enough to stay stable or decouple with a crosstalk-matrix inverse. <b>Laser replacement:</b> when an ELS module is swapped, the new laser sits at a slightly different wavelength (and power) — every ring fed by it loses lock and re-acquires, so the start-up sweep must cover the full laser tolerance, and the monitor level must be normalized by the delivered laser power.</p>',
+    needs: ['Monitor PD with enough dynamic range and low offset', 'Heater DAC resolution ≪ 1 pm (e.g. 12–16 bit)', 'Startup sequencing: laser on → sweep → lock → enable data', 'Sweep range covering ring fab spread + temperature + laser-to-laser wavelength tolerance', 'Laser-power normalization (tap PD) so a weaker laser is not mistaken for detuning'],
     interfaces: [{ with: 'heater', type: 'electrical', detail: 'Heater current/voltage DAC' }, { with: 'monitor-pd / sensing-feedback', type: 'electrical', detail: 'Monitor PD photocurrent → TIA/ADC' }, { with: 'control-plane', type: 'mgmt', detail: 'Lock status, heater codes, alarms in registers' }, { with: 'thermal-control-loop', type: 'thermal', detail: 'Coolant/cold-plate control sets the slow baseline' }],
     kpis: [
       { name: 'Lock accuracy', value: '±2–5 pm', tag: 'typ' }, { name: 'Tracking speed', value: '> 1 K/ms', tag: 'est' },
       { name: 'Heater efficiency', value: '0.1–0.3 nm/mW', tag: 'typ' }, { name: 'Heater τ', value: '1–10 µs', tag: 'typ' },
       { name: 'Thermal crosstalk', value: '5–20 %', tag: 'typ', note: 'to adjacent ring' }
     ],
-    physics: '<div class="eq">λ_r = λ_r,cold + (dλ/dT)·[ΔT_amb + R_th·P_h + Σ_j x_ij·R_th·P_h,j]\nDither: P_h = P0 + δ·sin ωt → lock-in output ∝ dP_mon/dλ · (dλ/dP_h)·δ\nPI: P_h[n+1] = P_h[n] + Kp·(e[n]−e[n−1]) + Ki·e[n]\nTuning budget: Δλ_needed = Δλ_fab + (dλ/dT)·ΔT_range  ≤  η_h · P_h,max</div>',
-    failures: ['Wrong-channel lock → crossed lanes (detected by channel ID / BER)', 'Out of range at hot corner → FSR hop / unlock', 'Loop instability from thermal crosstalk with aggressive gains', 'Laser power transient interpreted as detuning → false correction (normalize by tap PD)'],
-    monitoring: ['Lock state, heater code, monitor level per ring reported via CMIS-like registers', 'Heater code trend = indirect local temperature sensor', 'Lane BER correlated to lock events'],
+    physics: '<div class="eq">λ_r = λ_r,cold + (dλ/dT)·[ΔT_amb + R_th·P_h + Σ_j x_ij·R_th·P_h,j]\nDither: P_h = P0 + δ·sin ωt → lock-in output ∝ dP_mon/dλ · (dλ/dP_h)·δ\nPI: P_h[n+1] = P_h[n] + Kp·(e[n]−e[n−1]) + Ki·e[n]\nTuning budget: Δλ_needed = Δλ_fab + (dλ/dT)·ΔT_range + Δλ_laser-to-laser  ≤  η_h · P_h,max</div>',
+    failures: ['Out of range at the corner (hot ring + blue laser, or cold ring + red laser) → no lock → lane down', 'Laser swapped for a unit at a different wavelength → re-acquisition needed on every ring it feeds', 'Loop instability from thermal crosstalk with aggressive gains', 'Laser power transient interpreted as detuning → false correction (normalize by tap PD)'],
+    monitoring: ['Lock state, heater code, monitor level per ring reported via CMIS-like registers', 'Heater code trend = indirect local temperature sensor', 'Lane BER correlated to lock events', 'Heater code per ring vs. which laser feeds it — reveals each laser\'s wavelength offset'],
     scene(g, api) {
       const c = mk(g, api);
-      title(g, 'Ring wavelength-lock loop — live simulation', 'Buttons inject disturbances. Watch acquisition (sweep), tracking, wrong-channel/barrel-shift and re-acquire. Time in µs.');
+      title(g, 'Ring wavelength-lock loop — live simulation', 'Buttons inject disturbances: heat, crosstalk, and swapping in a laser at a slightly different wavelength. Time in µs.');
       const V = cv('ctrl'), H = cv('therm'), Sn = cv('sense');
       const rg = ringG(c, g, 110, 175, 42, WL[3], { w: 7 });
       beam(c, g, [[30, 228], [200, 228]], { color: '#ffd9b0', w: 3 });
@@ -1505,10 +1511,9 @@
       Pa(g, ptsD(lp), { stroke: V, sw: 1.2, op: 0.3, dash: '3 4', dom: 'control' });
       flow(c, g, lp, { n: 16, color: V, r: 2.6, speed: 120, dom: 'control' });
       // spectrum mini plot
-      const PS = plot(g, 790, 90, 190, 140, { x0: -2.2, x1: 2.2, y0: 0, y1: 1.1, xt: [-1.14, 0, 1.14], xf: v => v === 0 ? 'λ_target' : (v > 0 ? '+1ch' : '−1ch'), yt: [] });
-      T(g, 795, 84, 'comb lines & ring drop', { size: 10.5, fill: cv('muted') });
-      const comb = [-2, -1, 0, 1, 2].map(k => Ln(g, PS.X(k * 1.14), 90, PS.X(k * 1.14), 230, { stroke: WL[clamp(3 + k, 0, 7)], sw: 2, op: 0.8 }));
-      void comb;
+      const PS = plot(g, 790, 90, 190, 140, { x0: -2.2, x1: 2.2, y0: 0, y1: 1.1, xt: [-1, 0, 1], xf: v => v === 0 ? 'λ_nom' : (v > 0 ? '+1 nm' : '−1 nm'), yt: [] });
+      T(g, 795, 84, 'laser line & ring drop', { size: 10.5, fill: cv('muted') });
+      const lasL = Ln(g, PS.X(0), 90, PS.X(0), 230, { stroke: LAS, sw: 2.2, op: 0.9 });
       const dropL = PS.line(() => 0, { color: WL[3], w: 2, glow: c.url('glow'), N: 160 });
       // traces
       const P = plot(g, 70, 300, 640, 250, { x0: 0, x1: 300, y0: -1.6, y1: 1.6, xt: [0, 100, 200, 300], xf: v => (v - 300) + ' µs', yt: [-1.5, -1, -0.5, 0, 0.5, 1, 1.5], xl: 'time', yl: 'nm  /  scaled', ylo: 40 });
@@ -1517,21 +1522,24 @@
       const tPh = P.line([[0, 0]], { color: H, w: 1.6 });
       const tMon = P.line([[0, 0]], { color: Sn, w: 1.3, op: 0.8 });
       const tAmb = P.line([[0, 0]], { color: cv('muted'), w: 1.2, dash: '4 3' });
-      T(g, 80, 318, '— λ_r − λ_target (nm)', { size: 10.5, fill: WL[3] }); T(g, 240, 318, '— heater P/10 mW', { size: 10.5, fill: H }); T(g, 370, 318, '— monitor PD', { size: 10.5, fill: Sn }); T(g, 480, 318, '- - ambient ΔT/10 K', { size: 10.5, fill: cv('muted') });
-      const rd = readout(g, 740, 300, ['state', 'locked to', 'detuning error', 'heater power', 'ambient ΔT', 'lane mapping'], { vx: 100, lh: 22 });
+      T(g, 80, 318, '— λ_ring − λ_laser (nm)', { size: 10.5, fill: WL[3] }); T(g, 240, 318, '— heater P/10 mW', { size: 10.5, fill: H }); T(g, 370, 318, '— monitor PD', { size: 10.5, fill: Sn }); T(g, 480, 318, '- - ambient ΔT/10 K', { size: 10.5, fill: cv('muted') });
+      const rd = readout(g, 740, 290, ['state', 'this laser vs nominal', 'detuning error', 'heater power', 'ambient ΔT', 'heater headroom'], { vx: 128, lh: 20 });
       // sim
-      const kT = 0.08, eta = 0.25, fwhm = 0.12, det0 = 0.05, Pmax = 14, sp = 1.14;
-      const S = { amb: 0, ambT: 0, ph: 0, phEff: 0, nb: 0, state: 'SWEEP', k: 0, lost: 0, cold: -0.9, hist: [] };
-      const lr = () => S.cold + kT * S.amb + eta * S.phEff + 0.15 * eta * S.nb; // relative to target λ (nm)
-      const mon = l => { let m = 0; for (let k = -3; k <= 3; k++) m += lorentz(k * sp - l, fwhm); return m; };
+      const kT = 0.08, eta = 0.25, fwhm = 0.12, det0 = 0.05, Pmax = 14, FSR = 13.7;
+      // ring resonance relative to the NOMINAL laser wavelength (nm); S.las = this laser's actual offset from nominal
+      const S = { amb: 0, ambT: 0, ph: 0, phEff: 0, nb: 0, las: 0, state: 'SWEEP', lost: 0, fail: 0, cold: -1.6, hist: [] };
+      const lr = () => S.cold + kT * S.amb + eta * S.phEff + 0.15 * eta * S.nb;
+      const mon = l => { let m = 0; for (let k = -1; k <= 1; k++) m += lorentz(S.las - (l + k * FSR), fwhm); return m; };
       const bx = 740;
-      button(c, g, bx, 445, 115, 'ASIC step +4 K', () => { S.ambT = S.ambT > 2 ? 0 : 4; });
-      button(c, g, bx + 125, 445, 115, 'Hot +14 K', () => { S.ambT = S.ambT > 10 ? 0 : 14; });
-      button(c, g, bx, 477, 115, 'Neighbour heater', b => { S.nb = S.nb ? 0 : 8; b.active(!!S.nb); });
-      button(c, g, bx + 125, 477, 115, 'Re-acquire', () => { S.state = 'SWEEP'; S.ph = 0; });
-      T(g, bx, 525, 'Heater can only red-shift. If the ring', { size: 10.5, fill: cv('muted') });
-      T(g, bx, 540, 'is already red of target it must hop', { size: 10.5, fill: cv('muted') });
-      T(g, bx, 555, 'to the next comb line (barrel shift).', { size: 10.5, fill: cv('muted') });
+      button(c, g, bx, 420, 115, 'ASIC step +4 K', () => { S.ambT = S.ambT > 2 && S.ambT < 10 ? 0 : 4; });
+      button(c, g, bx + 125, 420, 115, 'Hot +14 K', () => { S.ambT = S.ambT > 10 ? 0 : 14; });
+      button(c, g, bx, 450, 115, 'Neighbour heater', b => { S.nb = S.nb ? 0 : 8; b.active(!!S.nb); });
+      button(c, g, bx + 125, 450, 115, 'Re-acquire', () => { S.state = 'SWEEP'; S.ph = 0; S.fail = 0; });
+      const bR = button(c, g, bx, 480, 115, 'Laser +0.8 nm', b => { S.las = S.las > 0 ? 0 : 0.8; b.active(S.las > 0); bB.active(false); });
+      const bB = button(c, g, bx + 125, 480, 115, 'Laser −0.8 nm', b => { S.las = S.las < 0 ? 0 : -0.8; b.active(S.las < 0); bR.active(false); });
+      T(g, bx, 524, 'Laser buttons = swap in a laser that is', { size: 10.5, fill: cv('muted') });
+      T(g, bx, 539, 'red/blue of nominal. Heater only red-shifts:', { size: 10.5, fill: cv('muted') });
+      T(g, bx, 554, 'blue laser + Hot = ring already too red → NO LOCK.', { size: 10.5, fill: cv('muted') });
       let acc = 0;
       c.loop(dt => {
         const steps = 4, h = 0.6; // µs per step
@@ -1541,33 +1549,37 @@
           const l = lr();
           if (S.state === 'SWEEP') {
             S.ph += 0.06 * h;
-            const near = Math.round(l / sp), d = near * sp - l;
-            if (d > 0 && d < det0 && mon(l) > 0.45) { S.state = 'LOCK'; S.k = near; }
-            if (S.ph > Pmax) { S.ph = 0; }
+            const d = S.las - l;
+            if (d > 0 && d < det0 && mon(l) > 0.45) S.state = 'LOCK';
+            if (S.ph > Pmax) { S.ph = 0; S.state = 'NO LOCK'; S.fail = 120; }
+          } else if (S.state === 'NO LOCK') {
+            S.fail -= h; if (S.fail <= 0) S.state = 'SWEEP';
           } else {
-            const e = (S.k * sp - l) - det0;
+            const e = (S.las - l) - det0;
             S.ph += 0.9 * e * h;
             if (S.ph < 0) { S.ph = 0; S.lost += h; } else if (S.ph > Pmax) { S.ph = Pmax; S.lost += h; } else S.lost = Math.max(0, S.lost - h);
-            if (Math.abs(e) > 2 * fwhm || S.lost > 30) { S.state = 'SWEEP'; S.lost = 0; if (S.ph >= Pmax) S.ph = 0; }
+            if (Math.abs(e) > 2 * fwhm || S.lost > 30) { S.state = 'SWEEP'; S.lost = 0; S.ph = 0; }
           }
         }
         acc += dt;
         if (acc > 1 / 30) {
           acc = 0;
           const l = lr();
-          S.hist.push([(S.state === 'LOCK' ? l - S.k * sp : l), S.ph / 10, mon(l), S.amb / 10]); if (S.hist.length > 300) S.hist.shift();
+          S.hist.push([clamp(l - S.las, -1.6, 1.6), S.ph / 10, mon(l), S.amb / 10]); if (S.hist.length > 300) S.hist.shift();
           const n = S.hist.length, o = 300 - n;
           tDet.update(S.hist.map((q, i) => [o + i, q[0]])); tPh.update(S.hist.map((q, i) => [o + i, q[1]]));
           tMon.update(S.hist.map((q, i) => [o + i, q[2] - 1.5])); tAmb.update(S.hist.map((q, i) => [o + i, q[3]]));
           dropL.update(x => lorentz(x - l, fwhm));
+          lasL.setAttribute('x1', PS.X(S.las)); lasL.setAttribute('x2', PS.X(S.las));
           rg.set(clamp(mon(l), 0.05, 1)); heatGlow.setAttribute('opacity', (0.1 + 0.6 * S.phEff / Pmax).toFixed(2));
-          const lock = S.state === 'LOCK';
-          stT.textContent = lock ? 'LOCKED' : 'SWEEPING'; stT.setAttribute('fill', lock ? cv('good') : cv('warn'));
-          rd(0, S.state, lock ? cv('good') : cv('warn'));
-          rd(1, lock ? (S.k === 0 ? 'λ4 (nominal)' : 'λ' + (4 + S.k) + ' (shifted)') : '—', lock && S.k !== 0 ? cv('warn') : cv('accent'));
-          rd(2, lock ? ((S.k * sp - l - det0) * 1000).toFixed(1) + ' pm' : '—');
+          const lock = S.state === 'LOCK', bad = S.state === 'NO LOCK';
+          stT.textContent = lock ? 'LOCKED' : bad ? 'NO LOCK' : 'SWEEPING'; stT.setAttribute('fill', lock ? cv('good') : bad ? cv('bad') : cv('warn'));
+          rd(0, S.state, lock ? cv('good') : bad ? cv('bad') : cv('warn'));
+          rd(1, (S.las >= 0 ? '+' : '') + S.las.toFixed(1) + ' nm', S.las ? cv('warn') : cv('accent'));
+          rd(2, lock ? ((S.las - l - det0) * 1000).toFixed(1) + ' pm' : '—');
           rd(3, S.ph.toFixed(2) + ' mW'); rd(4, S.amb.toFixed(1) + ' K');
-          rd(5, lock && S.k !== 0 ? 'barrel-shift: lanes rotated' : 'nominal', lock && S.k !== 0 ? cv('warn') : cv('accent'));
+          const head = (Pmax - S.ph) * eta;
+          rd(5, lock ? head.toFixed(2) + ' nm left' : bad ? 'ring red of laser' : '—', lock ? (head < 0.5 ? cv('warn') : cv('good')) : bad ? cv('bad') : cv('accent'));
         }
       });
     },
@@ -1590,7 +1602,7 @@
     needs: ['High R_th locally, low R_th to neighbours (trenches)', 'Stable heater resistance (no electromigration)', 'Enough DAC range and resolution'],
     interfaces: [{ with: 'ring-lock-loop', type: 'electrical', detail: 'Driven by heater DAC' }, { with: 'thermal-system', type: 'thermal', detail: 'Heat ultimately flows to the cold plate' }],
     kpis: [{ name: 'Efficiency', value: '0.1–0.3 nm/mW (no undercut)', tag: 'typ' }, { name: 'Time constant', value: '1–10 µs', tag: 'typ' }, { name: 'Resistance', value: '100 Ω – 2 kΩ', tag: 'typ' }, { name: 'Max power / ring', value: '~10–30 mW', tag: 'typ' }],
-    physics: '<div class="eq">ΔT = R_th·P,    τ = R_th·C_th\nΔλ = (λ/n_g)·Γ·(dn/dT)·ΔT ≈ 0.08 nm/K · ΔT\ndn/dT: Si 1.8e-4 /K, SiO2 ~1e-5 /K\nheater power for 1 channel (1.14 nm) @0.25 nm/mW ≈ 4.6 mW</div>',
+    physics: '<div class="eq">ΔT = R_th·P,    τ = R_th·C_th\nΔλ = (λ/n_g)·Γ·(dn/dT)·ΔT ≈ 0.08 nm/K · ΔT\ndn/dT: Si 1.8e-4 /K, SiO2 ~1e-5 /K\nheater power for a ±0.5 nm laser-to-laser spread @0.25 nm/mW ≈ 4 mW extra</div>',
     failures: ['Electromigration / hot-spot burnout at high current density', 'Heater resistance drift → feed-forward models wrong (loop corrects)', 'Excess heater power across many rings → tens of watts per switch'],
     monitoring: ['Heater voltage & current → resistance → temperature', 'Total tuning power telemetry'],
     scene(g, api) {
@@ -1643,7 +1655,7 @@
       '<p><b>Single-mode condition:</b> at 1310 nm a 220 nm strip is single-mode (TE0) up to ~400–450 nm width. n_eff ≈ 2.4–2.7, group index n_g ≈ 4.0–4.3 (strong waveguide dispersion) ' + B('typ') + '. TM modes are weakly confined in 220 nm Si and are usually filtered out — Si photonics is effectively TE-only, which is why the laser feed uses PM fiber.</p>' +
       '<p><b>Loss mechanisms:</b> sidewall roughness scattering (∝ σ²·(Δn²)·|E_wall|², Payne–Lacey), bend radiation (exponential in R), substrate leakage through thin BOX, free-carrier absorption in doped sections, and (at high power) two-photon absorption ' + B('typ') + '.</p>',
     needs: ['Smooth sidewalls (σ < 1–2 nm RMS)', 'Thickness/width control ±5–10 nm', 'BOX ≥ 2 µm to prevent substrate leakage', 'Adiabatic transitions between strip and rib'],
-    interfaces: [{ with: 'mrm / wdm-mux / photodetector / fiber-coupler', type: 'optical', detail: 'Connects every on-chip device' }],
+    interfaces: [{ with: 'splitter / mrm / photodetector / fiber-coupler', type: 'optical', detail: 'Connects every on-chip device' }],
     kpis: [{ name: 'Strip loss', value: '1–3 dB/cm', tag: 'typ' }, { name: 'Rib loss', value: '0.3–1 dB/cm', tag: 'typ' }, { name: 'n_eff / n_g (1310)', value: '~2.6 / ~4.2', tag: 'typ' }, { name: 'Min bend radius (strip)', value: '~2–5 µm', tag: 'typ' }, { name: 'dλ_res/dw', value: '~1 nm per nm width', tag: 'typ' }],
     physics: '<div class="eq">Guidance: n_clad < n_eff < n_core,   β = 2π·n_eff/λ\nn_g = n_eff − λ·dn_eff/dλ\nLoss: P(z) = P0·10^(−α_dB·z/10)\nBend loss per 90° ≈ A·exp(−R/R0)   (radiation from the outer cladding beyond the "speed-of-light" radius)\nPayne–Lacey: α_scat ∝ σ²·(n1² − n2²)²·E_s²</div>',
     failures: ['Sidewall roughness → excess loss & backscatter (ring resonance splitting)', 'Too-tight bends → radiation loss', 'Width variation → phase errors / resonance spread', 'High optical power → two-photon absorption + free-carrier loss'],
@@ -1726,62 +1738,6 @@
     hotspots: [{ target: 'fiber-coupler', x: 400, y: 80, w: 120, h: 40, label: 'Getting light on/off chip' }, { target: 'mrm', x: 30, y: 340, w: 300, h: 230, label: 'Rib → ring modulator' }]
   });
 
-  // ================================================================ WDM MUX / DEMUX
-  add({
-    id: 'wdm-mux', parent: 'pic', domain: 'optics', level: 5,
-    title: 'Ring-based WDM mux / demux',
-    subtitle: 'Add-drop rings as channel filters: crosstalk vs drop loss vs Q',
-    summary: 'On receive, the fiber delivers several wavelengths on one waveguide. A row of add-drop rings, each tuned to one channel, pulls its wavelength off the bus into its own photodetector and lets the rest continue. On transmit, the modulator rings themselves act as the multiplexer. The ring Q sets the trade: narrow filters reject neighbours better but lose more light and are harder to keep aligned.',
-    what: '<p><b>Add-drop ring:</b> two couplers (bus-in and drop). On resonance, power transfers to the drop port with peak D_max = (1 − Q_L/Q_i)²-ish for a symmetric ring (intrinsic loss steals the rest); off resonance it passes through. Spectral shape is Lorentzian: D(Δλ) = D_max / (1 + (2Δλ/FWHM)²) ' + B('typ') + '.</p>' +
-      '<p><b>Channel plan:</b> e.g. 8 λ on a 200 GHz (≈1.14 nm @1310 nm) grid spans 9.1 nm, which must fit inside one ring FSR (13.7 nm for R = 5 µm) — otherwise ring k\'s next resonance order lands on another channel. Industry MSAs for CW-WDM lasers define 8/16 λ O-band grids at 200/400 GHz ' + B('typ') + '.</p>' +
-      '<p><b>Crosstalk:</b> adjacent-channel leakage = 10·log(1/(1+(2Δ/FWHM)²)). With FWHM 0.13 nm and Δ 1.14 nm → about −25 dB. Higher-order (2–3 coupled rings) filters give flatter tops and steeper skirts at the cost of more heaters. Each demux ring needs its own lock loop (maximize drop-PD current).</p>',
-    needs: ['FSR > N·channel spacing', 'Each ring locked (heater) to its channel — easy: maximize its own PD current', 'Low intrinsic loss (high Q_i) for low drop loss', 'Polarization-managed input (TE) — or polarization-diversity front end'],
-    interfaces: [{ with: 'fiber-coupler', type: 'optical', detail: 'Multi-λ RX light in' }, { with: 'photodetector', type: 'optical', detail: 'One PD per drop port' }, { with: 'heater / ring-lock-loop', type: 'thermal', detail: 'Per-ring tuning' }],
-    kpis: [{ name: 'Channel spacing', value: '200–400 GHz (1.1–2.3 nm)', tag: 'typ' }, { name: 'Adjacent crosstalk', value: '< −20…−25 dB', tag: 'typ' }, { name: 'Drop loss', value: '0.5–2 dB', tag: 'typ' }, { name: 'Channels / bus', value: '4–16', tag: 'typ' }],
-    physics: '<div class="eq">D(Δλ) = D_max / (1 + (2Δλ/FWHM)²)        D_max ≈ (1 − Q_L/Q_i)²\nΔλ_ch = λ²·Δf/c = (1.31 µm)²·200 GHz / c ≈ 1.14 nm\nXT_adj[dB] = −10·log10(1 + (2·Δλ_ch/FWHM)²)\nconstraint: N·Δλ_ch < FSR = λ²/(n_g·2πR)</div>',
-    failures: ['Ring locks to wrong channel → swapped lanes', 'Resonance order aliasing if FSR too small', 'Polarization rotation in fiber → TM light not dropped (polarization-dependent loss)'],
-    monitoring: ['Drop PD photocurrents per channel (also serve as lock error)', 'Host per-lane BER'],
-    scene(g, api) {
-      const c = mk(g, api);
-      title(g, 'Ring demultiplexer — 8 channels on a 200 GHz grid', 'Top: spectra (comb + each ring\'s drop response). Drag Q to trade crosstalk against drop loss. Bottom: each ring peels off its colour.');
-      const P = plot(g, 70, 80, 600, 200, { x0: 1304.5, x1: 1316.5, y0: -40, y1: 2, xt: [1306, 1308, 1310, 1312, 1314, 1316], yt: [0, -10, -20, -30, -40], xl: 'wavelength (nm)', yl: 'drop response (dB)', ylo: 36 });
-      const lam = WL.map((_, i) => 1306 + i * 1.14);
-      lam.forEach((l, i) => Ln(g, P.X(l), 80, P.X(l), 280, { stroke: WL[i], sw: 1.4, op: 0.55, dash: '2 3' }));
-      const st = { Q: 10000 };
-      const Qi = 60000;
-      const curves = lam.map((l, i) => P.line(() => -40, { color: WL[i], w: 1.8, N: 400 }));
-      const xtBand = R(g, 0, 80, 0, 200, { fill: cv('bad'), op: 0.1, rx: 0 });
-      const rd = readout(g, 700, 110, ['loaded Q', 'FWHM', 'drop peak loss', 'adjacent crosstalk', 'tolerance (−1 dB)', 'span vs FSR'], { vx: 130, lh: 22 });
-      const s = slider(c, g, 700, 270, 260, { label: 'loaded Q of drop rings', min: 2000, max: 40000, value: 10000, step: 100, color: cv('optic'), fmt: v => (v / 1000).toFixed(1) + 'k', onchange: v => { st.Q = v; upd(); } });
-      void s;
-      function upd() {
-        const fw = 1310 / st.Q, Dm = Math.pow(Math.max(0.02, 1 - st.Q / Qi), 2);
-        curves.forEach((cu, i) => cu.update(x => 10 * Math.log10(Dm * lorentz(x - lam[i], fw) + 1e-6)));
-        const xt = -10 * Math.log10(1 + Math.pow(2 * 1.14 / fw, 2));
-        xtBand.setAttribute('x', P.X(1310 + 0.57)); xtBand.setAttribute('width', P.X(1310 + 1.14 + 0.57) - P.X(1310 + 0.57));
-        rd(0, (st.Q / 1000).toFixed(1) + 'k'); rd(1, (fw * 1000).toFixed(0) + ' pm'); rd(2, (-10 * Math.log10(Dm)).toFixed(2) + ' dB', Dm > 0.7 ? cv('good') : cv('bad'));
-        rd(3, xt.toFixed(1) + ' dB', xt < -20 ? cv('good') : cv('bad')); rd(4, '±' + (fw * 0.25 * 1000).toFixed(0) + ' pm'); rd(5, '9.1 / 13.7 nm OK');
-      }
-      upd();
-      // physical layout
-      const by = 360;
-      beam(c, g, [[20, by], [980, by]], { color: '#ffd9b0', w: 3 });
-      T(g, 24, by - 12, 'RX bus (8 λ in)', { size: 11, fill: '#ffd9b0' });
-      for (let k = 0; k < 8; k++) {
-        const x = 150 + k * 105;
-        ringG(c, g, x, by + 38, 28, WL[k], { w: 5 }).set(0.7);
-        beam(c, g, [[x + 40, by + 76], [x - 40, by + 76], [x - 40, by + 120]], { color: WL[k], w: 2, halo: false, op: 0.6 });
-        R(g, x - 54, by + 120, 28, 24, { fill: '#3a3f2a', stroke: '#c6d86a', rx: 3 });
-        T(g, x - 40, by + 162, 'PD' + (k + 1), { anchor: 'middle', size: 10.5, fill: '#c6d86a' });
-        heaterZig(g, x - 20, by + 38 - 36, 40, { n: 8, a: 2 });
-        T(g, x + 24, by + 120, WLNM[k], { size: 10, mono: true, fill: WL[k] });
-        flow(c, g, [[20, by], [x, by], [x + 28, by + 38], [x, by + 76], [x - 40, by + 76], [x - 40, by + 120]], { n: 6, color: WL[k], r: 2.6, speed: 140, phase: k / 8 });
-      }
-      eqbox(g, 20, 535, 960, ['D(Δλ) = Dmax/(1+(2Δλ/FWHM)²)   ·   Δλch = λ²Δf/c ≈ 1.14 nm @ 200 GHz   ·   N·Δλch < FSR   ·   Dmax ≈ (1 − QL/Qi)²,  Qi = 60k assumed'], { size: 11.5 });
-    },
-    hotspots: [{ target: 'photodetector', x: 90, y: 475, w: 120, h: 50, label: 'Photodetector' }, { target: 'ring-lock-loop', x: 120, y: 385, w: 70, h: 70, label: 'Lock loop' }, { target: 'ring-physics', x: 70, y: 80, w: 600, h: 200, label: 'Ring physics' }]
-  });
-
   // ================================================================ PHOTODETECTOR
   add({
     id: 'photodetector', parent: 'pic', domain: 'optics', level: 5,
@@ -1791,7 +1747,7 @@
     what: '<p><b>Structure:</b> Si waveguide (often P+ doped beneath) → Ge mesa (~0.3–0.8 µm thick, 5–40 µm long, intrinsic) → N+ top contact (or lateral P-I-N in Ge). Evanescent coupling distributes absorption along the length so the PD can be short and low-capacitance ' + B('typ') + '.</p>' +
       '<p><b>Responsivity:</b> R = η·qλ/(hc) = η·λ[µm]/1.24 → at 1.31 µm the ideal is 1.06 A/W; real devices reach 0.8–1.0 A/W ' + B('typ') + '.</p><p><b>Bandwidth:</b> limited by carrier <b>transit</b> through the intrinsic region (f_t ≈ 0.45·v_sat/d) and <b>RC</b> (junction C + series R + TIA input). Thin Ge → faster transit but more C per area; short Ge → less C but less absorption.</p><p><b>Dark current:</b> thermally generated at threading dislocations from the 4.2% Ge/Si lattice mismatch; ~nA at room temperature, roughly doubling every ~10 K — negligible versus ~50 µA signal but it matters for monitor PDs at low light.</p>',
     needs: ['High-quality Ge epitaxy (low threading dislocation density)', 'Low-resistance contacts; reverse bias ~1–2 V', 'Optimized length (absorption vs capacitance)', 'Low C path to the TIA (3D stacking)'],
-    interfaces: [{ with: 'wdm-mux', type: 'optical', detail: 'Drop-port waveguide in' }, { with: 'tia', type: 'electrical', detail: 'Photocurrent to TIA input via hybrid bond' }],
+    interfaces: [{ with: 'fiber-coupler', type: 'optical', detail: 'RX waveguide straight from its own fiber coupler (one lane per fiber)' }, { with: 'tia', type: 'electrical', detail: 'Photocurrent to TIA input via hybrid bond' }],
     kpis: [{ name: 'Responsivity @1310', value: '0.8–1.0 A/W', tag: 'typ' }, { name: 'Bandwidth', value: '50–70+ GHz', tag: 'typ' }, { name: 'Dark current', value: '~1–50 nA', tag: 'typ' }, { name: 'Capacitance', value: '~10–30 fF', tag: 'typ' }],
     physics: '<div class="eq">R = η·q·λ/(h·c) = η·λ[µm]/1.24  A/W\nη = (1 − e^(−Γ·α·L))·η_int,   α_Ge(1310) ≈ 7–9×10³ cm⁻¹\nf_transit ≈ 0.45·v_sat/d,  v_sat ≈ 6×10⁶ cm/s\nf_RC = 1/(2π·(R_s + R_L)·C),   f_3dB ≈ (f_t⁻² + f_RC⁻²)^(−1/2)\nI_dark(T) ≈ I_dark(25°C)·2^((T−25)/10)</div>',
     failures: ['Dark-current growth with aging / temperature', 'Saturation at high optical power (space-charge screening)', 'Responsivity loss from Ge interface defects or contamination'],
@@ -2027,23 +1983,26 @@
     id: 'external-laser', parent: 'switch-chassis', domain: 'optics', level: 2,
     title: 'External laser source (ELS)',
     subtitle: 'Front-panel pluggable CW laser modules feeding the engines by PM fiber',
-    summary: 'Lasers hate heat and are the least reliable part of an optical link. CPO therefore keeps them out of the package: front-panel-serviceable laser modules generate continuous-wave O-band light at several wavelengths and send it by polarization-maintaining fiber to the optical engines, where the ring modulators imprint data. One high-power laser can be split to feed many lanes — NVIDIA cites 4× fewer lasers versus pluggables.',
+    summary: 'Lasers hate heat and are the least reliable part of an optical link. CPO therefore keeps them out of the package: front-panel-serviceable laser modules generate continuous-wave O-band light at a single nominal wavelength and send it by polarization-maintaining fiber to the optical engines, where the ring modulators imprint data. One high-power laser can be split to feed many lanes — NVIDIA cites 4× fewer lasers versus pluggables.',
     what: '<p><b>Why external:</b> (1) <b>thermal</b> — DFB threshold and efficiency degrade rapidly with temperature (T₀ ~ 50–80 K), and the area beside a ~1 kW-class ASIC runs hot; (2) <b>reliability</b> — laser wear-out is the dominant optical FIT contributor, so it must be <b>field-replaceable</b> without touching the package; (3) <b>efficiency</b> — fewer, larger, temperature-controlled lasers at their best operating point. NVIDIA public: front-panel-serviceable ELS, <b>4× fewer lasers</b>, contributing to <b>10× better resiliency</b> ' + B('nv') + '.</p>' +
-      '<p><b>Inside a module</b> ' + B('typ') + ': an array of high-power O-band DFB lasers (one per wavelength of the WDM grid, ~50–300 mW each) on a TEC, optical isolators, possibly a wavelength combiner and power splitters, PM fiber pigtails into a front-panel connector; drive electronics with automatic power control (APC) and temperature control; management via CMIS-like registers. Exact NVIDIA ELS internals are not public.</p>' +
+      '<p><b>Inside a module</b> ' + B('typ') + ': an array of high-power O-band DFB lasers, <b>all specified at the same nominal wavelength</b> (~50–300 mW each), on a TEC, optical isolators and power splitters, PM fiber pigtails into a front-panel connector; drive electronics with automatic power control (APC) and temperature control; management via CMIS-like registers. Exact NVIDIA ELS internals are not public.</p>' +
+      '<p><b>Same spec, not identical:</b> lasers built to one wavelength still differ unit to unit — typically a few tenths of a nm in wavelength (grating/fab spread, TEC set-point) and ~±1 dB in output power ' + B('typ') + ', and they drift apart further with aging. Each ring locks to its own laser, so the system tolerates this, but the ring tuning range, the start-up sweep and the worst-case power budget must all be sized for the spread (see laser-variation).</p>' +
       '<p><b>Eye safety:</b> tens to hundreds of mW of invisible 1310 nm light per fiber exceeds Class 1 levels; designs use interlocks, shutters on unmated connectors and power ramp control so that the accessible emission stays within IEC 60825-1 limits ' + B('typ') + '.</p>',
-    needs: ['High CW power with low RIN (< −150 dB/Hz) and narrow linewidth', 'Wavelength accuracy & stability (TEC: ±0.1 K → ±~10 pm)', 'Polarization-maintaining delivery (PER > 20 dB) to TE-only PICs', 'Isolation from back-reflections (isolator, angled connectors)', 'Hot-swap without disturbing other lanes; eye-safety interlocks'],
+    needs: ['High CW power with low RIN (< −150 dB/Hz) and narrow linewidth', 'Wavelength accuracy & stability (TEC: ±0.1 K → ±~10 pm); unit-to-unit spread within the rings\' tuning allowance', 'Polarization-maintaining delivery (PER > 20 dB) to TE-only PICs', 'Isolation from back-reflections (isolator, angled connectors)', 'Hot-swap without disturbing other lanes; eye-safety interlocks'],
     interfaces: [{ with: 'optical-engine', type: 'optical', detail: 'CW light via PM fiber through chassis to package' }, { with: 'power-delivery', type: 'power', detail: 'Laser drive current + TEC power' }, { with: 'control-plane', type: 'mgmt', detail: 'Power setpoints, alarms, inventory, interlock' }, { with: 'thermal-system', type: 'thermal', detail: 'Front-panel airflow / cold plate; TEC heat rejection' }, { with: 'laser-apc-loop', type: 'mgmt', detail: 'Back-facet monitor PD → current control' }],
     kpis: [
       { name: 'Laser count vs pluggables', value: '4× fewer', tag: 'nv' }, { name: 'Serviceability', value: 'Front-panel replaceable', tag: 'nv' },
       { name: 'Power / wavelength', value: '~50–300 mW (17–25 dBm)', tag: 'typ' }, { name: 'RIN', value: '< −150 dB/Hz', tag: 'typ' },
-      { name: 'Wavelength drift (DFB)', value: '~0.08–0.1 nm/K', tag: 'typ' }, { name: 'Laser WPE', value: '~20–40 %', tag: 'typ' }
+      { name: 'Wavelength drift (DFB)', value: '~0.08–0.1 nm/K', tag: 'typ' }, { name: 'Laser WPE', value: '~20–40 %', tag: 'typ' },
+      { name: 'Unit-to-unit λ spread', value: '~±0.3–1 nm', tag: 'typ' }, { name: 'Unit-to-unit power spread', value: '~±0.5–1 dB', tag: 'typ' }
     ],
     physics: '<div class="eq">Split budget per lane: P_lane = P_laser − IL_iso − IL_conn − 10·log10(N_split) − IL_fiber − IL_coupler\n  e.g. 22 dBm − 0.5 − 1.0 − 9.0 (1:8) − 0.5 − 2.0 ≈ 9 dBm into the ring bus  [est]\nWall-plug efficiency: WPE = P_opt / (I·V + P_TEC)</div>',
-    failures: ['Laser aging (threshold up, efficiency down) → APC raises current → EOL alarm → replace module', 'TEC failure → wavelength drift beyond ring tuning range', 'PM fiber stress/twist → polarization extinction loss → power fading at TE couplers', 'Back-reflection → RIN / mode hops → many lanes affected simultaneously (shared laser = shared fate)', 'Unmated connector emission → eye hazard (interlock)'],
-    monitoring: ['Back-facet monitor PD per laser (APC loop)', 'Laser bias current trend = aging indicator', 'TEC current & thermistor temperature', 'Downstream: OE laser-input tap PDs confirm delivered power'],
+    failures: ['Laser aging (threshold up, efficiency down) → APC raises current → EOL alarm → replace module', 'TEC failure → wavelength drift beyond ring tuning range',
+      'Replacement laser at a different wavelength / power than the old one → rings re-acquire; weaker unit lowers margin on every lane it feeds', 'PM fiber stress/twist → polarization extinction loss → power fading at TE couplers', 'Back-reflection → RIN / mode hops → many lanes affected simultaneously (shared laser = shared fate)', 'Unmated connector emission → eye hazard (interlock)'],
+    monitoring: ['Back-facet monitor PD per laser (APC loop)', 'Laser bias current trend = aging indicator', 'TEC current & thermistor temperature', 'Downstream: OE laser-input tap PDs confirm delivered power', 'Ring heater codes per laser = indirect measure of each laser\'s wavelength offset'],
     scene(g, api) {
       const c = mk(g, api);
-      title(g, 'External laser source — from front panel to package', 'Cool, serviceable lasers at the front; PM fibers carry CW comb light across the chassis to the hot co-packaged engines.');
+      title(g, 'External laser source — from front panel to package', 'Cool, serviceable lasers at the front, all at one nominal wavelength; PM fibers carry CW light across the chassis to the hot co-packaged engines.');
       const O = cv('optic');
       R(g, 0, 70, 1000, 530, { fill: 'url(#' + c.ref('grid') + ')', rx: 0, op: 0.5 });
       // thermal gradient
@@ -2065,10 +2024,10 @@
         const y = 190 + i * 25;
         R(g, 125, y, 60, 14, { fill: '#3a2a20', stroke: WL[i], rx: 2 });
         las.push(R(g, 185, y + 4, 8, 6, { fill: WL[i], filter: c.url('glow2'), rx: 1 }));
-        T(g, 120, y + 11, 'λ' + (i + 1), { size: 9, anchor: 'end', fill: WL[i], mono: true });
+        T(g, 120, y + 11, 'L' + (i + 1), { size: 9, anchor: 'end', fill: WL[i], mono: true });
       }
       chip(c, g, 245, 185, 60, 210, 'iso', { color: '#9fb4cc', sub: 'isolators', ssize: 9 });
-      chip(c, g, 320, 185, 80, 210, 'split', { color: O, sub: '1:N per λ', ssize: 9 });
+      chip(c, g, 320, 185, 80, 210, 'split', { color: O, sub: '1:N per laser', ssize: 9 });
       for (let i = 0; i < 8; i++) { const y = 197 + i * 25; beam(c, g, [[193, y], [245, y]], { color: WL[i], w: 2, halo: false }); beam(c, g, [[305, y], [320, y]], { color: WL[i], w: 2, halo: false }); }
       chip(c, g, 110, 448, 140, 50, 'Driver + APC', { color: cv('ctrl'), sub: 'current, mon-PD', dom: 'control' });
       chip(c, g, 260, 448, 150, 50, 'Mgmt / interlock', { color: cv('ctrl'), sub: 'CMIS-like regs', dom: 'control' });
@@ -2084,8 +2043,8 @@
         Pa(g, ptsD(pts), { stroke: '#ffd9b0', sw: 2.2, op: 0.25, dom: 'optics' });
         flow(c, g, pts, { n: 10, colors: WL, r: 2.5, speed: 120, dom: 'optics' });
       }
-      T(g, 560, 140, 'PM fibers (CW, multi-λ, TE-aligned)', { anchor: 'middle', size: 11, fill: '#ffd9b0' });
-      eqbox(g, 440, 480, 300, ['P_lane ≈ P_laser − IL − 10·log(N_split)', 'one laser → many lanes ⇒ "4× fewer lasers"', 'cool + replaceable ⇒ resiliency'], { size: 11 });
+      T(g, 560, 140, 'PM fibers (CW, one λ, TE-aligned)', { anchor: 'middle', size: 11, fill: '#ffd9b0' });
+      eqbox(g, 440, 480, 300, ['P_lane ≈ P_laser − IL − 10·log(N_split)', 'one laser → many lanes ⇒ "4× fewer lasers"', 'same λ spec, unit-to-unit spread ±δλ, ±δP'], { size: 11 });
       let t = 0;
       c.loop(dt => { t += dt; las.forEach((l, i) => l.setAttribute('opacity', (0.75 + 0.25 * Math.sin(t * 3 + i)).toFixed(2))); });
     },
@@ -2093,7 +2052,106 @@
       { target: 'laser-diode', x: 110, y: 180, w: 125, h: 230, label: 'DFB laser diode' },
       { target: 'fiber-plant', x: 420, y: 150, w: 330, h: 240, label: 'PM fiber plant' },
       { target: 'laser-apc-loop', x: 105, y: 443, w: 150, h: 60, label: 'Laser APC loop' },
+      { target: 'laser-variation', x: 95, y: 145, w: 140, h: 30, label: 'Laser-to-laser variation' },
       { target: 'optical-engine', x: 765, y: 225, w: 200, h: 200, label: 'Optical engines' }
+    ]
+  });
+
+  // ================================================================ LASER-TO-LASER VARIATION
+  add({
+    id: 'laser-variation', parent: 'external-laser', domain: 'optics', level: 3,
+    title: 'Laser-to-laser variation',
+    subtitle: 'Same nominal wavelength, but every unit is a little different — what the system must absorb',
+    summary: 'All lasers in the system are specified at one nominal O-band wavelength, so there is no wavelength plan and no multiplexing. But real lasers are never identical: each unit emits slightly off nominal and at slightly different power, and they age differently. Each micro-ring simply locks to the laser that feeds it, so the system works — as long as the ring tuning range, the start-up sweep and the optical power budget are sized for the worst unit in the population, not the average one.',
+    what: '<p><b>Wavelength spread:</b> a DFB laser\'s wavelength is set by its grating (λ_B = 2·n_eff·Λ) and its temperature. Grating and epitaxy tolerances, TEC set-point accuracy and aging give a unit-to-unit spread of a few tenths of a nm up to ~±1 nm ' + B('typ') + '. The ring has to be heated from its cold position to the laser line, so a redder laser costs more heater power, and a bluer laser can leave a hot ring already "past" the line (the heater can only red-shift).</p>' +
+      '<p><b>Power spread:</b> output power at the same drive current differs by roughly ±0.5–1 dB between units, splitters add ±0.3–0.5 dB port-to-port imbalance, and aging lowers power until APC raises the current ' + B('typ') + '. The lane with the weakest laser and the worst splitter port sets the link margin.</p>' +
+      '<p><b>Other unit-to-unit differences:</b> RIN, linewidth and polarization extinction ratio also vary; a noisier laser lowers SNR on every lane it feeds. Because one laser feeds many lanes, a bad unit is a <b>shared-fate</b> event: all its lanes degrade together.</p>' +
+      '<p><b>System engineer\'s view:</b> specify lasers by distribution (mean ± limits), not nominal; budget heater range and optical power at the worst-case corner; screen units at incoming test; log each laser\'s measured wavelength and power so a replacement can be checked against the rings it will feed.</p>',
+    needs: [
+      'Ring tuning range ≥ ring fab spread + temperature swing + laser-to-laser wavelength spread + lock margin',
+      'Start-up sweep wide enough to find any in-spec laser',
+      'Power budget closed with the weakest laser, worst splitter port and end-of-life aging',
+      'Laser specs written as limits (min/max λ, min power, max RIN), verified at incoming test',
+      'Field replacement units drawn from the same specified distribution'
+    ],
+    interfaces: [
+      { with: 'external-laser', type: 'optical', detail: 'Each module\'s lasers: actual λ and power vs nominal' },
+      { with: 'ring-lock-loop', type: 'control', detail: 'Rings lock to whatever wavelength their laser has; sweep range set by the spread' },
+      { with: 'optical-engine', type: 'optical', detail: 'Lane power = laser power − splitter loss ± imbalance' },
+      { with: 'control-plane', type: 'mgmt', detail: 'Per-laser wavelength/power inventory, heater-code telemetry' }
+    ],
+    kpis: [
+      { name: 'Wavelength spread', value: '~±0.3–1 nm', tag: 'typ', note: 'unit to unit, incl. TEC set-point' },
+      { name: 'Power spread', value: '~±0.5–1 dB', tag: 'typ' },
+      { name: 'Splitter imbalance', value: '~±0.3–0.5 dB', tag: 'typ' },
+      { name: 'Extra heater per nm', value: '~3–10 mW / ring', tag: 'typ', note: 'at 0.1–0.3 nm/mW' }
+    ],
+    physics: '<div class="eq">Tuning budget per ring:\n Δλ_needed = Δλ_ring,fab + (dλ/dT)·ΔT + Δλ_laser,spread + Δλ_lock   ≤   η_h · P_h,max\nWorst-case lane power:\n P_lane,min = P_laser,nom − ΔP_laser,spread − ΔP_aging − 10·log10(N_split) − IL_split − ΔP_imbalance\nWith N lasers drawn from N(μ, σ):  expected worst unit ≈ μ ± σ·√(2·ln N)   (≈ ±2.5σ for 16, ±3σ for 100)</div>',
+    failures: [
+      'Laser too blue + ring hot → ring already red of the line → no lock (heater cannot cool)',
+      'Laser too red → heater runs out of range → no lock, or excess tuning power',
+      'Weakest laser + worst splitter port → lowest lane power → high pre-FEC BER on those lanes',
+      'Replacement laser outside the original population → rings or margin that worked before now fail'
+    ],
+    monitoring: [
+      'Per-laser output power and bias current (APC) from the ELS',
+      'Heater code of every ring it feeds = measured wavelength offset of that laser',
+      'Per-lane RX power and pre-FEC BER grouped by feeding laser to spot a weak unit'
+    ],
+    scene(g, api) {
+      const c = mk(g, api);
+      title(g, 'Laser-to-laser variation — one wavelength spec, a population of real lasers', 'Each tick/bar is one laser. Drag the spreads and see if the ring tuning range and power margin still close at the worst unit.');
+      const N = 16, st = { sl: 0.3, sp: 0.5, im: 0.4, ph: 30, seed: [] };
+      const fab = 0.75, dT = 50, kT = 0.08, eta = 0.25, lock = 0.1, margin0 = 3.0;
+      function draw() { st.seed = []; for (let i = 0; i < N; i++) st.seed.push([CPO.randn(), CPO.randn(), CPO.randn()]); }
+      draw();
+      // wavelength strip
+      const P1 = plot(g, 70, 90, 560, 150, { x0: -3, x1: 3, y0: 0, y1: 1, xt: [-3, -2, -1, 0, 1, 2, 3], xf: v => v === 0 ? 'nominal' : (v > 0 ? '+' : '') + v + ' nm', yt: [], xl: 'laser wavelength − nominal', yl: 'λ', ylo: 22 });
+      const lTicks = []; for (let i = 0; i < N; i++) lTicks.push(Ln(g, 0, 100, 0, 230, { stroke: LAS, sw: 2, op: 0.85 }));
+      const band = R(g, 0, 92, 0, 146, { fill: cv('good'), op: 0.08, rx: 0 });
+      const bandT = T(g, 0, 236, 'laser spread the rings can absorb', { size: 10, anchor: 'middle', fill: cv('good') });
+      // power bars
+      const P2 = plot(g, 70, 310, 560, 190, { x0: 0, x1: N, y0: -4, y1: 2, xt: [], yt: [-4, -3, -2, -1, 0, 1, 2], yf: v => (v > 0 ? '+' : '') + v, xl: 'lane (laser × splitter port)', yl: 'lane power vs nominal (dB)', ylo: 38 });
+      const bars = []; for (let i = 0; i < N; i++) bars.push(R(g, 0, 0, 22, 0, { fill: LAS, op: 0.8, rx: 2 }));
+      const limL = Ln(g, 70, 0, 630, 0, { stroke: cv('bad'), sw: 1.6, dash: '5 4' });
+      const limT = T(g, 625, 0, 'margin exhausted', { size: 10, anchor: 'end', fill: cv('bad') });
+      // controls
+      const sx = 680;
+      slider(c, g, sx, 110, 280, { label: 'laser λ spread σ', min: 0.05, max: 0.8, value: st.sl, step: 0.05, color: LAS, fmt: v => '±' + v.toFixed(2) + ' nm', onchange: v => { st.sl = v; upd(); } });
+      slider(c, g, sx, 160, 280, { label: 'laser power spread σ', min: 0.1, max: 1.5, value: st.sp, step: 0.05, color: LAS, fmt: v => '±' + v.toFixed(2) + ' dB', onchange: v => { st.sp = v; upd(); } });
+      slider(c, g, sx, 210, 280, { label: 'splitter imbalance (max)', min: 0, max: 1, value: st.im, step: 0.05, color: cv('optic'), fmt: v => '±' + v.toFixed(2) + ' dB', onchange: v => { st.im = v; upd(); } });
+      slider(c, g, sx, 260, 280, { label: 'heater max power / ring', min: 10, max: 50, value: st.ph, step: 1, color: cv('therm'), fmt: v => v + ' mW', onchange: v => { st.ph = v; upd(); } });
+      button(c, g, sx, 285, 180, 'New laser population', () => { draw(); upd(); });
+      const rd = readout(g, sx, 345, ['worst λ offset', 'tuning needed', 'tuning available', 'wavelength verdict', 'weakest lane', 'power margin left', 'power verdict'], { vx: 140, lh: 21 });
+      eqbox(g, 20, 530, 960, ['need = ring fab ±' + fab + ' nm + ' + dT + ' K·' + kT + ' nm/K + laser spread + ' + lock + ' nm lock  ≤  ' + eta + ' nm/mW · P_heater,max',
+        'lane power = laser δP + splitter δ  ≥  −(nominal margin ' + margin0 + ' dB)        worst of N units ≈ μ ± σ·√(2 ln N)'], { size: 11 });
+      function upd() {
+        const dl = st.seed.map(q => q[0] * st.sl), dp = st.seed.map((q, i) => q[1] * st.sp + clamp(q[2], -1, 1) * st.im);
+        dl.forEach((v, i) => { const x = P1.X(clamp(v, -3, 3)); lTicks[i].setAttribute('x1', x); lTicks[i].setAttribute('x2', x); });
+        const lo = Math.min(...dl), hi = Math.max(...dl), spread = hi - lo;
+        const avail = eta * st.ph, fixed = 2 * fab + kT * dT + lock, room = avail - fixed;
+        const bl = -room / 2, bh = room / 2;
+        if (room > 0) { band.setAttribute('x', P1.X(Math.max(-3, bl))); band.setAttribute('width', Math.max(0, P1.X(Math.min(3, bh)) - P1.X(Math.max(-3, bl)))); bandT.setAttribute('x', P1.X(0)); bandT.textContent = 'laser spread the rings can absorb: ±' + (room / 2).toFixed(2) + ' nm'; }
+        else { band.setAttribute('width', 0); bandT.setAttribute('x', P1.X(0)); bandT.textContent = 'heater cannot even cover ring fab + temperature'; }
+        dl.forEach((v, i) => lTicks[i].setAttribute('stroke', v < bl || v > bh ? cv('bad') : LAS));
+        const need = fixed + spread;
+        dp.forEach((v, i) => { const y0 = P2.Y(0), y1 = P2.Y(clamp(v, -4, 2)); bars[i].setAttribute('x', P2.X(i) + 6); bars[i].setAttribute('y', Math.min(y0, y1)); bars[i].setAttribute('height', Math.max(1, Math.abs(y1 - y0))); bars[i].setAttribute('fill', v < -margin0 ? cv('bad') : LAS); });
+        limL.setAttribute('y1', P2.Y(-margin0)); limL.setAttribute('y2', P2.Y(-margin0)); limT.setAttribute('y', P2.Y(-margin0) - 4);
+        const weak = Math.min(...dp), left = margin0 + weak;
+        rd(0, (Math.abs(lo) > Math.abs(hi) ? lo : hi).toFixed(2) + ' nm');
+        rd(1, need.toFixed(2) + ' nm → ' + (need / eta).toFixed(1) + ' mW');
+        rd(2, avail.toFixed(2) + ' nm (' + st.ph + ' mW)');
+        const okL = need <= avail && lo >= bl && hi <= bh;
+        rd(3, okL ? 'every ring can lock' : 'some rings cannot lock', okL ? cv('good') : cv('bad'));
+        rd(4, weak.toFixed(2) + ' dB');
+        rd(5, left.toFixed(2) + ' dB', left > 1 ? cv('good') : left > 0 ? cv('warn') : cv('bad'));
+        rd(6, left > 0 ? 'link budget closes' : 'weakest lane fails', left > 0 ? cv('good') : cv('bad'));
+      }
+      upd();
+    },
+    hotspots: [
+      { target: 'ring-lock-loop', x: 70, y: 90, w: 560, h: 150, label: 'Ring lock loop (absorbs λ spread)' },
+      { target: 'laser-diode', x: 70, y: 310, w: 560, h: 190, label: 'DFB laser diode' }
     ]
   });
 
@@ -2238,21 +2296,21 @@
     subtitle: 'FAUs → shuffles → detachable connectors → front panel; laser feed fibers; lane-to-fiber mapping',
     summary: 'Hundreds to thousands of fibers run inside a CPO switch: from each optical engine\'s fiber array unit, through routing/shuffle trays, to detachable multi-fiber connectors at the front panel, plus polarization-maintaining fibers bringing laser light from the ELS modules. Every mated connector, bend and splice costs a fraction of a dB and is a place where dust or stress can break a link.',
     what: '<p><b>Path:</b> PIC coupler → <b>FAU</b> (V-groove glass block, 127/250 µm pitch) → short fiber ribbon/pigtail → <b>detachable package-side connector</b> (so the switch package can be assembled/tested and the fiber replaced) ' + B('nv') + ' → routing tray → front-panel <b>MPO/MT-style</b> adapter → external cable ' + B('typ') + '. Ecosystem partners named publicly include Corning, SENKO, Sumitomo Electric, Browave, TFC, Fabrinet ' + B('nv') + '.</p>' +
-      '<p><b>Lane-to-fiber mapping (illustrative):</b> a 1.6T engine = 8×200G lanes. Parallel single-λ (DR-style) needs 8 TX + 8 RX fibers; 4-λ WDM needs 2+2; 8-λ WDM needs 1+1 — plus the laser-feed PM fibers. More WDM → fewer fibers, but more wavelengths to lock and a more complex ELS. NVIDIA\'s per-product mapping is not public; front-panel ports are 800G (or 200G breakouts) per the announced configs ' + B('nv') + '.</p>' +
+      '<p><b>Lane-to-fiber mapping:</b> the system is single-wavelength, so every lane has its own fiber — a 1.6T engine = 8×200G lanes = <b>8 TX + 8 RX fibers</b> (parallel single-mode, DR-style), plus the PM laser-feed fibers. How many lanes one laser feeds sets the laser count and how many lanes share the fate of one laser ' + B('typ') + '. NVIDIA\'s per-product mapping is not public; front-panel ports are 800G (or 200G breakouts) per the announced configs ' + B('nv') + '.</p>' +
       '<p><b>Handling:</b> minimum bend radius (~5–10 mm for bend-insensitive G.657 fiber, ~30 mm for standard), strain relief, cleanliness (IEC 61300-3-35 inspection), and labeling discipline for thousands of fibers.</p>',
     needs: ['Low loss per mated pair (≤0.35–0.75 dB) and high return loss', 'Bend-insensitive fiber in tight chassis routing', 'Repeatable, cleanable detachable interfaces', 'Polarization maintenance for laser-feed fibers (PER > 20 dB)'],
     interfaces: [{ with: 'optical-engine', type: 'optical', detail: 'FAU at each engine' }, { with: 'external-laser', type: 'optical', detail: 'PM fiber laser feed' }, { with: 'front-panel / cables', type: 'mechanical', detail: 'MPO/MT-style multi-fiber adapters' }],
     kpis: [
       { name: 'Detachable fiber connectivity', value: 'yes', tag: 'nv' }, { name: 'Ports (Quantum-X Photonics)', value: '144 × 800G', tag: 'nv' },
       { name: 'SMF loss @1310', value: '~0.33 dB/km', tag: 'typ' }, { name: 'Mated MPO loss', value: '0.2–0.75 dB', tag: 'typ' },
-      { name: 'Return loss (angled)', value: '> 55–60 dB', tag: 'typ' }, { name: 'Fibers per 1.6T OE', value: '2–16 + laser feed', tag: 'est' }
+      { name: 'Return loss (angled)', value: '> 55–60 dB', tag: 'typ' }, { name: 'Fibers per 1.6T OE', value: '16 (8 TX + 8 RX) + laser feed', tag: 'est' }
     ],
-    physics: '<div class="eq">Link loss = Σ IL_connectors + α·L + Σ IL_bends + IL_couplers\nFresnel reflection (glass–air gap): R = ((n−1)/(n+1))² = 3.4 % → −14.7 dB  (why physical contact / angled polish)\nFibers/OE = (lanes / λ_per_fiber)·2 + N_laser_feed</div>',
-    failures: ['Dust on end-faces → loss + reflection; #1 cause of field optical issues', 'Macro-bends in tight routing → loss at long λ', 'Connector not fully latched → intermittent link', 'PM fiber twist → polarization fading on laser feed'],
+    physics: '<div class="eq">Link loss = Σ IL_connectors + α·L + Σ IL_bends + IL_couplers\nFresnel reflection (glass–air gap): R = ((n−1)/(n+1))² = 3.4 % → −14.7 dB  (why physical contact / angled polish)\nFibers/OE = 2·lanes (one λ, one lane per fiber) + N_laser_feed\nLasers = total lanes / lanes_per_laser</div>',
+    failures: ['Dust on end-faces → loss + reflection; #1 cause of field optical issues', 'Macro-bends in tight routing → extra loss', 'Connector not fully latched → intermittent link', 'PM fiber twist → polarization fading on laser feed'],
     monitoring: ['Per-lane RX power and laser-input tap PDs localize which segment degraded', 'Inspection scopes during service; DDM/CMIS telemetry'],
     scene(g, api) {
       const c = mk(g, api);
-      title(g, 'Fiber plant — engine to front panel, and how lanes map to fibers', 'Click a mapping scheme. Colours = wavelengths; each line is a fiber.');
+      title(g, 'Fiber plant — engine to front panel: one lane per fiber, one wavelength', 'Each line is a fiber (orange TX, cyan RX). Click how many lanes one laser feeds: fewer lasers vs. bigger shared fate.');
       const O = cv('optic');
       R(g, 640, 80, 330, 330, { fill: '#121a24', stroke: '#5b6b80', rx: 8 });
       R(g, 755, 195, 100, 100, { fill: '#1d2533', stroke: '#7a8ca3', rx: 4 }); T(g, 805, 250, 'ASIC', { anchor: 'middle', size: 12, fill: cv('mech') });
@@ -2265,8 +2323,8 @@
       R(g, 250, 130, 200, 240, { fill: '#0e141d', stroke: '#2a3646', rx: 8, dash: '5 4' }); T(g, 350, 150, 'routing / shuffle tray', { anchor: 'middle', size: 10.5, fill: cv('muted') });
       const fib = grp(g, {});
       const st = { mode: 1 };
-      const modes = [{ n: 'DR-style: 1 λ/fiber', f: 8, l: 1 }, { n: '4 λ WDM', f: 2, l: 4 }, { n: '8 λ WDM', f: 1, l: 8 }];
-      const rd = readout(g, 20, 470, ['scheme', 'TX + RX fibers per 1.6T OE', 'wavelengths to lock per bus', 'fibers for 72 OEs (+laser feed)'], { vx: 230, lh: 22 });
+      const modes = [{ n: '1 laser : 4 lanes', l: 4 }, { n: '1 laser : 8 lanes', l: 8 }, { n: '1 laser : 16 lanes', l: 16 }];
+      const rd = readout(g, 20, 470, ['laser sharing', 'TX + RX fibers per 1.6T OE', 'lasers for 72 OEs (576 lanes)', 'lanes lost if one laser fails', 'fibers for 72 OEs (+laser feed)'], { vx: 250, lh: 20 });
       const btns = modes.map((m, i) => button(c, g, 640 + i * 112, 430, 106, m.n, () => { st.mode = i; draw(); }));
       let stops = [];
       function draw() {
@@ -2274,21 +2332,20 @@
         while (fib.firstChild) fib.removeChild(fib.firstChild);
         const m = modes[st.mode]; btns.forEach((b, i) => b.active(i === st.mode));
         oes.forEach(([x, y], k) => {
-          for (let f = 0; f < m.f * 2; f++) {
-            const yy = y - 12 + f * (24 / Math.max(1, m.f * 2 - 1)), ty = 117 + k * 100 + f * (m.f > 2 ? 3 : 8), py = 140 + k * 70 + f * 4;
+          for (let f = 0; f < 16; f++) {
+            const yy = y - 12 + f * (24 / 15), ty = 117 + k * 100 + f * 3, py = 140 + k * 70 + f * 3;
             const pts = [[x - 45, yy], [470, py], [250, py], [70, ty]];
-            Pa(fib, ptsD(pts), { stroke: f < m.f ? O : '#7ff0ff', sw: 1.4, op: 0.35, dom: 'optics' });
-            const cols = f < m.f ? WL.slice(st.mode === 0 ? (f % 8) : (f * m.l) % 8, (st.mode === 0 ? (f % 8) : (f * m.l) % 8) + m.l) : WL.slice(0, m.l);
-            stops.push(flow(c, fib, f < m.f ? pts : pts.slice().reverse(), { n: 6, colors: cols.length ? cols : [O], r: 2.2, speed: 110 }));
+            Pa(fib, ptsD(pts), { stroke: f < 8 ? O : '#7ff0ff', sw: 1.1, op: 0.3, dom: 'optics' });
+            if (f % 2 === 0) stops.push(flow(c, fib, f < 8 ? pts : pts.slice().reverse(), { n: 4, color: f < 8 ? LAS : '#7ff0ff', r: 2, speed: 110 }));
           }
           const lp = [[x - 45, y + 14], [600, 470 - k * 4], [620, 530], [980, 530]];
           Pa(fib, ptsD(lp), { stroke: '#ffd9b0', sw: 1.4, op: 0.4, dash: '4 3' });
         });
         T(fib, 975, 545, 'laser feed (PMF) from ELS ⟶', { size: 10, anchor: 'end', fill: '#ffd9b0' });
-        rd(0, m.n); rd(1, (m.f + m.f) + ' (' + m.f + ' TX + ' + m.f + ' RX)'); rd(2, String(m.l)); rd(3, String(72 * m.f * 2) + '  [est]');
+        rd(0, m.n); rd(1, '16 (8 TX + 8 RX)'); rd(2, String(Math.ceil(576 / m.l)) + '  [est]'); rd(3, String(m.l), m.l > 8 ? cv('warn') : cv('accent')); rd(4, String(72 * 16) + '  [est]');
       }
       draw();
-      T(g, 20, 570, 'orange = TX fibers, cyan = RX fibers; front-panel ports 800G (or 2×/4× breakouts) [NVIDIA public port counts]', { size: 10.5, fill: cv('muted') });
+      T(g, 20, 578, 'all lanes at one nominal wavelength; front-panel ports 800G (or 2×/4× breakouts) [NVIDIA public port counts]', { size: 10.5, fill: cv('muted') });
     },
     hotspots: [
       { target: 'fiber-connector', x: 25, y: 95, w: 50, h: 300, label: 'MPO / MT connector' },

@@ -85,7 +85,7 @@
       '<tr><td>DC supply</td><td>CW laser</td></tr><tr><td>switch / mixer</td><td>modulator (ring, MZM)</td></tr><tr><td>LC tank / band-stop filter</td><td>ring resonator</td></tr>' +
       '<tr><td>transmission line</td><td>waveguide / fiber</td></tr><tr><td>connector insertion loss</td><td>coupler / connector loss (dB)</td></tr>' +
       '<tr><td>return loss / reflections</td><td>optical return loss (ORL), back-reflections into the laser</td></tr><tr><td>diode current sensor</td><td>photodetector</td></tr>' +
-      '<tr><td>frequency-division multiplexing</td><td>WDM</td></tr></table>'
+      '<tr><td>part-to-part tolerance of a component</td><td>laser-to-laser variation (wavelength, power)</td></tr></table>'
   });
 
   CH.push({
@@ -116,7 +116,7 @@
       '<tr><td>Jitter</td><td>Timing noise on symbol edges; it narrows the eye horizontally.</td></tr></table>' +
 
       '<h3>5 · Why CPO helps signal integrity</h3>' +
-      '<p>In a pluggable design the electrical signal crosses 20–30 cm of board and a connector twice (host and module), with heavy equalization and a DSP retimer in between. Every stage adds noise, reflections and crosstalk. CPO\'s millimetre link removes most of that, which is the main source of NVIDIA\'s <b>63× signal integrity</b> claim ' + B('nv') + '. The remaining challenges move into the optics: laser noise, ring nonlinearity, crosstalk between wavelengths, and thermal drift.</p>' +
+      '<p>In a pluggable design the electrical signal crosses 20–30 cm of board and a connector twice (host and module), with heavy equalization and a DSP retimer in between. Every stage adds noise, reflections and crosstalk. CPO\'s millimetre link removes most of that, which is the main source of NVIDIA\'s <b>63× signal integrity</b> claim ' + B('nv') + '. The remaining challenges move into the optics: laser noise, laser-to-laser variation, ring nonlinearity, crosstalk between neighbouring lanes, and thermal drift.</p>' +
       '<p>Try it in the <a href="#noise">Noise & Signal Integrity Lab</a> and the <a href="#budgets">System Budgets</a> sections.</p>'
   });
 
@@ -181,7 +181,7 @@
       '<tr><td>One lane has high pre-FEC BER</td><td>ring off-lock or poor ER, coupler misalignment, bad fiber</td><td>heater code, lock status, per-lane optical power</td></tr>' +
       '<tr><td>Errors when traffic or temperature changes</td><td>lock loop too slow, thermal crosstalk, supply noise</td><td>correlate BER with ASIC power, coolant temperature, rail noise</td></tr>' +
       '<tr><td>Link flaps</td><td>burst errors exceeding FEC, intermittent connector, firmware re-lock</td><td>FEC histogram tail, event logs, timestamps</td></tr>' +
-      '<tr><td>Wrong-wavelength lock</td><td>ring locked to the neighbouring laser line or next resonance</td><td>lock algorithm, start-up sequence, wavelength plan</td></tr></table>' +
+      '<tr><td>Ring cannot reach its laser</td><td>laser-to-laser spread + fab + temperature exceed the heater range (e.g. a blue laser with a hot ring)</td><td>heater range, start-up sweep width, laser purchase spec vs design allowance</td></tr></table>' +
 
       '<h3>5 · Telemetry: your view into the fleet</h3>' +
       '<p>Per lane: pre-FEC BER, FEC histogram, received optical power, heater code / lock state. Per laser: drive current, output power, temperature. Per box: rail voltages/currents, temperatures, coolant flow. Trending these across thousands of switches is how you predict failures and improve the next design. Management interfaces such as <b>CMIS</b> (for optics) and Redfish (for the box) expose them.</p>'
@@ -212,7 +212,7 @@
       '<div class="eq">dBm = 10·log₁₀(P/1mW)          P_rx = P_tx − Σ losses       margin = P_rx − sensitivity\nsplit loss = 10·log₁₀(N)        (1 laser → N lanes)\nenergy/bit [pJ/b] = power [W] / bit-rate [Tb/s]\nphotocurrent I = R·P            (R ≈ 0.9 A/W)\nring linewidth Δλ = λ/Q          ring drift ≈ 0.08 nm/K\nBER ≈ ½·erfc(Q/√2)              FIT → failures/yr = FIT·N·8760/1e9\nΔT = P·θ                         P_dyn = α·C·V²·f</div>' +
 
       '<h3>4 · Abbreviations you\'ll hear on day 1</h3>' +
-      '<p>CPO · OE · EIC · PIC · MRM · ELS · WDM · SerDes · PAM4 · FEC · BER · OMA · ER · TDECQ · RIN · TIA · PD · CDR · DSP · COUPE · SoIC · VRM · BMC · CPLD · CMIS · FIT · EVT/DVT/PVT · PRBS</p>' +
+      '<p>CPO · OE · EIC · PIC · MRM · ELS · SerDes · PAM4 · FEC · BER · OMA · ER · TDECQ · RIN · TIA · PD · CDR · DSP · COUPE · SoIC · VRM · BMC · CPLD · CMIS · FIT · EVT/DVT/PVT · PRBS</p>' +
       '<p class="muted">Hover any of them for a definition, or open the <a href="#glossary">Glossary</a>.</p>' +
 
       '<h3>5 · Where to go next in this app</h3>' +

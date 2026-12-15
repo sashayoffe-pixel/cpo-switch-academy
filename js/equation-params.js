@@ -294,10 +294,11 @@ window.CPO_EQ_PARAMS = {
       'N_fibers = number of fibers [—] ; N_links = links per tier [—] ; tiers = number of switch tiers above the leaf [—] ; 2 = transmit + receive',
       'Bend radius = minimum bend radius [mm] ; cable diameter = outer diameter of the cable [mm]'
     ],
-    'fo-wdm': [
-      'Δf = frequency spacing [Hz] ; c = speed of light [m/s] ; Δλ = wavelength spacing [m] ; λ = wavelength [m]',
+    'fo-iface': [
+      'Δf = frequency offset [Hz] ; c = speed of light [m/s] ; Δλ = wavelength offset [m] ; λ = wavelength [m]',
       'bit rate = line rate [b/s] ; baud = symbol rate [Bd] ; bits/symbol = 2 for PAM4 [—]',
-      'Capacity = total fiber capacity [b/s] ; N_λ = number of wavelengths [—] ; rate per λ = data rate of each wavelength [b/s]'
+      '★ N_fiber = fibers per engine [—] ; N_lanes = lanes per engine [—]',
+      '★ Δλ_worst = expected worst laser offset [nm] ; μ = mean offset of the lot [nm] ; σ = standard deviation of the spread [nm] ; N = number of lasers [—]'
     ],
     'sp-budget': [
       '★ Budget = allowed loss [dB] ; P_tx = minimum transmitter power [dBm] ; S_rx = receiver sensitivity [dBm]',
@@ -327,8 +328,8 @@ window.CPO_EQ_PARAMS = {
     ],
     'apx-bands': [
       'f = optical frequency [Hz] ; c = speed of light [m/s] ; λ = wavelength [m]',
-      'CWDM spacing = distance between channels [nm]',
-      'f = channel frequency [THz] ; n = channel number [—] ; 50/100 GHz = grid spacing [GHz]'
+      'E = photon energy [eV] ; h = Planck constant [J·s] ; c = speed of light [m/s] ; λ = wavelength [m]',
+      'λ_laser = actual laser wavelength [nm] ; λ_nom = nominal system wavelength [nm] ; Δλ_spec = allowed unit-to-unit deviation [nm]'
     ],
     'apx-materials': [
       'n_Si, n_SiO₂ = refractive indices of silicon and silica [—]',
@@ -612,10 +613,10 @@ window.CPO_EQ_PARAMS = {
       '★ P_heater = heater power needed [mW] ; Δλ = shift to correct [nm] ; η_tune = tuning efficiency [nm/mW]',
       'f_loop = lock-loop bandwidth [Hz] ; f_disturbance = fastest thermal disturbance [Hz]'
     ],
-    'cs-wdm': [
-      'Δf = channel spacing in frequency [Hz] ; c = speed of light [m/s] ; Δλ = spacing in wavelength [m] ; λ = wavelength [m]',
-      'BW_fiber = capacity of one fiber [Gb/s] ; N_λ = number of wavelengths [—] ; R_λ = rate per wavelength [Gb/s]',
-      '★ IL_total = optical loss of the WDM path [dB] ; IL_mux = multiplexer [dB] ; IL_coupler = fiber coupler [dB] ; IL_demux = demultiplexer [dB]'
+    'cs-fiber': [
+      '★ P_lane = optical power per lane [dBm] ; P_laser = laser output [dBm] ; N_split = lanes sharing one laser [—] ; IL_split = splitter excess loss [dB]',
+      '★ Δλ_tune = ring heater tuning range [nm] ; Δλ_fab = ring fab spread [nm] ; dλ/dT = ring drift [nm/K] ; ΔT = temperature range [K] ; Δλ_laser = laser-to-laser wavelength spread [nm]',
+      '★ P_lane,min = worst-case lane power [dBm] ; P_lane,nom = nominal lane power [dBm] ; ΔP_laser = weakest laser below nominal [dB] ; ΔP_imbalance = worst splitter port [dB]'
     ],
     'cs-rx': [
       'I_ph = photocurrent [A] ; ℜ = responsivity [A/W] ; P_in = received optical power [W]',
@@ -1271,10 +1272,10 @@ window.CPO_EQ_PARAMS = {
       'RL = return loss [dB] ; P_refl = reflected power [W] ; P_in = incident power [W]',
       '★ margin_new, margin_old = link margin after and before [dB] ; ΔIL = extra loss [dB]'
     ],
-    'case-xtalk': [
-      'X = crosstalk ratio [dB] ; P_xt = crosstalk power [W] ; P_sig = signal power [W]',
-      'X_total = total crosstalk [—, linear ratio] ; X_i = each aggressor [—, linear]',
-      '★ SNR_eff = effective signal-to-noise ratio [—] ; SNR = without crosstalk [—] ; X_total = total crosstalk [—, linear]'
+    'case-lasvar': [
+      '★ Δλ_tune = required heater tuning range [nm] ; Δλ_fab = ring fab spread [nm] ; dλ/dT = ring drift [nm/K] ; ΔT = temperature range [K] ; Δλ_laser = laser-to-laser wavelength spread [nm]',
+      'P_h = heater power [mW] ; Δλ = tuning needed [nm] ; η_h = heater efficiency [nm/mW]',
+      '★ M = link margin [dB] ; M_nom = margin with the budget allowance [dB] ; ΔP_laser = how far the laser is below nominal [dB] ; allowance = weakest-laser allowance in the budget [dB]'
     ],
     'case-incast': [
       'dQ/dt = queue growth rate [B/s] ; ΣR_in = arriving rate [B/s] ; R_out = drain rate [B/s]',

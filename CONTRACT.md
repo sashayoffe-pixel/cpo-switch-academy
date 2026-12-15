@@ -23,7 +23,7 @@ Key numbers/KPIs · What goes wrong (failure modes) · How it is monitored/contr
   - Silicon photonics optical engines using **micro-ring modulators (MRM)**, built with **TSMC COUPE** (Compact Universal Photonic Engine) / SoIC 3D stacking (electronic IC stacked on photonic IC). 1.6 Tb/s-class optical engines co-packaged around the switch ASIC.
   - **External laser sources (ELS)**: front-panel-serviceable laser modules feed continuous-wave light to the engines via fiber (lasers kept away from the hot ASIC, replaceable).
   - Detachable fiber connectivity; ecosystem partners include TSMC, Coherent, Corning, Fabrinet, Foxconn, Lumentum, SENKO, SPIL, Sumitomo Electric, Browave, TFC.
-  - Typical lane: 200G PAM4 (~106–113 GBd), O-band (~1310 nm region), multi-wavelength (WDM) per fiber is industry-typical for MRM engines [typical].
+  - Typical lane: 200G PAM4 (~106–113 GBd), O-band (~1310 nm region). **Single wavelength**: all lasers share one nominal wavelength, one lane per fiber (no WDM); lasers still vary unit to unit (wavelength, power), and ring tuning range and power budgets must cover that spread.
 * Useful [typical] numbers: Si dn/dT ≈ 1.8e-4 /K → ring resonance drift ≈ 0.07–0.1 nm/K; MRM radius 5–10 µm, loaded Q 3k–20k, FSR 8–20 nm; heater tuning efficiency 0.1–0.3 nm/mW; Ge PD responsivity 0.8–1.0 A/W @1310 nm, dark current nA-level; fiber loss ≈0.33 dB/km @1310; fiber-to-chip coupling 1–3 dB; KP4 FEC RS(544,514) pre-FEC BER threshold ≈2.4e-4, post-FEC target ≤1e-13…1e-15; rack power 48–54 V busbar (OCP ORv3-style); optics energy targets ~5 pJ/bit CPO vs ~15–20 pJ/bit pluggable.
 
 ## Global API (provided by js/core.js — available as `window.CPO`)
@@ -94,8 +94,8 @@ exist the engine shows it disabled ("coming soon"), so cross-agent ids below are
   `package-substrate`, `optical-engine` (several OE sites around the ASIC may all target `optical-engine`).
 * **Agent B (optics):** `optical-engine` (parent switch-package), `external-laser` (parent switch-chassis),
   `fiber-plant` (parent switch-chassis) and all optical sub-nodes, e.g. `eic`, `pic`, `mrm`, `ring-physics`,
-  `ring-lock-loop`, `waveguide`, `fiber-coupler`, `photodetector`, `tia`, `mrm-driver`, `wdm-mux`,
-  `laser-diode`, `fiber-connector` … (prefix new ids freely; keep them unique).
+  `ring-lock-loop`, `waveguide`, `fiber-coupler`, `photodetector`, `tia`, `mrm-driver`,
+  `laser-diode`, `laser-variation`, `fiber-connector` … (prefix new ids freely; keep them unique).
 * **Agent C (power/thermal/control/sensing):** `power-delivery`, `thermal-system`, `control-plane`,
   `sensing-feedback` (all parent switch-chassis) and their sub-nodes (e.g. `busbar-psu`, `vrm`,
   `power-stage-fet`, `cold-plate`, `coolant-loop`, `bmc`, `mgmt-cpu`, `cpld`, `cmis`, `temp-sensor`,

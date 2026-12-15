@@ -146,30 +146,33 @@
       kpis: 'Rx optical power vs baseline · insertion loss · return loss · pre-FEC BER per port'
     },
     {
-      id: 'case-xtalk', short: 'Fails only at full load: crosstalk', tag: 'Optics · WDM crosstalk',
-      title: 'Case 4 · A new engine lot fails only when every lane is on',
-      story: '<p>A new lot of optical engines passes the supplier\'s single-lane tests. In your system test, some lanes\' BER rises <b>~10×</b>, but only when <b>all the wavelengths sharing a fiber are active</b>. With one lane at a time, everything passes.</p>',
-      alarm: 'System-test failure: lane BER depends on how many neighbouring lanes are running.',
+      id: 'case-lasvar', short: 'New laser lot: same spec, different lasers', tag: 'Optics · laser-to-laser variation',
+      title: 'Case 4 · Spare lasers from a new lot: some lanes won\'t lock when hot',
+      story: '<p>Field spares for the external laser modules (ELS) now come from a <b>new laser lot</b>. Every laser passes its datasheet test: wavelength within the ±1 nm window and power above the minimum. Yet in switches that received the new modules, <b>a few rings report "no lock" at high coolant temperature</b>, and the lanes fed by one module run about <b>2 dB lower Rx power</b> than their neighbours. Switches with old-lot modules are fine.</p>',
+      alarm: 'Ring lock alarms at hot coolant on lanes fed by new-lot lasers; low Rx power on all lanes of one new module.',
       charts: [
-        lineChart({ title: 'Lane λ2 BER vs active neighbour lanes', xlab: 'active neighbouring lanes', ylab: 'pre-FEC BER', log: true, ymin: 1e-9, ymax: 1e-3, xmax: 3,
-          thr: [{ v: 2.4e-4, label: 'FEC limit', color: '#f5b301' }],
-          series: [{ name: 'previous lot', color: '#22d3ee', pts: [[0, 3e-8], [1, 4e-8], [2, 6e-8], [3, 8e-8]] }, { name: 'new lot', color: '#ff6b3d', pts: [[0, 3e-8], [1, 2e-7], [2, 9e-7], [3, 4e-6]] }] })
+        barChart({ title: 'Measured laser wavelength vs nominal (nm)', ylab: 'Δλ nm', ymin: -1.2, ymax: 1.2,
+          bars: [['old1', 0.1, '#22d3ee'], ['old2', -0.15, '#22d3ee'], ['old3', 0.05, '#22d3ee'], ['old4', 0.2, '#22d3ee'], ['new1', -0.85, '#ff4d5e'], ['new2', -0.7, '#ff4d5e'], ['new3', -0.9, '#ff4d5e'], ['new4', -0.6, '#ff6b3d']],
+          thr: [{ v: -1, label: 'datasheet −1 nm', color: '#f5b301' }, { v: -0.5, label: 'ring design assumed −0.5 nm', color: '#ff4d5e' }] }),
+        barChart({ title: 'Laser output vs nominal (dB)', ylab: 'Δ dB', ymin: -3, ymax: 1,
+          bars: [['old1', 0.2, '#22d3ee'], ['old2', -0.3, '#22d3ee'], ['old3', 0.1, '#22d3ee'], ['old4', -0.2, '#22d3ee'], ['new1', -0.4, '#22d3ee'], ['new2', -2.1, '#ff4d5e'], ['new3', -0.6, '#22d3ee'], ['new4', -0.5, '#22d3ee']],
+          thr: [{ v: -1, label: 'budget allowance −1 dB', color: '#f5b301' }] })
       ],
-      clues: ['Errors scale with the <b>number of active neighbouring wavelengths</b>.', 'Single-lane received power and extinction ratio are normal.', 'Only engines from the new lot are affected.'],
+      clues: ['The new-lot lasers sit <b>0.6–0.9 nm blue</b> of nominal — inside the datasheet, but outside what the ring heater range was designed to absorb.', 'Lock fails only at <b>high temperature</b>: hot rings are already red of a blue laser, and a heater can only push them further red.', 'One module (new2) delivers <b>2.1 dB less power</b>; every lane it feeds is low by the same amount.'],
       steps: [
-        { tool: 'kpis', q: 'crosstalk', do: 'Look up the <b>crosstalk</b> KPIs and their limits.', look: ['Typical adjacent-channel crosstalk targets'] },
-        { tool: 'dataflow', set: { xt: -25, laserDrop: 0, detuneK: 0, extraLoss: 0, load: 0.7 }, do: 'Inject <b>WDM crosstalk −25 dB</b> (healthy is about −40 dB).', look: ['BER rises although power and lock are fine', 'The penalty grows with each aggressor lane'] },
-        { tool: 'noise', set: { xw: -18 }, do: 'Set <b>WDM ring crosstalk to −18 dB</b>.', look: ['Crosstalk becomes a top noise source in the breakdown', 'The eye fills in at the levels, not just shrinks'] }
+        { tool: 'kpis', q: 'laser', do: 'Look up the <b>laser</b> KPIs: wavelength accuracy, output power and how they are measured.', look: ['Spec limits vs what the system actually tolerates'] },
+        { tool: 'dataflow', set: { laserDrop: 2, detuneK: 0.6, extraLoss: 0, xt: -40, load: 0.7 }, do: 'Inject a <b>weak laser (−2 dB)</b> plus a small residual detuning (a ring near the end of its heater range).', look: ['Rx power and OMA drop on every lane of that laser', 'BER moves toward the FEC limit'] },
+        { tool: 'budgets', sub: 'link', set: { lvar: 2.5 }, do: 'In the <b>link budget</b>, raise <b>weakest laser vs nominal</b> to 2.5 dB.', look: ['How much margin the laser-to-laser spread costs', 'Which laser power you would need to keep 3 dB margin'] }
       ],
       quiz: { q: 'What is the most likely root cause?', opts: [
-        ['Laser power is too low', false, 'Low power would hurt even with one lane active.'],
-        ['Rings in the new lot leak light between neighbouring wavelengths (WDM crosstalk)', true, 'Yes. The resonance shape or spacing of the new lot\'s rings lets neighbouring wavelengths leak into each lane. A test with one lane at a time cannot see it.'],
-        ['A dirty connector', false, 'Connector loss doesn\'t depend on how many lanes are on.'],
-        ['A software bug in the traffic generator', false, 'The dependence on neighbouring wavelengths points to optics, and only the new lot is affected.']] },
-      root: 'WDM crosstalk. In the new lot the ring resonances are a little wider, or the channel spacing a little tighter, so each lane picks up some light from its neighbours. It is invisible when lanes are tested one at a time.',
-      fix: ['Work with the supplier on the process shift (ring Q, coupling gap, spacing).', 'Short term: adjust ring tuning offsets or the wavelength plan to increase separation; screen the lot.'],
-      prevent: ['Add an <b>all-lanes-active</b> test to incoming inspection and to the supplier\'s outgoing test.', 'Carry an explicit crosstalk penalty in the link budget and track it per lot.'],
-      kpis: 'adjacent-channel crosstalk · BER with all lanes active · ring linewidth/Q per lot · wavelength accuracy'
+        ['The new lasers are within spec, but the system was designed for a narrower laser spread than the spec allows', true, 'Yes. Ring tuning range and power budget were sized for the old lot\'s tight distribution, not for the full datasheet window. A system must be designed for the worst in-spec laser.'],
+        ['The ring-lock firmware has a bug', false, 'The same firmware works with old-lot lasers in the same switches. The difference is the laser.'],
+        ['Dirty connectors on the laser feed', false, 'That would not move the laser wavelength, and it would not track the laser lot.'],
+        ['The new lasers are out of spec', false, 'Every laser passed its datasheet test. The gap is between the spec and the design assumption.']] },
+      root: 'Laser-to-laser variation. All lasers share one nominal wavelength, but each unit is a little different. The new lot is centred about 0.75 nm blue of nominal, still inside the ±1 nm datasheet window, while the ring heater range was sized for ±0.5 nm. At hot coolant the rings start red of these blue lasers and cannot lock. Separately, one module is 2.1 dB weak, beyond the 1 dB weakest-laser allowance in the link budget.',
+      fix: ['Short term: screen spares by <b>measured wavelength and power</b> and match them to the switches with the most heater headroom; replace the weak module.', 'Lower the coolant set-point slightly on affected switches to restore heater headroom while spares are swapped.', 'Work with the supplier to centre the lot, or tighten the purchase spec to what the system really tolerates.'],
+      prevent: ['Size the ring heater range and start-up sweep for the <b>full in-spec laser window</b> plus temperature and ring fab spread — or make sure the spec is no wider than the design allowance.', 'Keep an explicit <b>weakest-laser allowance</b> in the link budget and verify it per lot.', 'Record each laser\'s measured wavelength and power at incoming test; alarm on heater headroom per ring in the field.'],
+      kpis: 'laser wavelength vs nominal (per unit, per lot) · laser output power · heater headroom per ring at hot · Rx power per lane grouped by feeding laser'
     },
     {
       id: 'case-incast', short: 'Drops, but the optics are clean', tag: 'Network · congestion',
@@ -308,7 +311,7 @@
     {
       id: 'pareto-margin', short: 'Link margin +20 %', name: 'Optical link margin', unit: 'dB', base: 3.0, better: 'higher', fmt: 1,
       why: 'Margin is what absorbs laser aging, dirty connectors, temperature corners and part-to-part variation. More margin means higher yield and fewer field failures.',
-      contrib: [['Modulator loss + ER penalty', 3.0, '#ff6b3d'], ['Far-end coupler + demux', 2.5, '#22d3ee'], ['Laser → engine path', 2.5, '#f5b301'], ['Chip → fiber coupler', 1.5, '#a78bfa'], ['Link connectors', 1.0, '#ff5a36'], ['On-chip waveguides / mux', 1.0, '#76b900']],
+      contrib: [['Modulator loss + ER penalty', 3.0, '#ff6b3d'], ['Far-end coupler', 2.0, '#22d3ee'], ['Laser → engine path', 2.5, '#f5b301'], ['Chip → fiber coupler', 1.5, '#a78bfa'], ['Link connectors', 1.0, '#ff5a36'], ['On-chip splitter / waveguides', 1.0, '#76b900'], ['Weakest-laser allowance', 0.5, '#facc15']],
       contribNote: 'Loss items (dB) that eat the margin, sorted Pareto-style.',
       levers: [
         { n: 'Per-ring bias and drive calibration at bring-up', d: 'Optimize each ring\'s operating point for the best OMA vs insertion-loss trade-off, instead of one setting for all.', g: 0.4, eff: 'Low–Med', time: '2–4 mo', rec: true, side: 'Longer calibration time per unit.' },
@@ -460,7 +463,7 @@
             '<tr><td>Several lanes on one laser degrade slowly together</td><td>laser aging</td><td>drive-current trend, ELS monitor</td></tr>' +
             '<tr><td>Error bursts at load or temperature steps that recover</td><td>ring-lock loop / thermal transient</td><td>ring error, heater headroom, dT/dt</td></tr>' +
             '<tr><td>One port, steady loss step after handling</td><td>dirty or damaged connector</td><td>Rx power vs baseline, fiber scope</td></tr>' +
-            '<tr><td>BER depends on neighbouring lanes</td><td>WDM crosstalk</td><td>all-lanes-active test, ring Q per lot</td></tr>' +
+            '<tr><td>Lock fails at hot or lanes run low, only with a new laser lot</td><td>laser-to-laser variation</td><td>measured laser λ and power vs design allowance, heater headroom</td></tr>' +
             '<tr><td>Drops / latency with clean BER</td><td>congestion, not optics</td><td>queues, ECN, drops</td></tr>' +
             '<tr><td>BER changes with load after a power/firmware change</td><td>supply ripple → jitter</td><td>rail ripple, BER-vs-load sweep</td></tr>' }),
           h('div', { class: 'af-cta' },

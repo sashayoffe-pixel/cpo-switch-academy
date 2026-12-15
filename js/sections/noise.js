@@ -60,7 +60,6 @@
     PAM4: { full: '4-level Pulse Amplitude Modulation', def: 'Two bits per symbol on four amplitude levels: three stacked eyes.', cat: 'electrical' },
     NRZ: { full: 'Non-Return-to-Zero', def: 'Two-level (PAM2) signalling.', cat: 'electrical' },
     MRM: { full: 'Micro-Ring Modulator', def: 'Resonant silicon ring whose resonance is shifted by a PN junction to modulate light.', cat: 'optics' },
-    WDM: { full: 'Wavelength-Division Multiplexing', def: 'Several wavelengths sharing one fiber.', cat: 'optics' },
     ADC: { full: 'Analog-to-Digital Converter', def: 'Samples the received waveform for DSP equalization.', cat: 'electrical' },
     DSP: { full: 'Digital Signal Processor', def: 'Digital equalization, timing recovery and detection after the ADC.', cat: 'electrical' },
     LPO: { full: 'Linear Pluggable Optics', def: 'Optics without retiming DSP; host SerDes equalizes the whole link.', cat: 'optics' },
@@ -96,7 +95,7 @@
     { k: 'rj', g: 'jit', l: 'Random jitter RJ', min: 0, max: 40, st: 0.5, d: 10, u: 'mUI rms' },
     { k: 'pj', g: 'jit', l: 'Periodic jitter PJ', min: 0, max: 150, st: 1, d: 10, u: 'mUI pk' },
     { k: 'dcd', g: 'jit', l: 'Duty-cycle distortion DCD', min: 0, max: 100, st: 1, d: 5, u: 'mUI' },
-    { k: 'xw', g: 'xt', l: 'WDM ring crosstalk (2 aggr.)', min: -50, max: -10, st: 0.5, d: -28, u: 'dB' },
+    { k: 'xw', g: 'xt', l: 'Optical lane crosstalk (2 aggr.)', min: -50, max: -10, st: 0.5, d: -28, u: 'dB' },
     { k: 'xe', g: 'xt', l: 'Electrical NEXT/FEXT', min: -60, max: -20, st: 0.5, d: -40, u: 'dB' },
     { k: 'xth', g: 'xt', l: 'Thermal crosstalk offset', min: 0, max: 1.5, st: 0.01, d: 0.05, u: 'K' },
     { k: 'mpi', g: 'refl', l: 'MPI ratio', min: -70, max: -20, st: 0.5, d: -45, u: 'dB' },
@@ -129,7 +128,7 @@
     ['shot', 'Shot noise 2qIB', '--sense', 0], ['dark', 'Dark current', '--sense', 0.55],
     ['rin', 'Laser RIN', '--optic', 0], ['fmam', 'Phase noise → FM-AM', '--optic', 0.45],
     ['mpi', 'MPI / reflections', '--optic', -0.35], ['pdl', 'PDL / polarization', '--optic', 0.75],
-    ['xwdm', 'WDM ring crosstalk', '--optic', -0.6], ['heat', 'Ring thermal wander', '--therm', -0.2],
+    ['xopt', 'Optical lane crosstalk', '--optic', -0.6], ['heat', 'Ring thermal wander', '--therm', -0.2],
     ['vrm', 'VRM ripple coupling', '--power', 0], ['xel', 'Electrical NEXT/FEXT', '--data', -0.45],
     ['isi', 'Residual ISI', '--accent', 0], ['jit', 'Jitter → amplitude', '--ctrl', 0], ['quant', 'ADC quantization', '--mech', 0]
   ];
@@ -142,7 +141,7 @@
     { id: 'mrm', l: 'MRM (TX ring)', x: 226, y: 50, w: 104, d: 'optics' },
     { id: 'drv', l: 'Driver (EIC)', x: 226, y: 140, w: 104, d: 'data' },
     { id: 'fib2', l: 'Fiber + connectors', x: 346, y: 50, w: 124, d: 'optics' },
-    { id: 'demux', l: 'RX ring demux', x: 486, y: 50, w: 108, d: 'optics' },
+    { id: 'rxcpl', l: 'RX coupler + WG', x: 486, y: 50, w: 108, d: 'optics' },
     { id: 'pd', l: 'Ge PD', x: 610, y: 50, w: 66, d: 'sensing' },
     { id: 'tia', l: 'TIA', x: 692, y: 50, w: 66, d: 'data' },
     { id: 'adc', l: 'ADC + FFE', x: 774, y: 50, w: 96, d: 'data' },
@@ -156,7 +155,7 @@
       m: 'High-power CW DFB for ELS ≈ −150…−140 dB/Hz; 200G/λ optical specs allow ≈ −136 dB/Hz (RIN OMA)',
       e: 'Level-dependent: upper PAM4 levels thicker. More power does not help — it creates a BER floor in the waterfall.',
       x: 'Low-RIN high-power DFB, optical isolator in the ELS, laser APC loop, suppress reflections. Splitting one ELS to many lanes copies the same RIN to all of them (correlated).' },
-    { id: 'phase', n: 'Laser phase noise / linewidth', dom: 'optics', st: ['laser', 'mrm', 'demux'], demo: { lw: 1.5, q: 12000 },
+    { id: 'phase', n: 'Laser phase noise / linewidth', dom: 'optics', st: ['laser', 'mrm'], demo: { lw: 1.5, q: 12000 },
       o: 'Spontaneous emission randomly kicks the optical phase → Lorentzian linewidth Δν (white frequency noise) plus 1/f frequency noise. A photodiode is phase-blind, but a ring is a frequency discriminator: sitting on its steep slope, frequency jitter becomes intensity jitter (FM→AM). Linewidth also sets how fast MPI beat noise fluctuates.',
       eq: 'S_ν(f) = Δν/π  [Hz²/Hz]      δν_ring = ν/Q\nRIN_FM ≈ [ (1/T)·dT/dν ]² · S_ν = [ (2D/δν)·s(x)/T(x) ]² · Δν/π\nτ_p = Qλ/(2πc)  — higher Q ⇒ steeper slope ⇒ worse',
       m: 'DFB Δν ≈ 0.1–2 MHz; ring δν ≈ 10–100 GHz (Q 3k–20k) → RIN_FM ≈ −160…−135 dB/Hz',
@@ -186,8 +185,8 @@
       m: '1–100 nA at −1…−2 V, 85 °C; ~100× below thermal noise',
       e: 'Invisible on the data eye even at 1 µA. Matters as an offset for monitor PDs used by ring-lock loops, and as a reliability indicator.',
       x: 'Ge material quality, small area, lower bias, temperature control.' },
-    { id: 'ring', n: 'Ring thermal drift, heater noise & detuning', dom: 'thermal', st: ['mrm', 'demux'], demo: { dT: 1.2, heat: 60, q: 10000 },
-      o: 'Si thermo-optic dn/dT ≈ 1.8e-4 /K shifts the resonance 0.07–0.1 nm/K. The lock loop (heater + monitor PD) holds the bias point, but residual error, heater DAC/driver noise and traffic-dependent self-heating remain. Off the optimum the modulation slope (OMA) drops; fluctuations become multiplicative noise.',
+    { id: 'ring', n: 'Ring thermal drift, heater noise & detuning', dom: 'thermal', st: ['mrm'], demo: { dT: 1.2, heat: 60, q: 10000 },
+      o: 'Si thermo-optic dn/dT ≈ 1.8e-4 /K shifts the resonance 0.07–0.1 nm/K. The lock loop (heater + monitor PD) holds the bias point relative to this ring\'s own laser (lasers differ slightly from unit to unit, so each ring settles at its own heater setting), but residual error, heater DAC/driver noise and traffic-dependent self-heating remain. Off the optimum the modulation slope (OMA) drops; fluctuations become multiplicative noise.',
       eq: 'Δλ = (dλ/dT)·ΔT        δλ = λ/Q\nx = 2(λ−λ_r)/δλ ;  slope s(x) = 2x/(1+x²)² ; optimum x₀ = 1/√3\nOMA ∝ s(x)/s(x₀)  →  penalty = −10·log10(s/s₀) dB',
       m: 'Q = 5k → δλ ≈ 0.26 nm ≈ 3 K of drift; lock to ±0.1 K → < 0.05 dB; heater 0.1–0.3 nm/mW',
       e: 'Eye shrinks (OMA penalty) and breathes. Heater noise is 2nd-order at the lock point and becomes 1st-order once detuned.',
@@ -210,20 +209,20 @@
       m: '200G-class SerDes RJ ≈ 100–200 fs rms (1–2 % UI at 106 GBd, UI = 9.4 ps)',
       e: 'Horizontal closure, fuzzy crossings, bathtub walls move in; DCD → double crossing; PJ → bimodal edges.',
       x: 'Low-noise LC PLL, CDR tracking (removes jitter below its bandwidth), clean PLL supply, duty-cycle correction.' },
-    { id: 'xtalk', n: 'Crosstalk (WDM, NEXT/FEXT, thermal)', dom: 'optics', st: ['demux', 'drv', 'mrm'], demo: { xw: -15, xe: -24, xth: 0.6 },
-      o: 'WDM: a neighbour ring\'s Lorentzian tail passes part of the adjacent wavelength (incoherent — powers add). Electrical: dense µbump/trace lanes in EIC and substrate couple (NEXT/FEXT). Thermal: neighbour heaters and drivers warm your ring and detune it.',
-      eq: 'Ring drop leakage  X ≈ 1 / (1 + (2Δλ_ch/δλ)²)\n200 GHz spacing (1.14 nm), δλ = 0.26 nm → X ≈ −19 dB per ring\nσ²_XT = Σ_a ε_a² · Var(s_a)',
-      m: 'Optical −20…−30 dB (multi-stage filtering), electrical −35…−45 dB',
+    { id: 'xtalk', n: 'Crosstalk (optical lanes, NEXT/FEXT, thermal)', dom: 'optics', st: ['rxcpl', 'drv', 'mrm'], demo: { xw: -15, xe: -24, xth: 0.6 },
+      o: 'Optical: every lane is at the same wavelength, so light leaking between neighbouring waveguides, couplers or fiber cores (and stray reflections) lands directly on the victim photodiode — there is no filter to reject it. Electrical: dense µbump/trace lanes in EIC and substrate couple (NEXT/FEXT). Thermal: neighbour heaters and drivers warm your ring and detune it.',
+      eq: 'Optical lane leakage  X = P_leak / P_signal  (waveguide / coupler / fiber-array)\nsame wavelength → no filter rejection; incoherent if lanes come from different lasers\nσ²_XT = Σ_a ε_a² · Var(s_a)',
+      m: 'Optical lane-to-lane −30…−40 dB (layout, coupler and fiber-array isolation), electrical −35…−45 dB',
       e: 'Bounded, noise-like thickening (sum of independent PAM4 aggressors); thermal crosstalk adds detuning penalty.',
-      x: 'Wider channel spacing or higher-Q / 2nd-order demux (trade vs FM-AM & ISI), lane spacing & shielding, thermal trenches, crosstalk-aware lock loops.' },
+      x: 'Waveguide and coupler spacing, absorbers/trenches between lanes, low-reflection fiber arrays, electrical lane spacing & shielding, thermal trenches, crosstalk-aware lock loops.' },
     { id: 'mpi', n: 'Reflections & multi-path interference', dom: 'optics', st: ['fib1', 'fib2'], demo: { mpi: -24, lw: 5 },
       o: 'Two reflections (connectors, fiber-to-chip interface, PD facet) create a delayed copy of the signal that interferes with it at the PD. The beat term has a random, slowly drifting phase.',
       eq: 'σ²_MPI ≈ 2·ε·I_k·Ī        (ε ≈ R₁·R₂ · coupling)\nbeat spectrum: Lorentzian, HWHM ≈ Δν\nPDF is arcsine-like (bounded), not Gaussian',
       m: 'Connector reflectance −35…−55 dB; MPI −40…−50 dB. PAM4 is ~3× more sensitive than NRZ',
       e: 'Level-dependent and slow — the eye breathes; with narrow linewidth the beat is quasi-static (thick bands in persistence).',
       x: 'APC (angled) connectors, low-reflectance couplers, index matching, ELS isolators, DSP MPI-tracking.' },
-    { id: 'pdl', n: 'PDL / polarization effects', dom: 'optics', st: ['fib1', 'fib2', 'demux'], demo: { pdl: 2.5 },
-      o: 'Silicon waveguides and grating couplers are polarization-dependent (usually TE-only). The laser feed uses PM fiber. On the receive side the random SOP in standard fiber meets the PDL of couplers/demux, so received power drifts with temperature and fiber handling.',
+    { id: 'pdl', n: 'PDL / polarization effects', dom: 'optics', st: ['fib1', 'fib2', 'rxcpl'], demo: { pdl: 2.5 },
+      o: 'Silicon waveguides and grating couplers are polarization-dependent (usually TE-only). The laser feed uses PM fiber. On the receive side the random SOP in standard fiber meets the PDL of the RX coupler, so received power drifts with temperature and fiber handling.',
       eq: 'PDL = 10·log10(P_max/P_min)\ng(t) ∈ [10^(−PDL/10), 1]\nmean penalty ≈ −10·log10(1 − δ/2),  δ = 1 − 10^(−PDL/10)',
       m: 'Edge coupler < 0.5 dB; 1-D grating without diversity 1–3 dB',
       e: 'Slow amplitude fade; with AGC it looks mostly like a power penalty.',
@@ -353,7 +352,7 @@
         t.mpi = 2 * epsM * Ii * Ib * dcg2;
         t.pdl = pv * sg * sg * hm * hm;
         t.vrm = mv * mv / 2 * sg * sg;
-        t.xwdm = 2 * epsW * epsW * half0 * half0 * D.varD * D.xtG;
+        t.xopt = 2 * epsW * epsW * half0 * half0 * D.varD * D.xtG;
         t.xel = aEl * aEl * half0 * half0 * D.varD * D.xtG;
         t.isi = varS * D.isi * pm * pm;
         t.jit = st2 * varS * D.jit * pm * pm;

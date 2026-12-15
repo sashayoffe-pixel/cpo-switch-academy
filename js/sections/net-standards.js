@@ -118,7 +118,7 @@
       ['Legacy management', 'SNIA SFF-8636, SFF-8472, SFF-8024', 'QSFP / SFP memory maps, identifier codes', 'older modules, ID tables'],
       ['Form factors', 'QSFP-DD MSA, OSFP MSA (incl. OSFP-XD)', 'mechanics, connector, thermal, power classes', 'NIC-side pluggables at the other end of a CPO link'],
       ['Optical PMDs', 'IEEE 802.3 (e.g. DR, FR, LR clauses); 100G Lambda MSA', 'Tx/Rx optical specs, TDECQ, link budgets', 'optical compliance testing'],
-      ['Fiber & grids', 'ITU-T G.652 / G.657, G.694.1 / G.694.2', 'fiber types, WDM grids', 'cabling and WDM plans'],
+      ['Fiber', 'ITU-T G.652 / G.657', 'single-mode fiber types', 'cabling plans'],
       ['Cabling & connectors', 'TIA-568, IEC 61754 (connector interfaces), IEC 61300-3-35', 'MPO polarity, connector geometry, end-face inspection', 'installation and field quality'],
       ['Safety & reliability', 'IEC 60825, Telcordia GR-468', 'laser safety classes; optoelectronic qualification', 'safety certification and qualification plans']
     ]));

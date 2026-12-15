@@ -10,7 +10,7 @@ warps, Tensor Cores, the latency/bandwidth ladder, prompt → tokens → prefill
 how inference traffic crosses the CPO fabric), a guided **CPO switch course** for new system
 engineers (network → box → package → ASIC → optical engine → laser → ring modulator → receiver, link/power budgets,
 control loops, the SE job, and an appendix), a **silicon photonics & fiber optics** course (waveguides, couplers,
-modulators, Ge detectors, lasers, PDK/fab, fiber types, loss and dispersion, connectors and cleaning, cabling, WDM, link
+modulators, Ge detectors, lasers, PDK/fab, fiber types, loss and dispersion, connectors and cleaning, cabling, laser-to-laser variation, link
 budgets, pluggable/LPO/CPO/OCS, test), and **case studies & Pareto**: six debug cases that open the
 simulators with the fault injected, plus a plan to improve energy/bit, link interruptions and link margin by 20 %, and a **networking & protocols**
 course (Ethernet, IP, TCP/UDP, RDMA/RoCE, InfiniBand, lossless Ethernet, NVLink, PCIe, I2C/SPI/UART/JTAG/MDIO/PMBus,
